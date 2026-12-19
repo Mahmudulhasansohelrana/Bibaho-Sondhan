@@ -1,0 +1,30 @@
+
+{
+  "project_info": {
+    "project_number": "357155321132",
+    "project_id": "bibaho-sondhan",
+    "storage_bucket": "bibaho-sondhan.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:357155321132:android:55d8bf552486e80bc52889",
+        "android_client_info": {
+          "package_name": "com.bibahosondhan.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAX-cx7S_CYi69-Cab2Cipb967Qt0p-lwA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
