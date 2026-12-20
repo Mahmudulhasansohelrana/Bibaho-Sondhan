@@ -1,6 +1,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'pages/auth_page.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
@@ -55,10 +57,7 @@ class _MainShellState extends State<MainShell> {
       const HomePage(),
       const SearchPage(),
       const BiodataFormPage(),
-      const SimplePage(title: 'পছন্দের তালিকা', icon: Icons.favorite_outline,
-          message: 'আপনার সংরক্ষিত প্রোফাইল এখানে দেখা যাবে।'),
-      const SimplePage(title: 'আমার প্রোফাইল', icon: Icons.person_outline,
-          message: 'নিবন্ধনের পর আপনার প্রোফাইল এখানে পরিচালনা করতে পারবেন।'),
+      const ProfilePage(),
     ];
     return Scaffold(
       body: pages[index],
@@ -281,7 +280,70 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
       },
     ));
 }
+class ProfilePage extends StatelessWidget {
+  const ProfilePage({super.key});
 
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('আমার প্রোফাইল')),
+      body: StreamBuilder<User?>(
+        stream: FirebaseAuth.instance.authStateChanges(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          final user = snapshot.data;
+
+          if (user == null) {
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.person_outline, size: 60, color: green),
+                  const SizedBox(height: 12),
+                  const Text('আপনি এখনো লগইন করেননি'),
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const AuthPage(),
+                        ),
+                      );
+                    },
+                    child: const Text('লগইন / নিবন্ধন'),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.account_circle, size: 65, color: green),
+                const SizedBox(height: 12),
+                Text(user.email ?? 'ইমেইল পাওয়া যায়নি'),
+                const SizedBox(height: 20),
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    await FirebaseAuth.instance.signOut();
+                  },
+                  icon: const Icon(Icons.logout),
+                  label: const Text('লগআউট'),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
 class SimplePage extends StatelessWidget {
   final String title, message; final IconData icon;
   const SimplePage({super.key, required this.title, required this.icon, required this.message});
