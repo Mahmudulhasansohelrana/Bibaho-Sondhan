@@ -49,32 +49,67 @@ class MainShell extends StatefulWidget {
   State<MainShell> createState() => _MainShellState();
 }
 
+
 class _MainShellState extends State<MainShell> {
   int index = 0;
+
   @override
   Widget build(BuildContext context) {
     final pages = [
       const HomePage(),
       const SearchPage(),
       const BiodataFormPage(),
+      const SimplePage(
+        title: 'পছন্দের তালিকা',
+        icon: Icons.favorite_border,
+        message: 'তোমার পছন্দের বায়োডাটা এখানে দেখা যাবে।',
+      ),
       const ProfilePage(),
     ];
-    return Scaffold(
-      body: pages[index],
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: index,
-        onDestinationSelected: (v) => setState(() => index = v),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), label: 'হোম'),
-          NavigationDestination(icon: Icon(Icons.search), label: 'খুঁজুন'),
-          NavigationDestination(icon: Icon(Icons.post_add), label: 'বায়োডাটা'),
-          NavigationDestination(icon: Icon(Icons.favorite_border), label: 'পছন্দ'),
-          NavigationDestination(icon: Icon(Icons.person_outline), label: 'প্রোফাইল'),
-        ],
+
+    return WillPopScope(
+      onWillPop: () async {
+        if (index != 0) {
+          setState(() => index = 0);
+          return false;
+        }
+        return true;
+      },
+      child: Scaffold(
+        body: pages[index],
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: index,
+          onDestinationSelected: (v) {
+            setState(() => index = v);
+          },
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              label: 'হোম',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.search),
+              label: 'খুঁজুন',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.post_add),
+              label: 'বায়োডাটা',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.favorite_border),
+              label: 'পছন্দ',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.person_outline),
+              label: 'প্রোফাইল',
+            ),
+          ],
+        ),
       ),
     );
   }
 }
+
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
