@@ -1,7 +1,11 @@
 
 import 'package:flutter/material.dart';
-
-void main() => runApp(const BibahoSondhanApp());
+import 'package:firebase_core/firebase_core.dart';
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
+  runApp(const BibahoSondhanApp());
+}
 
 const green = Color(0xFF087B56);
 const districts = ['রাজশাহী', 'চাঁপাইনবাবগঞ্জ', 'নওগাঁ'];
