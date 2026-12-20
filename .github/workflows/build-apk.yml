@@ -28,6 +28,55 @@ jobs:
       - name: Create Android project
         run: flutter create --platforms=android --org com.bibahosondhan --project-name app .
 
+      - name: Configure Firebase Gradle Plugin
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          settings = next(
+              p for p in [
+                  Path("android/settings.gradle.kts"),
+                  Path("android/settings.gradle")
+              ] if p.exists()
+          )
+
+          app = next(
+              p for p in [
+                  Path("android/app/build.gradle.kts"),
+                  Path("android/app/build.gradle")
+              ] if p.exists()
+          )
+
+          if not Path("android/app/google-services.json").exists():
+              raise SystemExit("Firebase config file missing")
+
+          kts = settings.name.endswith(".kts")
+
+          settings_line = (
+              '    id("com.google.gms.google-services") version "4.4.2" apply false'
+              if kts else
+              '    id "com.google.gms.google-services" version "4.4.2" apply false'
+          )
+
+          app_line = (
+              '    id("com.google.gms.google-services")'
+              if app.name.endswith(".kts") else
+              '    id "com.google.gms.google-services"'
+          )
+
+          s = settings.read_text()
+          if "com.google.gms.google-services" not in s:
+              s = s.replace("plugins {", "plugins {\n" + settings_line, 1)
+              settings.write_text(s)
+
+          a = app.read_text()
+          if "com.google.gms.google-services" not in a:
+              a = a.replace("plugins {", "plugins {\n" + app_line, 1)
+              app.write_text(a)
+
+          print("Firebase Gradle configured successfully")
+          PY
+
       - name: Install dependencies
         run: flutter pub get
 
