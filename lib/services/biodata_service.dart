@@ -1,0 +1,60 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+class BiodataService {
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
+  CollectionReference<Map<String, dynamic>> get _collection =>
+      _db.collection('biodata');
+
+  Future<void> submitBiodata({
+    required String name,
+    required int age,
+    required String gender,
+    required String district,
+    required String upazila,
+    required String education,
+    required String profession,
+    required String maritalStatus,
+  }) async {
+    final user = _auth.currentUser;
+
+    if (user == null) {
+      throw Exception('প্রথমে লগইন করুন।');
+    }
+
+    if (age < 18) {
+      throw Exception('১৮ বছরের কম বয়সে বায়োডাটা জমা দেওয়া যাবে না।');
+    }
+
+    await _collection.doc(user.uid).set({
+      'userId': user.uid,
+      'name': name.trim(),
+      'age': age,
+      'gender': gender,
+      'district': district,
+      'upazila': upazila,
+      'education': education.trim(),
+      'profession': profession.trim(),
+      'maritalStatus': maritalStatus,
+      'status': 'pending',
+      'createdAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+  }
+
+  Future<Map<String, dynamic>?> getMyBiodata() async {
+    final user = _auth.currentUser;
+    if (user == null) return null;
+
+    final doc = await _collection.doc(user.uid).get();
+    return doc.data();
+  }
+
+  Stream<QuerySnapshot<Map<String, dynamic>>> approvedBiodata() {
+    return _collection
+        .where('status', isEqualTo: 'approved')
+        .snapshots();
+  }
+}
