@@ -25,7 +25,7 @@ class AdminPage extends StatelessWidget {
     });
   }
 
-  Widget biodataSection() {
+  Widget biodataSection(BuildContext context) {
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       stream: FirebaseFirestore.instance
           .collection('biodata')
@@ -92,7 +92,7 @@ class AdminPage extends StatelessWidget {
     );
   }
 
-  Widget paymentSection() {
+  Widget paymentSection(BuildContext context) {
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       stream: FirebaseFirestore.instance
           .collection('contact_requests')
@@ -190,8 +190,8 @@ class AdminPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
-          biodataSection(),
-          paymentSection(),
+          biodataSection(context),
+          paymentSection(context),
         ],
       ),
     );
