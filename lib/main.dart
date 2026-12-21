@@ -59,8 +59,8 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      const FirebaseSearchPage(),
-      const SearchPage(),
+      const HomePage(),
+const FirebaseSearchPage(),
       const BiodataFormPage(),
       const SimplePage(
         title: 'পছন্দের তালিকা',
