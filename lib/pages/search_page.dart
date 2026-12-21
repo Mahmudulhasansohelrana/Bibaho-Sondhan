@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../services/biodata_service.dart';
-
+import '../services/favorite_service.dart';
 const _searchGreen = Color(0xFF087B56);
 const _searchDistricts = ['রাজশাহী', 'চাঁপাইনবাবগঞ্জ', 'নওগাঁ'];
 
@@ -214,9 +214,7 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
                         'পেশা: ${data['profession']?.toString().isNotEmpty == true ? data['profession'] : 'উল্লেখ নেই'}',
                       ),
                       isThreeLine: true,
-                      trailing: const Icon(
-                        Icons.verified,
-                        color: _searchGreen,
+                      trailing: _FavoriteButton(biodataId: doc.id),
                       ),
                     ),
                   );
@@ -261,6 +259,77 @@ class _SearchMessage extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+class _FavoriteButton extends StatefulWidget {
+  final String biodataId;
+
+  const _FavoriteButton({required this.biodataId});
+
+  @override
+  State<_FavoriteButton> createState() => _FavoriteButtonState();
+}
+
+class _FavoriteButtonState extends State<_FavoriteButton> {
+  bool favorite = false;
+  bool loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadFavorite();
+  }
+
+  Future<void> _loadFavorite() async {
+    try {
+      final result =
+          await FavoriteService().isFavorite(widget.biodataId);
+      if (mounted) {
+        setState(() {
+          favorite = result;
+          loading = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Future<void> _toggleFavorite() async {
+    try {
+      if (favorite) {
+        await FavoriteService().removeFavorite(widget.biodataId);
+      } else {
+        await FavoriteService().addFavorite(
+          biodataId: widget.biodataId,
+        );
+      }
+
+      if (mounted) setState(() => favorite = !favorite);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('সংরক্ষণ করা যায়নি: $e')),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.verified, color: _searchGreen),
+        IconButton(
+          onPressed: loading ? null : _toggleFavorite,
+          icon: Icon(
+            favorite ? Icons.favorite : Icons.favorite_border,
+            color: favorite ? Colors.red : Colors.grey,
+          ),
+        ),
+      ],
     );
   }
 }
