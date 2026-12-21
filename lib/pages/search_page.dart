@@ -1,0 +1,266 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+import '../services/biodata_service.dart';
+
+const _searchGreen = Color(0xFF087B56);
+const _searchDistricts = ['রাজশাহী', 'চাঁপাইনবাবগঞ্জ', 'নওগাঁ'];
+
+class FirebaseSearchPage extends StatefulWidget {
+  const FirebaseSearchPage({super.key});
+
+  @override
+  State<FirebaseSearchPage> createState() => _FirebaseSearchPageState();
+}
+
+class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
+  String gender = 'পাত্রী';
+  String district = _searchDistricts.first;
+  final ageController = TextEditingController();
+  final educationController = TextEditingController();
+
+  String appliedGender = 'পাত্রী';
+  String appliedDistrict = _searchDistricts.first;
+  int? minAge;
+  int? maxAge;
+  String appliedEducation = '';
+
+  @override
+  void dispose() {
+    ageController.dispose();
+    educationController.dispose();
+    super.dispose();
+  }
+
+  void _search() {
+    final rawAge = ageController.text.trim()
+        .replaceAll('–', '-')
+        .replaceAll('—', '-');
+
+    int? low;
+    int? high;
+
+    if (rawAge.isNotEmpty) {
+      final parts = rawAge.split('-').map((e) => e.trim()).toList();
+
+      if (parts.length == 1) {
+        low = int.tryParse(parts[0]);
+        high = low;
+      } else if (parts.length == 2) {
+        low = int.tryParse(parts[0]);
+        high = int.tryParse(parts[1]);
+      }
+
+      if (low == null || high == null || low < 18 || high < low) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('বয়স লিখুন এভাবে: ২২-৩০ অথবা ২৫'),
+          ),
+        );
+        return;
+      }
+    }
+
+    setState(() {
+      appliedGender = gender;
+      appliedDistrict = district;
+      minAge = low;
+      maxAge = high;
+      appliedEducation = educationController.text.trim().toLowerCase();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('পাত্র-পাত্রীর অনুসন্ধান')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const Text(
+            'কাকে খুঁজছেন?',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          SegmentedButton<String>(
+            segments: const [
+              ButtonSegment(
+                value: 'পাত্র',
+                label: Text('পাত্র'),
+                icon: Icon(Icons.person),
+              ),
+              ButtonSegment(
+                value: 'পাত্রী',
+                label: Text('পাত্রী'),
+                icon: Icon(Icons.person_outline),
+              ),
+            ],
+            selected: {gender},
+            onSelectionChanged: (v) {
+              setState(() => gender = v.first);
+            },
+          ),
+          const SizedBox(height: 16),
+          DropdownButtonFormField<String>(
+            value: district,
+            decoration: const InputDecoration(labelText: 'জেলা'),
+            items: _searchDistricts
+                .map((d) => DropdownMenuItem(value: d, child: Text(d)))
+                .toList(),
+            onChanged: (v) {
+              if (v != null) setState(() => district = v);
+            },
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: ageController,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              labelText: 'বয়সের সীমা',
+              hintText: 'যেমন: ২২-৩০ অথবা ২৫',
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: educationController,
+            decoration: const InputDecoration(
+              labelText: 'শিক্ষাগত যোগ্যতা (ঐচ্ছিক)',
+              hintText: 'যেমন: স্নাতক',
+            ),
+          ),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: _search,
+            icon: const Icon(Icons.search),
+            label: const Text('অনুসন্ধান করুন'),
+          ),
+          const SizedBox(height: 22),
+          const Text(
+            'অনুমোদিত বায়োডাটা',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 10),
+          StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+            stream: BiodataService().approvedBiodata(),
+            builder: (context, snapshot) {
+              if (snapshot.hasError) {
+                return const _SearchMessage(
+                  icon: Icons.error_outline,
+                  message: 'তথ্য আনতে সমস্যা হয়েছে। ইন্টারনেট ও লগইন যাচাই করুন।',
+                );
+              }
+
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Padding(
+                  padding: EdgeInsets.all(28),
+                  child: Center(child: CircularProgressIndicator()),
+                );
+              }
+
+              final docs = snapshot.data?.docs ?? [];
+
+              final matches = docs.where((doc) {
+                final data = doc.data();
+                final age = data['age'];
+                final profileAge =
+                    age is int ? age : int.tryParse('$age');
+
+                final profileGender = data['gender']?.toString() ?? '';
+                final profileDistrict = data['district']?.toString() ?? '';
+                final profileEducation =
+                    data['education']?.toString().toLowerCase() ?? '';
+
+                if (profileGender != appliedGender ||
+                    profileDistrict != appliedDistrict) {
+                  return false;
+                }
+
+                if (profileAge == null) return false;
+                if (minAge != null && profileAge < minAge!) return false;
+                if (maxAge != null && profileAge > maxAge!) return false;
+
+                if (appliedEducation.isNotEmpty &&
+                    !profileEducation.contains(appliedEducation)) {
+                  return false;
+                }
+
+                return true;
+              }).toList();
+
+              if (matches.isEmpty) {
+                return const _SearchMessage(
+                  icon: Icons.manage_search,
+                  message: 'এই শর্তে কোনো অনুমোদিত বায়োডাটা পাওয়া যায়নি। অন্য শর্ত দিয়ে খুঁজুন।',
+                );
+              }
+
+              return Column(
+                children: matches.map((doc) {
+                  final data = doc.data();
+
+                  return Card(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    child: ListTile(
+                      leading: const CircleAvatar(
+                        backgroundColor: Color(0xFFE1F2EA),
+                        child: Icon(Icons.person, color: _searchGreen),
+                      ),
+                      title: Text(
+                        data['name']?.toString() ?? 'নাম উল্লেখ নেই',
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      subtitle: Text(
+                        '${data['age'] ?? '-'} বছর • ${data['district'] ?? ''}, ${data['upazila'] ?? ''}\n'
+                        'শিক্ষা: ${data['education']?.toString().isNotEmpty == true ? data['education'] : 'উল্লেখ নেই'}\n'
+                        'পেশা: ${data['profession']?.toString().isNotEmpty == true ? data['profession'] : 'উল্লেখ নেই'}',
+                      ),
+                      isThreeLine: true,
+                      trailing: const Icon(
+                        Icons.verified,
+                        color: _searchGreen,
+                      ),
+                    ),
+                  );
+                }).toList(),
+              );
+            },
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'গোপনীয়তা: এই তালিকায় শুধু অ্যাডমিন অনুমোদিত বায়োডাটা দেখানো হয়। ফোন নম্বর এখানে প্রকাশ করা হয় না।',
+            style: TextStyle(
+              color: Colors.black54,
+              fontSize: 12,
+              height: 1.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SearchMessage extends StatelessWidget {
+  final IconData icon;
+  final String message;
+
+  const _SearchMessage({
+    required this.icon,
+    required this.message,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 24),
+      child: Center(
+        child: Column(
+          children: [
+            Icon(icon, size: 46, color: _searchGreen),
+            const SizedBox(height: 8),
+            Text(message, textAlign: TextAlign.center),
+          ],
+        ),
+      ),
+    );
+  }
+}
