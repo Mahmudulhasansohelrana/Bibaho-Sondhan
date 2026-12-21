@@ -6,6 +6,7 @@ import 'services/biodata_service.dart';
 import 'pages/auth_page.dart';
 import 'pages/admin_page.dart';
 import 'pages/search_page.dart';
+import 'pages/favorites_page.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
@@ -62,11 +63,7 @@ class _MainShellState extends State<MainShell> {
       const HomePage(),
 const FirebaseSearchPage(),
       const BiodataFormPage(),
-      const SimplePage(
-        title: 'পছন্দের তালিকা',
-        icon: Icons.favorite_border,
-        message: 'তোমার পছন্দের বায়োডাটা এখানে দেখা যাবে।',
-      ),
+      const FavoritesPage(),
       const ProfilePage(),
     ];
 
