@@ -198,26 +198,25 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
                   final data = doc.data();
 
                   return Card(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    child: ListTile(
-                      leading: const CircleAvatar(
-                        backgroundColor: Color(0xFFE1F2EA),
-                        child: Icon(Icons.person, color: _searchGreen),
-                      ),
-                      title: Text(
-                        data['name']?.toString() ?? 'নাম উল্লেখ নেই',
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      subtitle: Text(
-                        '${data['age'] ?? '-'} বছর • ${data['district'] ?? ''}, ${data['upazila'] ?? ''}\n'
-                        'শিক্ষা: ${data['education']?.toString().isNotEmpty == true ? data['education'] : 'উল্লেখ নেই'}\n'
-                        'পেশা: ${data['profession']?.toString().isNotEmpty == true ? data['profession'] : 'উল্লেখ নেই'}',
-                      ),
-                      isThreeLine: true,
-                      trailing: _FavoriteButton(biodataId: doc.id),
-                      ),
-                    ),
-                  );
+  margin: const EdgeInsets.only(bottom: 10),
+  child: ListTile(
+    leading: const CircleAvatar(
+      backgroundColor: Color(0xFFE1F2EA),
+      child: Icon(Icons.person, color: _searchGreen),
+    ),
+    title: Text(
+      data['name']?.toString() ?? 'নাম উল্লেখ নেই',
+      style: const TextStyle(fontWeight: FontWeight.bold),
+    ),
+    subtitle: Text(
+      '${data['age'] ?? '-'} বছর • ${data['district'] ?? ''}, ${data['upazila'] ?? ''}\n'
+      'শিক্ষা: ${data['education']?.toString().isNotEmpty == true ? data['education'] : 'উল্লেখ নেই'}\n'
+      'পেশা: ${data['profession']?.toString().isNotEmpty == true ? data['profession'] : 'উল্লেখ নেই'}',
+    ),
+    isThreeLine: true,
+    trailing: _FavoriteButton(biodataId: doc.id),
+  ),
+);
                 }).toList(),
               );
             },
