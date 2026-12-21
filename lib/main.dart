@@ -9,6 +9,7 @@ import 'pages/search_page.dart';
 import 'pages/favorites_page.dart';
 import 'pages/my_biodata_page.dart';
 import 'pages/contact_requests_page.dart';
+import 'pages/sent_contact_requests_page.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
