@@ -122,7 +122,7 @@ class HomePage extends StatelessWidget {
       Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(color: green, borderRadius: BorderRadius.circular(20)),
-        child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Image.asset(
   'app_logo.jpg',
   height: 110,
