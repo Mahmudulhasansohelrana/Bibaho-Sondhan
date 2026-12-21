@@ -123,7 +123,12 @@ class HomePage extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(color: green, borderRadius: BorderRadius.circular(20)),
         child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(Icons.favorite, color: Colors.white, size: 34),
+          Image.asset(
+  'app_logo.jpg',
+  height: 110,
+  width: 110,
+  fit: BoxFit.contain,
+),
           SizedBox(height: 12),
           Text('আপনার জীবনসঙ্গী খুঁজুন', style: TextStyle(color: Colors.white, fontSize: 23, fontWeight: FontWeight.bold)),
           SizedBox(height: 8),
