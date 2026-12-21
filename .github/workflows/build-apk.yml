@@ -25,8 +25,8 @@ jobs:
         with:
           channel: stable
 
-      - name: Create Android project
-        run: flutter create --platforms=android --org com.bibahosondhan --project-name app .
+            - name: Create Android project
+        run: flutter create --platforms=android --org com.bibahosondhan --project-name bibaho_sondhan .
 
       - name: Configure Firebase Gradle Plugin
         run: |
