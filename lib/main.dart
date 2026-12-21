@@ -289,20 +289,68 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
         subtitle: const Text('ছবি না দিলেও বায়োডাটা জমা দেওয়া যাবে।'),
       ),
       const SizedBox(height: 12),
-      FilledButton(
-        onPressed: () {
+            FilledButton(
+        onPressed: () async {
           if (!formKey.currentState!.validate()) return;
-          if (int.tryParse(age.text.trim()) == null || int.parse(age.text.trim()) < 18) {
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('বয়স কমপক্ষে ১৮ বছর হতে হবে।')));
+
+          final parsedAge = int.tryParse(age.text.trim());
+          if (parsedAge == null || parsedAge < 18) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('বয়স কমপক্ষে ১৮ বছর হতে হবে।'),
+              ),
+            );
             return;
           }
-          showDialog(context: context, builder: (_) => AlertDialog(
-            title: const Text('প্রাথমিক তথ্য সম্পন্ন'),
-            content: const Text('এটি ডেমো সংস্করণ। Firebase ও অ্যাডমিন অনুমোদন ব্যবস্থা যুক্ত হলে তথ্য নিরাপদভাবে জমা হবে। এখনো কোনো তথ্য সার্ভারে পাঠানো হয়নি।'),
-            actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('ঠিক আছে'))],
-          ));
+
+          if (FirebaseAuth.instance.currentUser == null) {
+            final result = await Navigator.push<bool>(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const AuthPage(),
+              ),
+            );
+            if (result != true || !mounted) return;
+          }
+
+          try {
+            await BiodataService().submitBiodata(
+              name: name.text,
+              age: parsedAge,
+              gender: gender,
+              district: district,
+              upazila: selectedUpazila!,
+              education: education.text,
+              profession: profession.text,
+              maritalStatus: marital,
+            );
+
+            if (!mounted) return;
+
+            showDialog(
+              context: context,
+              builder: (dialogContext) => AlertDialog(
+                title: const Text('বায়োডাটা জমা হয়েছে'),
+                content: const Text(
+                  'আপনার তথ্য Firebase-এ সংরক্ষণের জন্য পাঠানো হয়েছে। '
+                  'অ্যাডমিন যাচাই ও অনুমোদনের পর এটি অনুসন্ধানে দেখা যাবে।',
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialogContext),
+                    child: const Text('ঠিক আছে'),
+                  ),
+                ],
+              ),
+            );
+          } catch (e) {
+            if (!mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('তথ্য সংরক্ষণ হয়নি: $e')),
+            );
+          }
         },
-        child: const Text('তথ্য যাচাই করুন'),
+        child: const Text('বায়োডাটা জমা দিন'),
       ),
       const SizedBox(height: 10),
       const Text('গোপনীয়তা: ফোন নম্বর, পূর্ণ ঠিকানা ও অভিভাবকের যোগাযোগের তথ্য প্রকাশের আগে স্পষ্ট সম্মতি নেওয়া হবে।',
