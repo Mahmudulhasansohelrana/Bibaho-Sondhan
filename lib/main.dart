@@ -8,6 +8,7 @@ import 'pages/admin_page.dart';
 import 'pages/search_page.dart';
 import 'pages/favorites_page.dart';
 import 'pages/my_biodata_page.dart';
+import 'pages/contact_requests_page.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
@@ -428,7 +429,20 @@ FilledButton.icon(
   },
   icon: const Icon(Icons.description),
   label: const Text('আমার বায়োডাটা'),
+),const SizedBox(height: 12),
+FilledButton.icon(
+  onPressed: () {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const ContactRequestsPage(),
+      ),
+    );
+  },
+  icon: const Icon(Icons.contact_phone),
+  label: const Text('যোগাযোগের অনুরোধ'),
 ),
+                
                 if (user.uid == 'EHNdVKDFHIWyTvMgZ1AGAzz5OAn2') ...[
   const SizedBox(height: 16),
   FilledButton.icon(
