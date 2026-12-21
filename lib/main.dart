@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'services/biodata_service.dart';
 import 'pages/auth_page.dart';
 import 'pages/admin_page.dart';
+import 'pages/search_page.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
@@ -58,7 +59,7 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      const HomePage(),
+      const FirebaseSearchPage(),
       const SearchPage(),
       const BiodataFormPage(),
       const SimplePage(
