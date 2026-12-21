@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../services/biodata_service.dart';
 import '../services/favorite_service.dart';
+import '../services/contact_request_service.dart';
 const _searchGreen = Color(0xFF087B56);
 const _searchDistricts = ['রাজশাহী', 'চাঁপাইনবাবগঞ্জ', 'নওগাঁ'];
 
@@ -197,24 +198,59 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
                 children: matches.map((doc) {
                   final data = doc.data();
 
-                  return Card(
+            return Card(
   margin: const EdgeInsets.only(bottom: 10),
-  child: ListTile(
-    leading: const CircleAvatar(
-      backgroundColor: Color(0xFFE1F2EA),
-      child: Icon(Icons.person, color: _searchGreen),
-    ),
-    title: Text(
-      data['name']?.toString() ?? 'নাম উল্লেখ নেই',
-      style: const TextStyle(fontWeight: FontWeight.bold),
-    ),
-    subtitle: Text(
-      '${data['age'] ?? '-'} বছর • ${data['district'] ?? ''}, ${data['upazila'] ?? ''}\n'
-      'শিক্ষা: ${data['education']?.toString().isNotEmpty == true ? data['education'] : 'উল্লেখ নেই'}\n'
-      'পেশা: ${data['profession']?.toString().isNotEmpty == true ? data['profession'] : 'উল্লেখ নেই'}',
-    ),
-    isThreeLine: true,
-    trailing: _FavoriteButton(biodataId: doc.id),
+  child: Column(
+    children: [
+      ListTile(
+        leading: const CircleAvatar(
+          backgroundColor: Color(0xFFE1F2EA),
+          child: Icon(Icons.person, color: _searchGreen),
+        ),
+        title: Text(
+          data['name']?.toString() ?? 'নাম উল্লেখ নেই',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        subtitle: Text(
+          '${data['age'] ?? '-'} বছর • ${data['district'] ?? ''}, ${data['upazila'] ?? ''}\n'
+          'শিক্ষা: ${data['education'] ?? 'উল্লেখ নেই'}\n'
+          'পেশা: ${data['profession'] ?? 'উল্লেখ নেই'}',
+        ),
+        isThreeLine: true,
+        trailing: _FavoriteButton(biodataId: doc.id),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        child: SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: () async {
+              try {
+                await ContactRequestService().sendRequest(
+                  targetUid: doc.id,
+                );
+
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('যোগাযোগের অনুরোধ পাঠানো হয়েছে।'),
+                    ),
+                  );
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('অনুরোধ পাঠানো যায়নি: $e')),
+                  );
+                }
+              }
+            },
+            icon: const Icon(Icons.contact_phone),
+            label: const Text('যোগাযোগের অনুরোধ'),
+          ),
+        ),
+      ),
+    ],
   ),
 );
                 }).toList(),
