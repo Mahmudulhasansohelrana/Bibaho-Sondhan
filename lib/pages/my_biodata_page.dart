@@ -1,15 +1,34 @@
+
 import 'package:flutter/material.dart';
 import '../services/biodata_service.dart';
+import 'edit_biodata_page.dart';
 
-class MyBiodataPage extends StatelessWidget {
+class MyBiodataPage extends StatefulWidget {
   const MyBiodataPage({super.key});
+
+  @override
+  State<MyBiodataPage> createState() => _MyBiodataPageState();
+}
+
+class _MyBiodataPageState extends State<MyBiodataPage> {
+  late Future<Map<String, dynamic>?> biodataFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    loadBiodata();
+  }
+
+  void loadBiodata() {
+    biodataFuture = BiodataService().getMyBiodata();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('আমার বায়োডাটা')),
       body: FutureBuilder<Map<String, dynamic>?>(
-        future: BiodataService().getMyBiodata(),
+        future: biodataFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
@@ -79,6 +98,23 @@ class MyBiodataPage extends StatelessWidget {
               _info('শিক্ষাগত যোগ্যতা', data['education']),
               _info('পেশা', data['profession']),
               _info('বৈবাহিক অবস্থা', data['maritalStatus']),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: () async {
+                  final changed = await Navigator.push<bool>(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => EditBiodataPage(data: data),
+                    ),
+                  );
+
+                  if (changed == true && mounted) {
+                    setState(loadBiodata);
+                  }
+                },
+                icon: const Icon(Icons.edit),
+                label: const Text('বায়োডাটা সম্পাদনা করুন'),
+              ),
             ],
           );
         },
