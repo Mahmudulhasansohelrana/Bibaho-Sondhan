@@ -7,6 +7,7 @@ import 'pages/auth_page.dart';
 import 'pages/admin_page.dart';
 import 'pages/search_page.dart';
 import 'pages/favorites_page.dart';
+import 'pages/my_biodata_page.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
@@ -415,6 +416,19 @@ class ProfilePage extends StatelessWidget {
                 const Icon(Icons.account_circle, size: 65, color: green),
                 const SizedBox(height: 12),
                 Text(user.email ?? 'ইমেইল পাওয়া যায়নি'),
+                const SizedBox(height: 16),
+FilledButton.icon(
+  onPressed: () {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const MyBiodataPage(),
+      ),
+    );
+  },
+  icon: const Icon(Icons.description),
+  label: const Text('আমার বায়োডাটা'),
+),
                 if (user.uid == 'EHNdVKDFHIWyTvMgZ1AGAzz5OAn2') ...[
   const SizedBox(height: 16),
   FilledButton.icon(
