@@ -57,4 +57,33 @@ class BiodataService {
         .where('status', isEqualTo: 'approved')
         .snapshots();
   }
+
+  Future<void> updateMyBiodata({
+    required String name,
+    required int age,
+    required String gender,
+    required String district,
+    required String upazila,
+    required String education,
+    required String profession,
+    required String maritalStatus,
+  }) async {
+    final user = _auth.currentUser;
+    if (user == null) throw Exception('প্রথমে লগইন করুন।');
+    if (age < 18) throw Exception('বয়স কমপক্ষে ১৮ বছর হতে হবে।');
+
+    await _collection.doc(user.uid).update({
+      'userId': user.uid,
+      'name': name.trim(),
+      'age': age,
+      'gender': gender,
+      'district': district,
+      'upazila': upazila,
+      'education': education.trim(),
+      'profession': profession.trim(),
+      'maritalStatus': maritalStatus,
+      'status': 'pending',
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
 }
