@@ -274,9 +274,10 @@ class AdminPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
-          biodataSection(context),
-          paymentSection(context),
-        ],
+  biodataSection(context),
+  paymentSection(context),
+  reportSection(context),
+],
       ),
     );
   }
