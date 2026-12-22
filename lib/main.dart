@@ -285,6 +285,14 @@ phone.dispose();
       const SizedBox(height: 12),
       _field(education, 'শিক্ষাগত যোগ্যতা'),
       _field(profession, 'পেশা'),
+      
+_field(
+  phone,
+  'মোবাইল নম্বর',
+  required: true,
+  number: true,
+),
+
       DropdownButtonFormField<String>(
         value: marital, decoration: const InputDecoration(labelText: 'বৈবাহিক অবস্থা'),
         items: ['অবিবাহিত','বিবাহিত','তালাকপ্রাপ্ত','বিধবা/বিপত্নীক'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
