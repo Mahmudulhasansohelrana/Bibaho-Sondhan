@@ -171,6 +171,90 @@ class AdminPage extends StatelessWidget {
     );
   }
 
+  Widget reportSection(BuildContext context) {
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: FirebaseFirestore.instance
+          .collection('reports')
+          .where('status', isEqualTo: 'pending')
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return const Text('রিপোর্ট লোড করা যায়নি।');
+        }
+
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        final docs = snapshot.data!.docs;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 20),
+            const Divider(),
+            const Text(
+              'সদস্যদের রিপোর্ট',
+              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
+            ),
+            if (docs.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(12),
+                child: Text('নতুন কোনো রিপোর্ট নেই।'),
+              ),
+            ...docs.map((doc) {
+              final data = doc.data();
+
+              return Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('অভিযুক্ত সদস্য: ${data['targetUid'] ?? ''}'),
+                      Text('রিপোর্টকারী: ${data['reporterUid'] ?? ''}'),
+                      Text('কারণ: ${data['reason'] ?? ''}'),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: () async {
+                            try {
+                              await doc.reference.update({
+                                'status': 'reviewed',
+                                'updatedAt': FieldValue.serverTimestamp(),
+                              });
+
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('রিপোর্ট পর্যালোচনা সম্পন্ন হয়েছে।'),
+                                  ),
+                                );
+                              }
+                            } catch (e) {
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text('সমস্যা: $e')),
+                                );
+                              }
+                            }
+                          },
+                          icon: const Icon(Icons.done),
+                          label: const Text('পর্যালোচনা সম্পন্ন'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
