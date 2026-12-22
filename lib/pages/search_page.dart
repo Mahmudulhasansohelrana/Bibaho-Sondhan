@@ -27,7 +27,38 @@ bool _loadingBlocked = true;
   int? minAge;
   int? maxAge;
   String appliedEducation = '';
+@override
+void initState() {
+  super.initState();
+  _loadBlockedUsers();
+}
 
+Future<void> _loadBlockedUsers() async {
+  final user = FirebaseAuth.instance.currentUser;
+
+  if (user == null) {
+    if (mounted) setState(() => _loadingBlocked = false);
+    return;
+  }
+
+  try {
+    final snapshot = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .collection('blocked')
+        .get();
+
+    if (!mounted) return;
+
+    setState(() {
+      _blockedIds.addAll(snapshot.docs.map((doc) => doc.id));
+    });
+  } catch (e) {
+    debugPrint('Blocked users load error: $e');
+  } finally {
+    if (mounted) setState(() => _loadingBlocked = false);
+  }
+}
   @override
   void dispose() {
     ageController.dispose();
