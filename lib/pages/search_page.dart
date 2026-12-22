@@ -32,7 +32,54 @@ void initState() {
   super.initState();
   _loadBlockedUsers();
 }
+Future<void> _reportUser(String targetUid) async {
+  final controller = TextEditingController();
 
+  final reason = await showDialog<String>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('বায়োডাটা রিপোর্ট করুন'),
+      content: TextField(
+        controller: controller,
+        maxLines: 3,
+        decoration: const InputDecoration(
+          hintText: 'রিপোর্টের কারণ লিখুন',
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('বাতিল'),
+        ),
+        FilledButton(
+          onPressed: () =>
+              Navigator.pop(context, controller.text.trim()),
+          child: const Text('জমা দিন'),
+        ),
+      ],
+    ),
+  );
+
+  controller.dispose();
+
+  if (reason == null || reason.trim().isEmpty) return;
+
+  try {
+    await SafetyService().reportBiodata(
+      targetUid: targetUid,
+      reason: reason,
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('রিপোর্ট জমা হয়েছে।')),
+    );
+  } catch (e) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('রিপোর্ট জমা হয়নি: $e')),
+    );
+  }
+}
 Future<void> _loadBlockedUsers() async {
   final user = FirebaseAuth.instance.currentUser;
 
