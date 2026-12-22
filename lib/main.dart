@@ -341,7 +341,9 @@ _field(
               profession: profession.text,
               maritalStatus: marital,
             );
-
+await PrivateContactService().saveMyPhone(
+  phone: phone.text.trim(),
+);
             if (!mounted) return;
 
             showDialog(
