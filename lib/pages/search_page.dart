@@ -20,7 +20,8 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
   String district = _searchDistricts.first;
   final ageController = TextEditingController();
   final educationController = TextEditingController();
-
+  final Set<String> _blockedIds = {};
+bool _loadingBlocked = true;
   String appliedGender = 'পাত্রী';
   String appliedDistrict = _searchDistricts.first;
   int? minAge;
