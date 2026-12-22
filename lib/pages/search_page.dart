@@ -362,7 +362,7 @@ Future<void> _loadBlockedUsers() async {
       ],
     ),
   ],
-),,
+),
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
