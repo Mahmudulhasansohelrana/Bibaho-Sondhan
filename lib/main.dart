@@ -10,6 +10,7 @@ import 'pages/favorites_page.dart';
 import 'pages/my_biodata_page.dart';
 import 'pages/contact_requests_page.dart';
 import 'pages/sent_contact_requests_page.dart';
+import 'services/private_contact_service.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
@@ -237,6 +238,7 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
   final upazila = TextEditingController();
   final education = TextEditingController();
   final profession = TextEditingController();
+  final phone = TextEditingController();
   String gender = 'পাত্র';
   String district = districts.first;
   String? selectedUpazila;
@@ -244,7 +246,12 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
   bool photoAdded = false;
   @override
   void dispose() {
-    name.dispose(); age.dispose(); upazila.dispose(); education.dispose(); profession.dispose();
+    name.dispose();
+age.dispose();
+upazila.dispose();
+education.dispose();
+profession.dispose();
+phone.dispose();
     super.dispose();
   }
   @override
