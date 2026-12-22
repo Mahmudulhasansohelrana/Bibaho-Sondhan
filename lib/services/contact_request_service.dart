@@ -17,7 +17,23 @@ class ContactRequestService {
     if (user.uid == targetUid) {
       throw Exception('নিজের বায়োডাটায় অনুরোধ পাঠানো যাবে না।');
     }
+final myBlock = await _db
+    .collection('users')
+    .doc(user.uid)
+    .collection('blocked')
+    .doc(targetUid)
+    .get();
 
+final theirBlock = await _db
+    .collection('users')
+    .doc(targetUid)
+    .collection('blocked')
+    .doc(user.uid)
+    .get();
+
+if (myBlock.exists || theirBlock.exists) {
+  throw Exception('এই সদস্যের সঙ্গে যোগাযোগের অনুরোধ পাঠানো যাচ্ছে না।');
+}
     final targetDoc =
         await _db.collection('biodata').doc(targetUid).get();
 
