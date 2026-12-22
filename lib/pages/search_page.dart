@@ -106,6 +106,45 @@ Future<void> _loadBlockedUsers() async {
     if (mounted) setState(() => _loadingBlocked = false);
   }
 }
+  Future<void> _blockUser(String targetUid) async {
+  final confirm = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('সদস্য ব্লক করবেন?'),
+      content: const Text(
+        'ব্লক করলে এই সদস্যের বায়োডাটা আপনার অনুসন্ধানে দেখা যাবে না।',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('না'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('ব্লক করুন'),
+        ),
+      ],
+    ),
+  );
+
+  if (confirm != true) return;
+
+  try {
+    await SafetyService().blockUser(targetUid: targetUid);
+    if (!mounted) return;
+
+    setState(() => _blockedIds.add(targetUid));
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('সদস্যটি ব্লক করা হয়েছে।')),
+    );
+  } catch (e) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('ব্লক করা যায়নি: $e')),
+    );
+  }
+}
   @override
   void dispose() {
     ageController.dispose();
@@ -241,6 +280,7 @@ Future<void> _loadBlockedUsers() async {
               final docs = snapshot.data?.docs ?? [];
 
               final matches = docs.where((doc) {
+                if (_blockedIds.contains(doc.id)) return false;
                 final data = doc.data();
                 final age = data['age'];
                 final profileAge =
