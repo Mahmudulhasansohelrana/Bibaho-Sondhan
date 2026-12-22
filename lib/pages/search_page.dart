@@ -338,7 +338,31 @@ Future<void> _loadBlockedUsers() async {
           'পেশা: ${data['profession'] ?? 'উল্লেখ নেই'}',
         ),
         isThreeLine: true,
-        trailing: _FavoriteButton(biodataId: doc.id),
+        trailing: Row(
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    _FavoriteButton(biodataId: doc.id),
+    PopupMenuButton<String>(
+      onSelected: (value) {
+        if (value == 'report') {
+          _reportUser(doc.id);
+        } else if (value == 'block') {
+          _blockUser(doc.id);
+        }
+      },
+      itemBuilder: (context) => const [
+        PopupMenuItem(
+          value: 'report',
+          child: Text('রিপোর্ট করুন'),
+        ),
+        PopupMenuItem(
+          value: 'block',
+          child: Text('ব্লক করুন'),
+        ),
+      ],
+    ),
+  ],
+),,
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
