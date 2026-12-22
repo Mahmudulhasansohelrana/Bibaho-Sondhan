@@ -268,6 +268,21 @@ Future<void> _showPhone(
                       const SizedBox(height: 8),
                       Text('যোগাযোগ ফি: ${data['fee'] ?? 0} টাকা'),
                       Text('অবস্থা: ${statusText(data)}'),
+                      if (data['paymentStatus'] == 'verified' &&
+    data['recipientConsent'] == true) ...[
+  const SizedBox(height: 10),
+  SizedBox(
+    width: double.infinity,
+    child: FilledButton.icon(
+      onPressed: () => _showPhone(
+        context,
+        data['targetUid'].toString(),
+      ),
+      icon: const Icon(Icons.phone),
+      label: const Text('ফোন নম্বর দেখুন'),
+    ),
+  ),
+],
                       if (!paymentDone) ...[
                         const SizedBox(height: 10),
                         SizedBox(
