@@ -143,7 +143,50 @@ class SentContactRequestsPage extends StatelessWidget {
 
     trxController.dispose();
   }
+Future<void> _showPhone(
+  BuildContext context,
+  String targetUid,
+) async {
+  try {
+    final phone = await PrivateContactService()
+        .getConsentedPhone(targetUid: targetUid);
 
+    if (!context.mounted) return;
+
+    if (phone == null || phone.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('ফোন নম্বর পাওয়া যায়নি।')),
+      );
+      return;
+    }
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('যোগাযোগের নম্বর'),
+        content: SelectableText(
+          phone,
+          style: const TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('বন্ধ করুন'),
+          ),
+        ],
+      ),
+    );
+  } catch (e) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('নম্বর দেখা যায়নি: $e')),
+      );
+    }
+  }
+}
   String statusText(Map<String, dynamic> data) {
     if (data['paymentStatus'] == 'verified') {
       if (data['recipientConsent'] == true) {
