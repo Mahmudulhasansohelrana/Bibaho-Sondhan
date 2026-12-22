@@ -145,10 +145,35 @@ class HomePage extends StatelessWidget {
       const Text('আপনি কাকে খুঁজছেন?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
       const SizedBox(height: 10),
       Row(children: [
-        Expanded(child: _HomeTile(icon: Icons.person_search, title: 'পাত্র খুঁজুন', subtitle: 'ছেলেদের বায়োডাটা')),
-        const SizedBox(width: 10),
-        Expanded(child: _HomeTile(icon: Icons.people_alt_outlined, title: 'পাত্রী খুঁজুন', subtitle: 'মেয়েদের বায়োডাটা')),
-      ]),
+        Expanded(
+  child: _HomeTile(
+    icon: Icons.person_search,
+    title: 'পাত্র খুঁজুন',
+    subtitle: 'ছেলেদের বায়োডাটা',
+    onTap: () {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => const FirebaseSearchPage(initialGender: 'পাত্র'),
+        ),
+      );
+    },
+  ),
+),
+const SizedBox(width: 10),
+Expanded(
+  child: _HomeTile(
+    icon: Icons.people_alt_outlined,
+    title: 'পাত্রী খুঁজুন',
+    subtitle: 'মেয়েদের বায়োডাটা',
+    onTap: () {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => const FirebaseSearchPage(initialGender: 'পাত্রী'),
+        ),
+      );
+    },
+  ),
+),
       const SizedBox(height: 12),
       Card(child: ListTile(
         leading: const CircleAvatar(backgroundColor: Color(0xFFE1F2EA), child: Icon(Icons.edit_document, color: green)),
