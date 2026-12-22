@@ -169,15 +169,36 @@ class HomePage extends StatelessWidget {
 }
 
 class _HomeTile extends StatelessWidget {
-  final IconData icon; final String title; final String subtitle;
-  const _HomeTile({required this.icon, required this.title, required this.subtitle});
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const _HomeTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
   @override
   Widget build(BuildContext context) => Card(
-    child: Padding(padding: const EdgeInsets.all(14), child: Column(children: [
-      Icon(icon, color: green, size: 34), const SizedBox(height: 8),
-      Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-      Text(subtitle, style: const TextStyle(fontSize: 11, color: Colors.black54)),
-    ])),
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(children: [
+          Icon(icon, color: green, size: 34),
+          const SizedBox(height: 8),
+          Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+          Text(subtitle, style: const TextStyle(
+            fontSize: 11,
+            color: Colors.black54,
+          )),
+        ]),
+      ),
+    ),
   );
 }
 
