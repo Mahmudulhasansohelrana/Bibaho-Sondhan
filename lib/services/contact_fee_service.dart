@@ -19,8 +19,12 @@ class ContactFeeService {
     final data = doc.data();
     final fees = data?['fees'];
 
-    if (fees is Map && fees[profession] != null) {
-      return (fees[profession] as num).toInt();
+    if (fees is Map) {
+      final value = fees[profession];
+
+      if (value is num) {
+        return value.toInt();
+      }
     }
 
     return defaultFees[profession] ?? 100;
@@ -35,19 +39,29 @@ class ContactFeeService {
     final data = doc.data();
     final fees = data?['fees'];
 
+    final result = <String, int>{};
+
     if (fees is Map) {
-      return fees.map(
-        (key, value) => MapEntry(key.toString(), (value as num).toInt()),
-      );
+      for (final profession in defaultFees.keys) {
+        final value = fees[profession];
+
+        if (value is num) {
+          result[profession] = value.toInt();
+        } else {
+          result[profession] = defaultFees[profession]!;
+        }
+      }
+    } else {
+      result.addAll(defaultFees);
     }
 
-    return Map<String, int>.from(defaultFees);
+    return result;
   }
 
   Future<void> updateFees(Map<String, int> fees) async {
     for (final entry in fees.entries) {
-      if (entry.value < 0) {
-        throw ArgumentError('ফি ঋণাত্মক হতে পারবে না।');
+      if (entry.value < 0 || entry.value > 5000) {
+        throw ArgumentError('ফি ০ থেকে ৫০০০ টাকার মধ্যে হতে হবে।');
       }
     }
 
