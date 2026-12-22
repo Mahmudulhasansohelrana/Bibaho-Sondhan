@@ -24,14 +24,7 @@ final myBlock = await _db
     .doc(targetUid)
     .get();
 
-final theirBlock = await _db
-    .collection('users')
-    .doc(targetUid)
-    .collection('blocked')
-    .doc(user.uid)
-    .get();
-
-if (myBlock.exists || theirBlock.exists) {
+if (myBlock.exists) {
   throw Exception('এই সদস্যের সঙ্গে যোগাযোগের অনুরোধ পাঠানো যাচ্ছে না।');
 }
     final targetDoc =
