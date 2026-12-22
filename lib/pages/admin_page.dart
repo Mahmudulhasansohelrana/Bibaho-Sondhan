@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../services/contact_fee_service.dart';
 
 class AdminPage extends StatelessWidget {
   const AdminPage({super.key});
@@ -71,7 +72,9 @@ class AdminPage extends StatelessWidget {
                         await approveBiodata(doc.id);
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('বায়োডাটা অনুমোদিত হয়েছে।')),
+                            const SnackBar(
+                              content: Text('বায়োডাটা অনুমোদিত হয়েছে।'),
+                            ),
                           );
                         }
                       } catch (e) {
@@ -133,7 +136,9 @@ class AdminPage extends StatelessWidget {
                       Text('প্রাপক: ${data['targetName'] ?? ''}'),
                       Text('ফি: ${data['fee'] ?? 0} টাকা'),
                       Text('মাধ্যম: ${data['paymentMethod'] ?? ''}'),
-                      SelectableText('TrxID: ${data['paymentTrxId'] ?? ''}'),
+                      SelectableText(
+                        'TrxID: ${data['paymentTrxId'] ?? ''}',
+                      ),
                       const SizedBox(height: 10),
                       SizedBox(
                         width: double.infinity,
@@ -144,7 +149,9 @@ class AdminPage extends StatelessWidget {
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
-                                    content: Text('পেমেন্ট যাচাই করে অনুমোদন করা হয়েছে।'),
+                                    content: Text(
+                                      'পেমেন্ট যাচাই করে অনুমোদন করা হয়েছে।',
+                                    ),
                                   ),
                                 );
                               }
@@ -181,7 +188,6 @@ class AdminPage extends StatelessWidget {
         if (snapshot.hasError) {
           return const Text('রিপোর্ট লোড করা যায়নি।');
         }
-
         if (!snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
@@ -204,7 +210,6 @@ class AdminPage extends StatelessWidget {
               ),
             ...docs.map((doc) {
               final data = doc.data();
-
               return Card(
                 child: Padding(
                   padding: const EdgeInsets.all(12),
@@ -228,7 +233,9 @@ class AdminPage extends StatelessWidget {
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
-                                    content: Text('রিপোর্ট পর্যালোচনা সম্পন্ন হয়েছে।'),
+                                    content: Text(
+                                      'রিপোর্ট পর্যালোচনা সম্পন্ন হয়েছে।',
+                                    ),
                                   ),
                                 );
                               }
@@ -274,10 +281,180 @@ class AdminPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
-  biodataSection(context),
-  paymentSection(context),
-  reportSection(context),
-],
+          const ContactFeeSettingsSection(),
+          biodataSection(context),
+          paymentSection(context),
+          reportSection(context),
+        ],
+      ),
+    );
+  }
+}
+
+class ContactFeeSettingsSection extends StatefulWidget {
+  const ContactFeeSettingsSection({super.key});
+
+  @override
+  State<ContactFeeSettingsSection> createState() =>
+      _ContactFeeSettingsSectionState();
+}
+
+class _ContactFeeSettingsSectionState
+    extends State<ContactFeeSettingsSection> {
+  final ContactFeeService _service = ContactFeeService();
+
+  final Map<String, TextEditingController> _controllers = {};
+
+  static const List<String> categories = [
+    'চাকরিজীবী',
+    'ব্যবসায়ী',
+    'শিক্ষার্থী',
+    'বেকার',
+  ];
+
+  bool loading = true;
+  bool saving = false;
+  String? error;
+
+  @override
+  void initState() {
+    super.initState();
+    loadFees();
+  }
+
+  Future<void> loadFees() async {
+    try {
+      final fees = await _service.getAllFees();
+
+      if (!mounted) return;
+
+      for (final category in categories) {
+        _controllers[category] = TextEditingController(
+          text: (fees[category] ??
+                  ContactFeeService.defaultFees[category] ??
+                  100)
+              .toString(),
+        );
+      }
+
+      setState(() => loading = false);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        loading = false;
+        error = 'ফি লোড করা যায়নি: $e';
+      });
+    }
+  }
+
+  Future<void> saveFees() async {
+    final fees = <String, int>{};
+
+    for (final category in categories) {
+      final value = int.tryParse(_controllers[category]!.text.trim());
+
+      if (value == null || value < 0 || value > 5000) {
+        setState(() {
+          error = 'প্রতিটি ফি ০ থেকে ৫০০০ টাকার মধ্যে লিখুন।';
+        });
+        return;
+      }
+
+      fees[category] = value;
+    }
+
+    setState(() {
+      saving = true;
+      error = null;
+    });
+
+    try {
+      await _service.updateFees(fees);
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('যোগাযোগ ফি সফলভাবে সংরক্ষণ হয়েছে।'),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        error = 'ফি সংরক্ষণ করা যায়নি: $e';
+      });
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final controller in _controllers.values) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'যোগাযোগ ফি নির্ধারণ',
+              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 6),
+            const Text('প্রতিটি পেশার ফি টাকায় লিখুন (সর্বোচ্চ ৫০০০)।'),
+            if (loading)
+              const Center(child: CircularProgressIndicator())
+            else if (_controllers.isEmpty)
+              Text(error ?? 'ফি লোড করা যায়নি।')
+            else ...[
+              for (final category in categories)
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: TextField(
+                    controller: _controllers[category],
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: '$category (টাকা)',
+                      border: const OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+              if (error != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    error!,
+                    style: const TextStyle(color: Colors.red),
+                  ),
+                ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: saving ? null : saveFees,
+                  icon: saving
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.save),
+                  label: Text(
+                    saving ? 'সংরক্ষণ হচ্ছে...' : 'ফি সংরক্ষণ করুন',
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
