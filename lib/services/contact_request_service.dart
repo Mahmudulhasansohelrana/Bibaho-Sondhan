@@ -19,6 +19,11 @@ class ContactRequestService {
   Future<void> sendRequest({required String targetUid}) async {
     final user = _auth.currentUser;
     if (user == null) throw Exception('প্রথমে লগইন করুন।');
+        final myProfile = await _db.collection('biodata').doc(user.uid).get();
+    final myAge = myProfile.data()?['age'];
+    if (myAge is! int || myAge < 18) {
+      throw Exception('যোগাযোগের সুবিধা শুধু ১৮ বছর বা তার বেশি বয়সীদের জন্য।');
+    }
     if (user.uid == targetUid) {
       throw Exception('নিজের বায়োডাটায় অনুরোধ পাঠানো যাবে না।');
     }
@@ -40,6 +45,10 @@ class ContactRequestService {
     }
 
     final targetData = targetDoc.data()!;
+        final targetAge = targetData['age'];
+    if (targetAge is! int || targetAge < 18) {
+      throw Exception('১৮ বছরের কম বয়সী সদস্যের সঙ্গে যোগাযোগের অনুরোধ করা যাবে না।');
+    }
     final profession = (targetData['profession'] ?? '').toString();
     final fee = await _feeService.getFee(_feeCategory(profession));
 
