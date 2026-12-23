@@ -284,10 +284,10 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
     }
 
     if (!_isAdult) {
-      return const Scaffold(
-        appBar: AppBar(
-          title: Text('পাত্র-পাত্রীর অনুসন্ধান'),
-        ),
+      return Scaffold(
+  appBar: AppBar(
+    title: const Text('পাত্র-পাত্রীর অনুসন্ধান'),
+  ),
         body: Center(
           child: Padding(
             padding: EdgeInsets.all(24),
