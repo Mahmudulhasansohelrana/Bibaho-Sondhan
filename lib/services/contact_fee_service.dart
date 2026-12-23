@@ -1,3 +1,4 @@
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class ContactFeeService {
@@ -21,7 +22,6 @@ class ContactFeeService {
 
     if (fees is Map) {
       final value = fees[profession];
-
       if (value is num) {
         return value.toInt();
       }
@@ -41,26 +41,36 @@ class ContactFeeService {
 
     final result = <String, int>{};
 
-    if (fees is Map) {
-      for (final profession in defaultFees.keys) {
-        final value = fees[profession];
+    for (final profession in defaultFees.keys) {
+      final value = fees is Map ? fees[profession] : null;
 
-        if (value is num) {
-          result[profession] = value.toInt();
-        } else {
-          result[profession] = defaultFees[profession]!;
-        }
+      if (value is num) {
+        result[profession] = value.toInt();
+      } else {
+        result[profession] = defaultFees[profession]!;
       }
-    } else {
-      result.addAll(defaultFees);
     }
 
     return result;
   }
 
   Future<void> updateFees(Map<String, int> fees) async {
-    for (final entry in fees.entries) {
-      if (entry.value < 0 || entry.value > 5000) {
+    const requiredCategories = [
+      'চাকরিজীবী',
+      'ব্যবসায়ী',
+      'শিক্ষার্থী',
+      'বেকার',
+    ];
+
+    if (fees.length != requiredCategories.length ||
+        !requiredCategories.every(fees.containsKey)) {
+      throw ArgumentError('চারটি ক্যাটাগরির ফি দিতে হবে।');
+    }
+
+    for (final category in requiredCategories) {
+      final value = fees[category]!;
+
+      if (value < 0 || value > 5000) {
         throw ArgumentError('ফি ০ থেকে ৫০০০ টাকার মধ্যে হতে হবে।');
       }
     }
@@ -68,6 +78,6 @@ class ContactFeeService {
     await _db.collection('settings').doc('contact_fees').set({
       'fees': fees,
       'updatedAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
+    });
   }
 }
