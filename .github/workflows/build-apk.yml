@@ -1,5 +1,5 @@
 
-name: Build Android APK
+name: Build Bibaho Sondhan APK and AAB
 
 on:
   workflow_dispatch:
@@ -10,6 +10,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -27,6 +28,7 @@ jobs:
 
       - name: Create Android project
         run: flutter create --platforms=android --org com.bibahosondhan --project-name app .
+
       - name: Set Android app display name
         run: |
           python3 - <<'PY'
@@ -38,38 +40,32 @@ jobs:
           if n != 1:
               raise SystemExit("Android app label not found")
           p.write_text(s)
-          print("Android display name set to বিবাহ সন্ধান")
           PY
+
       - name: Configure Firebase Gradle Plugin
         run: |
           python3 - <<'PY'
           from pathlib import Path
 
-          settings = next(
-              p for p in [
-                  Path("android/settings.gradle.kts"),
-                  Path("android/settings.gradle")
-              ] if p.exists()
-          )
+          settings = next(p for p in [
+              Path("android/settings.gradle.kts"),
+              Path("android/settings.gradle")
+          ] if p.exists())
 
-          app = next(
-              p for p in [
-                  Path("android/app/build.gradle.kts"),
-                  Path("android/app/build.gradle")
-              ] if p.exists()
-          )
+          app = next(p for p in [
+              Path("android/app/build.gradle.kts"),
+              Path("android/app/build.gradle")
+          ] if p.exists())
 
           if not Path("android/app/google-services.json").exists():
-              raise SystemExit("Firebase config file missing")
+              raise SystemExit("Firebase config missing")
 
           kts = settings.name.endswith(".kts")
-
           settings_line = (
               '    id("com.google.gms.google-services") version "4.4.2" apply false'
               if kts else
               '    id "com.google.gms.google-services" version "4.4.2" apply false'
           )
-
           app_line = (
               '    id("com.google.gms.google-services")'
               if app.name.endswith(".kts") else
@@ -85,19 +81,99 @@ jobs:
           if "com.google.gms.google-services" not in a:
               a = a.replace("plugins {", "plugins {\n" + app_line, 1)
               app.write_text(a)
-
-          print("Firebase Gradle configured successfully")
           PY
 
       - name: Install dependencies
         run: flutter pub get
+
       - name: Generate Android launcher icons
         run: dart run flutter_launcher_icons
-      - name: Build APK
+
+      - name: Configure release signing
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          import base64
+          from pathlib import Path
+
+          data = base64.b64decode(os.environ["UPLOAD_KEYSTORE_BASE64"])
+          keystore = Path("android/app/upload-keystore.jks")
+          keystore.write_bytes(data)
+
+          gradle = next(p for p in [
+              Path("android/app/build.gradle.kts"),
+              Path("android/app/build.gradle")
+          ] if p.exists())
+
+          s = gradle.read_text()
+          kts = gradle.name.endswith(".kts")
+
+          android = re.search(r'\bandroid\s*\{', s)
+          if not android:
+              raise SystemExit("Android block not found")
+
+          if kts:
+              config = '''
+              signingConfigs {
+                  create("release") {
+                      keyAlias = System.getenv("KEY_ALIAS")
+                      keyPassword = System.getenv("KEY_PASSWORD")
+                      storeFile = file("upload-keystore.jks")
+                      storePassword = System.getenv("KEYSTORE_PASSWORD")
+                  }
+              }
+              '''
+              signing_line = 'signingConfig = signingConfigs.getByName("release")'
+          else:
+              config = '''
+              signingConfigs {
+                  release {
+                      keyAlias System.getenv("KEY_ALIAS")
+                      keyPassword System.getenv("KEY_PASSWORD")
+                      storeFile file("upload-keystore.jks")
+                      storePassword System.getenv("KEYSTORE_PASSWORD")
+                  }
+              }
+              '''
+              signing_line = 'signingConfig signingConfigs.release'
+
+          if "create(\"release\")" not in s and "release {" not in s:
+              s = s[:android.end()] + config + s[android.end():]
+          elif "signingConfigs" not in s:
+              s = s[:android.end()] + config + s[android.end():]
+
+          s = re.sub(
+              r'(?m)^\s*signingConfig\s*=?\s*signingConfigs[^\n]*\n',
+              '',
+              s
+          )
+
+          m = re.search(r'buildTypes\s*\{\s*release\s*\{', s)
+          if not m:
+              raise SystemExit("Release build type not found")
+
+          s = s[:m.end()] + '\n        ' + signing_line + s[m.end():]
+          gradle.write_text(s)
+
+          print("Release signing configured")
+          PY
+
+      - name: Build signed APK
         run: flutter build apk --release
 
-      - name: Upload APK
+      - name: Build signed AAB
+        run: flutter build appbundle --release
+
+      - name: Upload APK and AAB
         uses: actions/upload-artifact@v4
         with:
-          name: bibaho-sondhan-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: bibaho-sondhan-release
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/bundle/release/app-release.aab
