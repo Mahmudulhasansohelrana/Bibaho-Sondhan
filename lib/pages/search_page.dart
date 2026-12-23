@@ -27,6 +27,8 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
   final educationController = TextEditingController();
   final Set<String> _blockedIds = {};
 bool _loadingBlocked = true;
+  bool _checkingAge = true;
+bool _isAdult = false;
   late String appliedGender;
   String appliedDistrict = _searchDistricts.first;
   int? minAge;
@@ -38,8 +40,45 @@ void initState() {
   gender = widget.initialGender;
 appliedGender = widget.initialGender;
   _loadBlockedUsers();
+    _checkMyAge();
 }
 Future<void> _reportUser(String targetUid) async {
+  Future<void> _checkMyAge() async {
+  final user = FirebaseAuth.instance.currentUser;
+
+  if (user == null) {
+    if (mounted) {
+      setState(() {
+        _isAdult = false;
+        _checkingAge = false;
+      });
+    }
+    return;
+  }
+
+  try {
+    final doc = await FirebaseFirestore.instance
+        .collection('biodata')
+        .doc(user.uid)
+        .get();
+
+    final age = doc.data()?['age'];
+
+    if (mounted) {
+      setState(() {
+        _isAdult = age is int && age >= 18;
+        _checkingAge = false;
+      });
+    }
+  } catch (e) {
+    if (mounted) {
+      setState(() {
+        _isAdult = false;
+        _checkingAge = false;
+      });
+    }
+  }
+}
   final controller = TextEditingController();
 
   final reason = await showDialog<String>(
@@ -196,7 +235,26 @@ Future<void> _loadBlockedUsers() async {
       appliedEducation = educationController.text.trim().toLowerCase();
     });
   }
+    if (_checkingAge) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
 
+    if (!_isAdult) {
+      return const Scaffold(
+        appBar: AppBar(title: Text('পাত্র-পাত্রীর অনুসন্ধান')),
+        body: Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'পাত্র-পাত্রীর অনুসন্ধান সুবিধা শুধু ১৮ বছর বা তার বেশি বয়সীদের জন্য।',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
