@@ -34,11 +34,17 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re
+
           p = Path("android/app/src/main/AndroidManifest.xml")
           s = p.read_text()
-          s, n = re.subn(r'android:label="[^"]*"', 'android:label="বিবাহ সন্ধান"', s, count=1)
+          s, n = re.subn(
+              r'android:label="[^"]*"',
+              'android:label="বিবাহ সন্ধান"',
+              s,
+              count=1
+          )
           if n != 1:
-              raise SystemExit("Android app label not found")
+              raise SystemExit("App label not found")
           p.write_text(s)
           PY
 
@@ -61,11 +67,13 @@ jobs:
               raise SystemExit("Firebase config missing")
 
           kts = settings.name.endswith(".kts")
+
           settings_line = (
               '    id("com.google.gms.google-services") version "4.4.2" apply false'
               if kts else
               '    id "com.google.gms.google-services" version "4.4.2" apply false'
           )
+
           app_line = (
               '    id("com.google.gms.google-services")'
               if app.name.endswith(".kts") else
@@ -102,7 +110,22 @@ jobs:
           import base64
           from pathlib import Path
 
-          data = base64.b64decode(os.environ["UPLOAD_KEYSTORE_BASE64"])
+          required = [
+              "KEYSTORE_PASSWORD",
+              "KEY_PASSWORD",
+              "KEY_ALIAS",
+              "UPLOAD_KEYSTORE_BASE64"
+          ]
+
+          for key in required:
+              if not os.environ.get(key):
+                  raise SystemExit(f"Missing GitHub Secret: {key}")
+
+          data = base64.b64decode(
+              os.environ["UPLOAD_KEYSTORE_BASE64"],
+              validate=True
+          )
+
           keystore = Path("android/app/upload-keystore.jks")
           keystore.write_bytes(data)
 
@@ -114,8 +137,8 @@ jobs:
           s = gradle.read_text()
           kts = gradle.name.endswith(".kts")
 
-          android = re.search(r'\bandroid\s*\{', s)
-          if not android:
+          android_match = re.search(r'\bandroid\s*\{', s)
+          if not android_match:
               raise SystemExit("Android block not found")
 
           if kts:
@@ -143,25 +166,62 @@ jobs:
               '''
               signing_line = 'signingConfig signingConfigs.release'
 
-          if "create(\"release\")" not in s and "release {" not in s:
-              s = s[:android.end()] + config + s[android.end():]
-          elif "signingConfigs" not in s:
-              s = s[:android.end()] + config + s[android.end():]
-
-          s = re.sub(
-              r'(?m)^\s*signingConfig\s*=?\s*signingConfigs[^\n]*\n',
-              '',
+          has_release_config = re.search(
+              r'signingConfigs\s*\{[\s\S]*?(?:create\(["\']release["\']\)|release\s*\{)',
               s
           )
 
-          m = re.search(r'buildTypes\s*\{\s*release\s*\{', s)
-          if not m:
+          if not has_release_config:
+              s = (
+                  s[:android_match.end()]
+                  + config
+                  + s[android_match.end():]
+              )
+
+          release_match = re.search(
+              r'\bbuildTypes\s*\{\s*release\s*\{',
+              s
+          )
+
+          if not release_match:
               raise SystemExit("Release build type not found")
 
-          s = s[:m.end()] + '\n        ' + signing_line + s[m.end():]
-          gradle.write_text(s)
+          open_brace = release_match.end() - 1
+          depth = 0
+          close_brace = None
 
-          print("Release signing configured")
+          for i in range(open_brace, len(s)):
+              if s[i] == "{":
+                  depth += 1
+              elif s[i] == "}":
+                  depth -= 1
+                  if depth == 0:
+                      close_brace = i
+                      break
+
+          if close_brace is None:
+              raise SystemExit("Release block is incomplete")
+
+          block = s[open_brace + 1:close_brace]
+
+          block, count = re.subn(
+              r'(?m)^\s*signingConfig\s*=?.*$',
+              '        ' + signing_line,
+              block,
+              count=1
+          )
+
+          if count == 0:
+              block = '\n        ' + signing_line + block
+
+          s = (
+              s[:open_brace + 1]
+              + block
+              + s[close_brace:]
+          )
+
+          gradle.write_text(s)
+          print("Release signing configured successfully")
           PY
 
       - name: Build signed APK
@@ -177,3 +237,4 @@ jobs:
           path: |
             build/app/outputs/flutter-apk/app-release.apk
             build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
