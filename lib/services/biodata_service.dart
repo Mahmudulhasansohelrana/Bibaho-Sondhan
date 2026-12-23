@@ -1,3 +1,4 @@
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -17,16 +18,24 @@ class BiodataService {
     required String education,
     required String profession,
     required String maritalStatus,
+    String fatherName = '',
+    String fatherProfession = '',
+    String motherName = '',
+    String motherProfession = '',
+    String siblingsCount = '',
+    String birthOrder = '',
+    String familyFinancialCondition = '',
+    String familyType = '',
+    String jobType = '',
+    String institution = '',
+    String designation = '',
+    String complexion = '',
+    String height = '',
+    String preferredPartner = '',
   }) async {
     final user = _auth.currentUser;
-
-    if (user == null) {
-      throw Exception('প্রথমে লগইন করুন।');
-    }
-
-    if (age < 18) {
-      throw Exception('১৮ বছরের কম বয়সে বায়োডাটা জমা দেওয়া যাবে না।');
-    }
+    if (user == null) throw Exception('প্রথমে লগইন করুন।');
+    if (age < 18) throw Exception('১৮ বছরের কম বয়সে বায়োডাটা জমা দেওয়া যাবে না।');
 
     await _collection.doc(user.uid).set({
       'userId': user.uid,
@@ -38,6 +47,20 @@ class BiodataService {
       'education': education.trim(),
       'profession': profession.trim(),
       'maritalStatus': maritalStatus,
+      'fatherName': fatherName.trim(),
+      'fatherProfession': fatherProfession.trim(),
+      'motherName': motherName.trim(),
+      'motherProfession': motherProfession.trim(),
+      'siblingsCount': siblingsCount.trim(),
+      'birthOrder': birthOrder.trim(),
+      'familyFinancialCondition': familyFinancialCondition.trim(),
+      'familyType': familyType.trim(),
+      'jobType': jobType.trim(),
+      'institution': institution.trim(),
+      'designation': designation.trim(),
+      'complexion': complexion.trim(),
+      'height': height.trim(),
+      'preferredPartner': preferredPartner.trim(),
       'status': 'pending',
       'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
@@ -47,15 +70,12 @@ class BiodataService {
   Future<Map<String, dynamic>?> getMyBiodata() async {
     final user = _auth.currentUser;
     if (user == null) return null;
-
     final doc = await _collection.doc(user.uid).get();
     return doc.data();
   }
 
   Stream<QuerySnapshot<Map<String, dynamic>>> approvedBiodata() {
-    return _collection
-        .where('status', isEqualTo: 'approved')
-        .snapshots();
+    return _collection.where('status', isEqualTo: 'approved').snapshots();
   }
 
   Future<void> updateMyBiodata({
@@ -67,6 +87,20 @@ class BiodataService {
     required String education,
     required String profession,
     required String maritalStatus,
+    String fatherName = '',
+    String fatherProfession = '',
+    String motherName = '',
+    String motherProfession = '',
+    String siblingsCount = '',
+    String birthOrder = '',
+    String familyFinancialCondition = '',
+    String familyType = '',
+    String jobType = '',
+    String institution = '',
+    String designation = '',
+    String complexion = '',
+    String height = '',
+    String preferredPartner = '',
   }) async {
     final user = _auth.currentUser;
     if (user == null) throw Exception('প্রথমে লগইন করুন।');
@@ -82,6 +116,20 @@ class BiodataService {
       'education': education.trim(),
       'profession': profession.trim(),
       'maritalStatus': maritalStatus,
+      'fatherName': fatherName.trim(),
+      'fatherProfession': fatherProfession.trim(),
+      'motherName': motherName.trim(),
+      'motherProfession': motherProfession.trim(),
+      'siblingsCount': siblingsCount.trim(),
+      'birthOrder': birthOrder.trim(),
+      'familyFinancialCondition': familyFinancialCondition.trim(),
+      'familyType': familyType.trim(),
+      'jobType': jobType.trim(),
+      'institution': institution.trim(),
+      'designation': designation.trim(),
+      'complexion': complexion.trim(),
+      'height': height.trim(),
+      'preferredPartner': preferredPartner.trim(),
       'status': 'pending',
       'updatedAt': FieldValue.serverTimestamp(),
     });
