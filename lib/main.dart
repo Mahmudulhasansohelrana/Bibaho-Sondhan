@@ -2,6 +2,8 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 import 'services/biodata_service.dart';
 import 'pages/auth_page.dart';
 import 'pages/admin_page.dart';
@@ -20,12 +22,24 @@ Future<void> main() async {
 }
 
 const green = Color(0xFF087B56);
+const adminUid = 'EHNdVKDFHIWyTvMgZ1AGAzz5OAn2';
+
 const districts = ['রাজশাহী', 'চাঁপাইনবাবগঞ্জ', 'নওগাঁ'];
 
 const upazilas = {
-  'রাজশাহী': ['বাগমারা', 'বাঘা', 'চারঘাট', 'দুর্গাপুর', 'গোদাগাড়ী', 'মোহনপুর', 'পবা', 'পুঠিয়া', 'তানোর'],
-  'চাঁপাইনবাবগঞ্জ': ['চাঁপাইনবাবগঞ্জ সদর', 'গোমস্তাপুর', 'নাচোল', 'ভোলাহাট', 'শিবগঞ্জ'],
-  'নওগাঁ': ['নওগাঁ সদর', 'আত্রাই', 'বদলগাছী', 'ধামইরহাট', 'মান্দা', 'মহাদেবপুর', 'নিয়ামতপুর', 'পত্নীতলা', 'পোরশা', 'রাণীনগর', 'সাপাহার'],
+  'রাজশাহী': [
+    'বাগমারা', 'বাঘা', 'চারঘাট', 'দুর্গাপুর', 'গোদাগাড়ী',
+    'মোহনপুর', 'পবা', 'পুঠিয়া', 'তানোর'
+  ],
+  'চাঁপাইনবাবগঞ্জ': [
+    'চাঁপাইনবাবগঞ্জ সদর', 'গোমস্তাপুর', 'নাচোল',
+    'ভোলাহাট', 'শিবগঞ্জ'
+  ],
+  'নওগাঁ': [
+    'নওগাঁ সদর', 'আত্রাই', 'বদলগাছী', 'ধামইরহাট',
+    'মান্দা', 'মহাদেবপুর', 'নিয়ামতপুর', 'পত্নীতলা',
+    'পোরশা', 'রাণীনগর', 'সাপাহার'
+  ],
 };
 
 class BibahoSondhanApp extends StatelessWidget {
@@ -571,7 +585,6 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
               ),
               field(complexion, 'গায়ের রং'),
               field(height, 'উচ্চতা (যেমন: ৫ ফুট ৬ ইঞ্চি)'),
-
               const Divider(height: 28),
               const Text(
                 'পারিবারিক তথ্য',
@@ -602,7 +615,6 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
                 ['একক পরিবার', 'যৌথ পরিবার'],
                 (v) => setState(() => familyType = v!),
               ),
-
               const Divider(height: 28),
               const Text(
                 'চাকরি ও পেশাগত তথ্য',
@@ -624,7 +636,6 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
               ),
               field(institution, 'প্রতিষ্ঠানের নাম'),
               field(designation, 'পদবি'),
-
               const Divider(height: 28),
               const Text(
                 'পছন্দের জীবনসঙ্গী',
@@ -636,15 +647,12 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
                 'কেমন পাত্র/পাত্রী চান? বিস্তারিত লিখুন',
                 lines: 4,
               ),
-
               const SizedBox(height: 12),
               const Text(
-                'ছবি যুক্ত করা ঐচ্ছিক। ছবি আপলোডের সুবিধা আলাদাভাবে '
-                'সংযুক্ত করতে হবে।',
+                'ছবি যুক্ত করা ঐচ্ছিক। ছবি আপলোডের সুবিধা আলাদাভাবে সংযুক্ত করতে হবে।',
                 style: TextStyle(color: Colors.black54),
               ),
               const SizedBox(height: 18),
-
               FilledButton(
                 onPressed: () async {
                   if (!formKey.currentState!.validate()) return;
@@ -707,8 +715,7 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
                       builder: (dialogContext) => AlertDialog(
                         title: const Text('বায়োডাটা জমা হয়েছে'),
                         content: const Text(
-                          'আপনার তথ্য জমা হয়েছে। অ্যাডমিন যাচাই ও '
-                          'অনুমোদনের পর অনুসন্ধানে দেখা যাবে।',
+                          'আপনার তথ্য জমা হয়েছে। অ্যাডমিন যাচাই ও অনুমোদনের পর অনুসন্ধানে দেখা যাবে।',
                         ),
                         actions: [
                           TextButton(
@@ -730,8 +737,7 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
               ),
               const SizedBox(height: 12),
               const Text(
-                'গোপনীয়তা: ফোন নম্বর ও যোগাযোগের তথ্য সম্মতি ছাড়া '
-                'প্রকাশ করা হবে না।',
+                'গোপনীয়তা: ফোন নম্বর ও যোগাযোগের তথ্য সম্মতি ছাড়া প্রকাশ করা হবে না।',
                 style: TextStyle(
                   color: Colors.black54,
                   fontSize: 12,
@@ -744,8 +750,107 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
       );
 }
 
-class ProfilePage extends StatelessWidget {
+class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
+
+  @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<ProfilePage> {
+  bool _sendingDeletionRequest = false;
+
+  Future<void> _requestAccountDeletion(User user) async {
+    if (user.uid == adminUid) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('অ্যাডমিন অ্যাকাউন্টের জন্য এই অপশন বন্ধ রাখা হয়েছে।'),
+        ),
+      );
+      return;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('অ্যাকাউন্ট মুছে ফেলার অনুরোধ'),
+        content: const Text(
+          'আপনি কি নিশ্চিতভাবে অ্যাকাউন্ট মুছে ফেলার অনুরোধ পাঠাতে চান?\n\n'
+          'অনুরোধ পাঠালেই অ্যাকাউন্ট মুছে যাবে না। অ্যাডমিন আপনার অনুরোধ যাচাই করে প্রয়োজনীয় তথ্য ও অ্যাকাউন্ট ম্যানুয়ালি মুছে দেওয়ার ব্যবস্থা করবেন।',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('বাতিল'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('অনুরোধ পাঠান'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _sendingDeletionRequest = true);
+
+    try {
+      final requestRef = FirebaseFirestore.instance
+          .collection('account_deletion_requests')
+          .doc(user.uid);
+
+      final existing = await requestRef.get();
+
+      if (existing.exists) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('আপনার অ্যাকাউন্ট মুছে ফেলার অনুরোধ আগে থেকেই জমা আছে।'),
+          ),
+        );
+        return;
+      }
+
+      await requestRef.set({
+        'userId': user.uid,
+        'status': 'pending',
+        'requestedAt': FieldValue.serverTimestamp(),
+      });
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('আপনার অনুরোধ সফলভাবে জমা হয়েছে।'),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('অনুরোধ জমা হয়নি: $e')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _sendingDeletionRequest = false);
+      }
+    }
+  }
+
+  String _deletionStatusText(String status) {
+    switch (status) {
+      case 'pending':
+        return 'আপনার অনুরোধ জমা হয়েছে। অ্যাডমিন যাচাই করবেন।';
+      case 'processing':
+        return 'আপনার অনুরোধ প্রক্রিয়াধীন রয়েছে।';
+      case 'completed':
+        return 'আপনার অনুরোধ সম্পন্ন হয়েছে।';
+      case 'rejected':
+        return 'আপনার অনুরোধটি গ্রহণ করা হয়নি। প্রয়োজনে অ্যাডমিনের সঙ্গে যোগাযোগ করুন।';
+      default:
+        return 'অনুরোধের অবস্থা: $status';
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -785,90 +890,183 @@ class ProfilePage extends StatelessWidget {
             );
           }
 
-          return Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.account_circle, size: 65, color: green),
-                const SizedBox(height: 12),
-                Text(user.email ?? 'ইমেইল পাওয়া যায়নি'),
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              const Center(
+                child: Icon(Icons.account_circle, size: 65, color: green),
+              ),
+              const SizedBox(height: 12),
+              Center(
+                child: Text(user.email ?? 'ইমেইল পাওয়া যায়নি'),
+              ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const MyBiodataPage(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.description),
+                label: const Text('আমার বায়োডাটা'),
+              ),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const ContactRequestsPage(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.contact_phone),
+                label: const Text('যোগাযোগের অনুরোধ'),
+              ),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const SentContactRequestsPage(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.send),
+                label: const Text('আমার পাঠানো অনুরোধ'),
+              ),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const BlockedUsersPage(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.block),
+                label: const Text('ব্লক করা সদস্য'),
+              ),
+              if (user.uid == adminUid) ...[
                 const SizedBox(height: 16),
                 FilledButton.icon(
                   onPressed: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => const MyBiodataPage(),
+                        builder: (_) => const AdminPage(),
                       ),
                     );
                   },
-                  icon: const Icon(Icons.description),
-                  label: const Text('আমার বায়োডাটা'),
-                ),
-                const SizedBox(height: 12),
-                FilledButton.icon(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const ContactRequestsPage(),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.contact_phone),
-                  label: const Text('যোগাযোগের অনুরোধ'),
-                ),
-                const SizedBox(height: 12),
-                FilledButton.icon(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const SentContactRequestsPage(),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.send),
-                  label: const Text('আমার পাঠানো অনুরোধ'),
-                ),
-                const SizedBox(height: 12),
-                FilledButton.icon(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const BlockedUsersPage(),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.block),
-                  label: const Text('ব্লক করা সদস্য'),
-                ),
-                if (user.uid == 'EHNdVKDFHIWyTvMgZ1AGAzz5OAn2') ...[
-                  const SizedBox(height: 16),
-                  FilledButton.icon(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const AdminPage(),
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.admin_panel_settings),
-                    label: const Text('অ্যাডমিন প্যানেল'),
-                  ),
-                ],
-                const SizedBox(height: 20),
-                OutlinedButton.icon(
-                  onPressed: () async {
-                    await FirebaseAuth.instance.signOut();
-                  },
-                  icon: const Icon(Icons.logout),
-                  label: const Text('লগআউট'),
+                  icon: const Icon(Icons.admin_panel_settings),
+                  label: const Text('অ্যাডমিন প্যানেল'),
                 ),
               ],
-            ),
+              if (user.uid != adminUid) ...[
+                const Divider(height: 32),
+                const Text(
+                  'অ্যাকাউন্ট ব্যবস্থাপনা',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                  stream: FirebaseFirestore.instance
+                      .collection('account_deletion_requests')
+                      .doc(user.uid)
+                      .snapshots(),
+                  builder: (context, requestSnapshot) {
+                    if (requestSnapshot.connectionState ==
+                        ConnectionState.waiting) {
+                      return const Padding(
+                        padding: EdgeInsets.all(12),
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    }
+
+                    if (requestSnapshot.hasError) {
+                      return const Text(
+                        'অনুরোধের অবস্থা দেখা যাচ্ছে না। পরে আবার চেষ্টা করুন।',
+                        style: TextStyle(color: Colors.red),
+                      );
+                    }
+
+                    final requestDoc = requestSnapshot.data;
+
+                    if (requestDoc != null && requestDoc.exists) {
+                      final data = requestDoc.data() ?? {};
+                      final status = data['status']?.toString() ?? 'pending';
+
+                      return Card(
+                        color: const Color(0xFFE8F5E9),
+                        child: ListTile(
+                          leading: const Icon(
+                            Icons.info_outline,
+                            color: green,
+                          ),
+                          title: const Text(
+                            'অ্যাকাউন্ট মুছে ফেলার অনুরোধ',
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          subtitle: Text(_deletionStatusText(status)),
+                        ),
+                      );
+                    }
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text(
+                          'আপনি চাইলে অ্যাকাউন্ট মুছে ফেলার অনুরোধ পাঠাতে পারেন। অ্যাডমিন যাচাই করে ম্যানুয়ালি ব্যবস্থা নেবেন।',
+                          style: TextStyle(
+                            color: Colors.black54,
+                            height: 1.5,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        OutlinedButton.icon(
+                          onPressed: _sendingDeletionRequest
+                              ? null
+                              : () => _requestAccountDeletion(user),
+                          icon: _sendingDeletionRequest
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.delete_outline,
+                                  color: Colors.red,
+                                ),
+                          label: Text(
+                            _sendingDeletionRequest
+                                ? 'অনুরোধ পাঠানো হচ্ছে...'
+                                : 'অ্যাকাউন্ট মুছে ফেলার অনুরোধ',
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ],
+              const SizedBox(height: 20),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  await FirebaseAuth.instance.signOut();
+                },
+                icon: const Icon(Icons.logout),
+                label: const Text('লগআউট'),
+              ),
+            ],
           );
         },
       ),
