@@ -42,7 +42,46 @@ appliedGender = widget.initialGender;
   _loadBlockedUsers();
     _checkMyAge();
 }
+Future<void> _checkMyAge() async {
+  final user = FirebaseAuth.instance.currentUser;
+
+  if (user == null) {
+    if (mounted) {
+      setState(() {
+        _isAdult = false;
+        _checkingAge = false;
+      });
+    }
+    return;
+  }
+
+  try {
+    final doc = await FirebaseFirestore.instance
+        .collection('biodata')
+        .doc(user.uid)
+        .get();
+
+    final age = doc.data()?['age'];
+
+    if (mounted) {
+      setState(() {
+        _isAdult = age is int && age >= 18;
+        _checkingAge = false;
+      });
+    }
+  } catch (e) {
+    if (mounted) {
+      setState(() {
+        _isAdult = false;
+        _checkingAge = false;
+      });
+    }
+  }
+}
+
 Future<void> _reportUser(String targetUid) async {
+
+Future<void> _reportUser(String targetUid) async {Future<void> _reportUser(String targetUid) async { _reportUser(String targetUid) async {
   Future<void> _checkMyAge() async {
   final user = FirebaseAuth.instance.currentUser;
 
@@ -235,6 +274,9 @@ Future<void> _loadBlockedUsers() async {
       appliedEducation = educationController.text.trim().toLowerCase();
     });
   }
+    
+  @override
+  Widget build(BuildContext context) {
     if (_checkingAge) {
       return const Scaffold(
         body: Center(child: CircularProgressIndicator()),
@@ -255,8 +297,6 @@ Future<void> _loadBlockedUsers() async {
         ),
       );
     }
-  @override
-  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('পাত্র-পাত্রীর অনুসন্ধান')),
       body: ListView(
