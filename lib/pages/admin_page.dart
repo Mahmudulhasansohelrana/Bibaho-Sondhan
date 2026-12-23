@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+
 import '../services/contact_fee_service.dart';
 
 class AdminPage extends StatelessWidget {
@@ -49,6 +50,7 @@ class AdminPage extends StatelessWidget {
         if (snapshot.hasError) {
           return const Text('বায়োডাটা লোড করা যায়নি।');
         }
+
         if (!snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
@@ -93,7 +95,6 @@ class AdminPage extends StatelessWidget {
                     info('পেশা', data['profession']),
                     info('গায়ের রং', data['complexion']),
                     info('উচ্চতা', data['height']),
-
                     const Divider(),
                     const ListTile(
                       title: Text(
@@ -112,7 +113,6 @@ class AdminPage extends StatelessWidget {
                       data['familyFinancialCondition'],
                     ),
                     info('পরিবারের ধরন', data['familyType']),
-
                     const Divider(),
                     const ListTile(
                       title: Text(
@@ -123,7 +123,6 @@ class AdminPage extends StatelessWidget {
                     info('কাজের ধরন', data['jobType']),
                     info('প্রতিষ্ঠানের নাম', data['institution']),
                     info('পদবি', data['designation']),
-
                     const Divider(),
                     const ListTile(
                       title: Text(
@@ -132,7 +131,6 @@ class AdminPage extends StatelessWidget {
                       ),
                     ),
                     info('পছন্দের বিবরণ', data['preferredPartner']),
-
                     Padding(
                       padding: const EdgeInsets.all(12),
                       child: SizedBox(
@@ -181,6 +179,7 @@ class AdminPage extends StatelessWidget {
         if (snapshot.hasError) {
           return const Text('পেমেন্টের তথ্য লোড করা যায়নি।');
         }
+
         if (!snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
@@ -265,6 +264,7 @@ class AdminPage extends StatelessWidget {
         if (snapshot.hasError) {
           return const Text('রিপোর্ট লোড করা যায়নি।');
         }
+
         if (!snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
@@ -363,12 +363,167 @@ class AdminPage extends StatelessWidget {
           biodataSection(context),
           paymentSection(context),
           reportSection(context),
+          const AccountDeletionRequestsSection(),
         ],
       ),
     );
   }
 }
 
+// অ্যাকাউন্ট মুছে ফেলার অনুরোধ পরিচালনা
+class AccountDeletionRequestsSection extends StatelessWidget {
+  const AccountDeletionRequestsSection({super.key});
+
+  Future<void> updateStatus(
+    BuildContext context,
+    DocumentSnapshot<Map<String, dynamic>> doc,
+    String status,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('অনুরোধের অবস্থা পরিবর্তন'),
+        content: Text(
+          status == 'completed'
+              ? 'সদস্যের প্রয়োজনীয় তথ্য ও অ্যাকাউন্ট মুছে ফেলার কাজ শেষ হয়েছে কি? নিশ্চিত হলে সম্পন্ন করুন।'
+              : 'আপনি কি এই অনুরোধটি বাতিল করতে চান?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('ফিরে যান'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('নিশ্চিত করুন'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    try {
+      await doc.reference.update({
+        'status': status,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            status == 'completed'
+                ? 'অনুরোধ সম্পন্ন হিসেবে চিহ্নিত হয়েছে।'
+                : 'অনুরোধটি বাতিল করা হয়েছে।',
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('সমস্যা হয়েছে: $e')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: FirebaseFirestore.instance
+          .collection('account_deletion_requests')
+          .where('status', isEqualTo: 'pending')
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return const Text(
+            'অ্যাকাউন্ট মুছে ফেলার অনুরোধ লোড করা যায়নি।',
+          );
+        }
+
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        final docs = snapshot.data!.docs;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 20),
+            const Divider(),
+            const Text(
+              'অ্যাকাউন্ট মুছে ফেলার অনুরোধ',
+              style: TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            if (docs.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(12),
+                child: Text('নতুন কোনো অনুরোধ নেই।'),
+              ),
+            ...docs.map((doc) {
+              final data = doc.data();
+
+              return Card(
+                margin: const EdgeInsets.only(top: 10),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'সদস্যের অ্যাকাউন্ট UID:',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      SelectableText(
+                        data['userId']?.toString() ?? doc.id,
+                      ),
+                      const SizedBox(height: 8),
+                      const Text('অবস্থা: অপেক্ষমাণ'),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: () => updateStatus(
+                            context,
+                            doc,
+                            'completed',
+                          ),
+                          icon: const Icon(Icons.check_circle),
+                          label: const Text('অনুরোধ সম্পন্ন'),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () => updateStatus(
+                            context,
+                            doc,
+                            'rejected',
+                          ),
+                          icon: const Icon(Icons.cancel_outlined),
+                          label: const Text('অনুরোধ বাতিল'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+          ],
+        );
+      },
+    );
+  }
+}
+
+// যোগাযোগ ফি নির্ধারণ
 class ContactFeeSettingsSection extends StatefulWidget {
   const ContactFeeSettingsSection({super.key});
 
