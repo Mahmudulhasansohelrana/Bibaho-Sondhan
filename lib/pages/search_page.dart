@@ -1,10 +1,13 @@
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
 import '../services/biodata_service.dart';
 import '../services/favorite_service.dart';
 import '../services/contact_request_service.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import '../services/safety_service.dart';
+
 const _searchGreen = Color(0xFF087B56);
 const _searchDistricts = ['রাজশাহী', 'চাঁপাইনবাবগঞ্জ', 'নওগাঁ'];
 
@@ -17,219 +20,207 @@ class FirebaseSearchPage extends StatefulWidget {
   });
 
   @override
-  State<FirebaseSearchPage> createState() => _FirebaseSearchPageState();
+  State<FirebaseSearchPage> createState() =>
+      _FirebaseSearchPageState();
 }
 
 class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
   late String gender;
+  late String appliedGender;
+
   String district = _searchDistricts.first;
+  String appliedDistrict = _searchDistricts.first;
+
   final ageController = TextEditingController();
   final educationController = TextEditingController();
+
   final Set<String> _blockedIds = {};
-bool _loadingBlocked = true;
+
+  bool _loadingBlocked = true;
   bool _checkingAge = true;
-bool _isAdult = false;
-  late String appliedGender;
-  String appliedDistrict = _searchDistricts.first;
+  bool _isAdult = false;
+
   int? minAge;
   int? maxAge;
   String appliedEducation = '';
-@override
-void initState() {
-  super.initState();
-  gender = widget.initialGender;
-appliedGender = widget.initialGender;
-  _loadBlockedUsers();
+
+  @override
+  void initState() {
+    super.initState();
+
+    gender = widget.initialGender;
+    appliedGender = widget.initialGender;
+
+    _loadBlockedUsers();
     _checkMyAge();
-}
-Future<void> _checkMyAge() async {
-  final user = FirebaseAuth.instance.currentUser;
-
-  if (user == null) {
-    if (mounted) {
-      setState(() {
-        _isAdult = false;
-        _checkingAge = false;
-      });
-    }
-    return;
   }
 
-  try {
-    final doc = await FirebaseFirestore.instance
-        .collection('biodata')
-        .doc(user.uid)
-        .get();
-
-    final age = doc.data()?['age'];
-
-    if (mounted) {
-      setState(() {
-        _isAdult = age is int && age >= 18;
-        _checkingAge = false;
-      });
-    }
-  } catch (e) {
-    if (mounted) {
-      setState(() {
-        _isAdult = false;
-        _checkingAge = false;
-      });
-    }
-  }
-}
-
-Future<void> _reportUser(String targetUid) async {
-
-Future<void> _reportUser(String targetUid) async {Future<void> _reportUser(String targetUid) async { _reportUser(String targetUid) async {
   Future<void> _checkMyAge() async {
-  final user = FirebaseAuth.instance.currentUser;
+    final user = FirebaseAuth.instance.currentUser;
 
-  if (user == null) {
-    if (mounted) {
-      setState(() {
-        _isAdult = false;
-        _checkingAge = false;
-      });
+    if (user == null) {
+      if (mounted) {
+        setState(() {
+          _isAdult = false;
+          _checkingAge = false;
+        });
+      }
+      return;
     }
-    return;
+
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('biodata')
+          .doc(user.uid)
+          .get();
+
+      final age = doc.data()?['age'];
+
+      if (mounted) {
+        setState(() {
+          _isAdult = age is int && age >= 18;
+          _checkingAge = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isAdult = false;
+          _checkingAge = false;
+        });
+      }
+    }
   }
 
-  try {
-    final doc = await FirebaseFirestore.instance
-        .collection('biodata')
-        .doc(user.uid)
-        .get();
+  Future<void> _reportUser(String targetUid) async {
+    final controller = TextEditingController();
 
-    final age = doc.data()?['age'];
-
-    if (mounted) {
-      setState(() {
-        _isAdult = age is int && age >= 18;
-        _checkingAge = false;
-      });
-    }
-  } catch (e) {
-    if (mounted) {
-      setState(() {
-        _isAdult = false;
-        _checkingAge = false;
-      });
-    }
-  }
-}
-  final controller = TextEditingController();
-
-  final reason = await showDialog<String>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('বায়োডাটা রিপোর্ট করুন'),
-      content: TextField(
-        controller: controller,
-        maxLines: 3,
-        decoration: const InputDecoration(
-          hintText: 'রিপোর্টের কারণ লিখুন',
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('বায়োডাটা রিপোর্ট করুন'),
+        content: TextField(
+          controller: controller,
+          maxLines: 3,
+          decoration: const InputDecoration(
+            hintText: 'রিপোর্টের কারণ লিখুন',
+          ),
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('বাতিল'),
+          ),
+          FilledButton(
+            onPressed: () =>
+                Navigator.pop(context, controller.text.trim()),
+            child: const Text('জমা দিন'),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('বাতিল'),
-        ),
-        FilledButton(
-          onPressed: () =>
-              Navigator.pop(context, controller.text.trim()),
-          child: const Text('জমা দিন'),
-        ),
-      ],
-    ),
-  );
-
-  controller.dispose();
-
-  if (reason == null || reason.trim().isEmpty) return;
-
-  try {
-    await SafetyService().reportBiodata(
-      targetUid: targetUid,
-      reason: reason,
     );
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('রিপোর্ট জমা হয়েছে।')),
-    );
-  } catch (e) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('রিপোর্ট জমা হয়নি: $e')),
-    );
-  }
-}
-Future<void> _loadBlockedUsers() async {
-  final user = FirebaseAuth.instance.currentUser;
 
-  if (user == null) {
-    if (mounted) setState(() => _loadingBlocked = false);
-    return;
+    controller.dispose();
+
+    if (reason == null || reason.trim().isEmpty) return;
+
+    try {
+      await SafetyService().reportBiodata(
+        targetUid: targetUid,
+        reason: reason,
+      );
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('রিপোর্ট জমা হয়েছে।')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('রিপোর্ট জমা হয়নি: $e')),
+      );
+    }
   }
 
-  try {
-    final snapshot = await FirebaseFirestore.instance
-        .collection('users')
-        .doc(user.uid)
-        .collection('blocked')
-        .get();
+  Future<void> _loadBlockedUsers() async {
+    final user = FirebaseAuth.instance.currentUser;
 
-    if (!mounted) return;
+    if (user == null) {
+      if (mounted) {
+        setState(() => _loadingBlocked = false);
+      }
+      return;
+    }
 
-    setState(() {
-      _blockedIds.addAll(snapshot.docs.map((doc) => doc.id));
-    });
-  } catch (e) {
-    debugPrint('Blocked users load error: $e');
-  } finally {
-    if (mounted) setState(() => _loadingBlocked = false);
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .collection('blocked')
+          .get();
+
+      if (!mounted) return;
+
+      setState(() {
+        _blockedIds.addAll(
+          snapshot.docs.map((doc) => doc.id),
+        );
+      });
+    } catch (e) {
+      debugPrint('Blocked users load error: $e');
+    } finally {
+      if (mounted) {
+        setState(() => _loadingBlocked = false);
+      }
+    }
   }
-}
+
   Future<void> _blockUser(String targetUid) async {
-  final confirm = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('সদস্য ব্লক করবেন?'),
-      content: const Text(
-        'ব্লক করলে এই সদস্যের বায়োডাটা আপনার অনুসন্ধানে দেখা যাবে না।',
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('সদস্য ব্লক করবেন?'),
+        content: const Text(
+          'ব্লক করলে এই সদস্যের বায়োডাটা আপনার অনুসন্ধানে দেখা যাবে না।',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('না'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('ব্লক করুন'),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: const Text('না'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: const Text('ব্লক করুন'),
-        ),
-      ],
-    ),
-  );
-
-  if (confirm != true) return;
-
-  try {
-    await SafetyService().blockUser(targetUid: targetUid);
-    if (!mounted) return;
-
-    setState(() => _blockedIds.add(targetUid));
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('সদস্যটি ব্লক করা হয়েছে।')),
     );
-  } catch (e) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('ব্লক করা যায়নি: $e')),
-    );
+
+    if (confirm != true) return;
+
+    try {
+      await SafetyService().blockUser(targetUid: targetUid);
+
+      if (!mounted) return;
+
+      setState(() => _blockedIds.add(targetUid));
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('সদস্যটি ব্লক করা হয়েছে।'),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('ব্লক করা যায়নি: $e')),
+      );
+    }
   }
-}
+
   @override
   void dispose() {
     ageController.dispose();
@@ -246,7 +237,10 @@ Future<void> _loadBlockedUsers() async {
     int? high;
 
     if (rawAge.isNotEmpty) {
-      final parts = rawAge.split('-').map((e) => e.trim()).toList();
+      final parts = rawAge
+          .split('-')
+          .map((e) => e.trim())
+          .toList();
 
       if (parts.length == 1) {
         low = int.tryParse(parts[0]);
@@ -256,7 +250,10 @@ Future<void> _loadBlockedUsers() async {
         high = int.tryParse(parts[1]);
       }
 
-      if (low == null || high == null || low < 18 || high < low) {
+      if (low == null ||
+          high == null ||
+          low < 18 ||
+          high < low) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('বয়স লিখুন এভাবে: ২২-৩০ অথবা ২৫'),
@@ -271,21 +268,26 @@ Future<void> _loadBlockedUsers() async {
       appliedDistrict = district;
       minAge = low;
       maxAge = high;
-      appliedEducation = educationController.text.trim().toLowerCase();
+      appliedEducation =
+          educationController.text.trim().toLowerCase();
     });
   }
-    
+
   @override
   Widget build(BuildContext context) {
     if (_checkingAge) {
       return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+        body: Center(
+          child: CircularProgressIndicator(),
+        ),
       );
     }
 
     if (!_isAdult) {
       return const Scaffold(
-        appBar: AppBar(title: Text('পাত্র-পাত্রীর অনুসন্ধান')),
+        appBar: AppBar(
+          title: Text('পাত্র-পাত্রীর অনুসন্ধান'),
+        ),
         body: Center(
           child: Padding(
             padding: EdgeInsets.all(24),
@@ -297,8 +299,11 @@ Future<void> _loadBlockedUsers() async {
         ),
       );
     }
+
     return Scaffold(
-      appBar: AppBar(title: const Text('পাত্র-পাত্রীর অনুসন্ধান')),
+      appBar: AppBar(
+        title: const Text('পাত্র-পাত্রীর অনুসন্ধান'),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -307,6 +312,7 @@ Future<void> _loadBlockedUsers() async {
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
+
           SegmentedButton<String>(
             segments: const [
               ButtonSegment(
@@ -325,18 +331,31 @@ Future<void> _loadBlockedUsers() async {
               setState(() => gender = v.first);
             },
           ),
+
           const SizedBox(height: 16),
+
           DropdownButtonFormField<String>(
             value: district,
-            decoration: const InputDecoration(labelText: 'জেলা'),
+            decoration: const InputDecoration(
+              labelText: 'জেলা',
+            ),
             items: _searchDistricts
-                .map((d) => DropdownMenuItem(value: d, child: Text(d)))
+                .map(
+                  (d) => DropdownMenuItem(
+                    value: d,
+                    child: Text(d),
+                  ),
+                )
                 .toList(),
             onChanged: (v) {
-              if (v != null) setState(() => district = v);
+              if (v != null) {
+                setState(() => district = v);
+              }
             },
           ),
+
           const SizedBox(height: 12),
+
           TextField(
             controller: ageController,
             keyboardType: TextInputType.number,
@@ -345,7 +364,9 @@ Future<void> _loadBlockedUsers() async {
               hintText: 'যেমন: ২২-৩০ অথবা ২৫',
             ),
           ),
+
           const SizedBox(height: 12),
+
           TextField(
             controller: educationController,
             decoration: const InputDecoration(
@@ -353,161 +374,237 @@ Future<void> _loadBlockedUsers() async {
               hintText: 'যেমন: স্নাতক',
             ),
           ),
+
           const SizedBox(height: 16),
+
           FilledButton.icon(
             onPressed: _search,
             icon: const Icon(Icons.search),
             label: const Text('অনুসন্ধান করুন'),
           ),
+
           const SizedBox(height: 22),
+
           const Text(
             'অনুমোদিত বায়োডাটা',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
           ),
+
           const SizedBox(height: 10),
-          StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-            stream: BiodataService().approvedBiodata(),
-            builder: (context, snapshot) {
-              if (snapshot.hasError) {
-                return const _SearchMessage(
-                  icon: Icons.error_outline,
-                  message: 'তথ্য আনতে সমস্যা হয়েছে। ইন্টারনেট ও লগইন যাচাই করুন।',
-                );
-              }
 
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Padding(
-                  padding: EdgeInsets.all(28),
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              }
-
-              final docs = snapshot.data?.docs ?? [];
-
-              final matches = docs.where((doc) {
-                if (_blockedIds.contains(doc.id)) return false;
-                final data = doc.data();
-                final age = data['age'];
-                final profileAge =
-                    age is int ? age : int.tryParse('$age');
-
-                final profileGender = data['gender']?.toString() ?? '';
-                final profileDistrict = data['district']?.toString() ?? '';
-                final profileEducation =
-                    data['education']?.toString().toLowerCase() ?? '';
-
-                if (profileGender != appliedGender ||
-                    profileDistrict != appliedDistrict) {
-                  return false;
+          if (_loadingBlocked)
+            const Center(
+              child: CircularProgressIndicator(),
+            )
+          else
+            StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+              stream: BiodataService().approvedBiodata(),
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return const _SearchMessage(
+                    icon: Icons.error_outline,
+                    message:
+                        'তথ্য আনতে সমস্যা হয়েছে। ইন্টারনেট ও লগইন যাচাই করুন।',
+                  );
                 }
 
-                if (profileAge == null) return false;
-                if (minAge != null && profileAge < minAge!) return false;
-                if (maxAge != null && profileAge > maxAge!) return false;
-
-                if (appliedEducation.isNotEmpty &&
-                    !profileEducation.contains(appliedEducation)) {
-                  return false;
-                }
-
-                return true;
-              }).toList();
-
-              if (matches.isEmpty) {
-                return const _SearchMessage(
-                  icon: Icons.manage_search,
-                  message: 'এই শর্তে কোনো অনুমোদিত বায়োডাটা পাওয়া যায়নি। অন্য শর্ত দিয়ে খুঁজুন।',
-                );
-              }
-
-              return Column(
-                children: matches.map((doc) {
-                  final data = doc.data();
-
-            return Card(
-  margin: const EdgeInsets.only(bottom: 10),
-  child: Column(
-    children: [
-      ListTile(
-        leading: const CircleAvatar(
-          backgroundColor: Color(0xFFE1F2EA),
-          child: Icon(Icons.person, color: _searchGreen),
-        ),
-        title: Text(
-          data['name']?.toString() ?? 'নাম উল্লেখ নেই',
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        subtitle: Text(
-          '${data['age'] ?? '-'} বছর • ${data['district'] ?? ''}, ${data['upazila'] ?? ''}\n'
-          'শিক্ষা: ${data['education'] ?? 'উল্লেখ নেই'}\n'
-          'পেশা: ${data['profession'] ?? 'উল্লেখ নেই'}',
-        ),
-        isThreeLine: true,
-        trailing: Row(
-  mainAxisSize: MainAxisSize.min,
-  children: [
-    _FavoriteButton(biodataId: doc.id),
-    PopupMenuButton<String>(
-      onSelected: (value) {
-        if (value == 'report') {
-          _reportUser(doc.id);
-        } else if (value == 'block') {
-          _blockUser(doc.id);
-        }
-      },
-      itemBuilder: (context) => const [
-        PopupMenuItem(
-          value: 'report',
-          child: Text('রিপোর্ট করুন'),
-        ),
-        PopupMenuItem(
-          value: 'block',
-          child: Text('ব্লক করুন'),
-        ),
-      ],
-    ),
-  ],
-),
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-        child: SizedBox(
-          width: double.infinity,
-          child: OutlinedButton.icon(
-            onPressed: () async {
-              try {
-                await ContactRequestService().sendRequest(
-                  targetUid: doc.id,
-                );
-
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('যোগাযোগের অনুরোধ পাঠানো হয়েছে।'),
+                if (snapshot.connectionState ==
+                    ConnectionState.waiting) {
+                  return const Padding(
+                    padding: EdgeInsets.all(28),
+                    child: Center(
+                      child: CircularProgressIndicator(),
                     ),
                   );
                 }
-              } catch (e) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('অনুরোধ পাঠানো যায়নি: $e')),
+
+                final docs = snapshot.data?.docs ?? [];
+
+                final matches = docs.where((doc) {
+                  if (_blockedIds.contains(doc.id)) {
+                    return false;
+                  }
+
+                  final data = doc.data();
+                  final age = data['age'];
+
+                  final profileAge =
+                      age is int ? age : int.tryParse('$age');
+
+                  final profileGender =
+                      data['gender']?.toString() ?? '';
+
+                  final profileDistrict =
+                      data['district']?.toString() ?? '';
+
+                  final profileEducation =
+                      data['education']
+                              ?.toString()
+                              .toLowerCase() ??
+                          '';
+
+                  if (profileAge == null || profileAge < 18) {
+                    return false;
+                  }
+
+                  if (profileGender != appliedGender ||
+                      profileDistrict != appliedDistrict) {
+                    return false;
+                  }
+
+                  if (minAge != null &&
+                      profileAge < minAge!) {
+                    return false;
+                  }
+
+                  if (maxAge != null &&
+                      profileAge > maxAge!) {
+                    return false;
+                  }
+
+                  if (appliedEducation.isNotEmpty &&
+                      !profileEducation.contains(
+                        appliedEducation,
+                      )) {
+                    return false;
+                  }
+
+                  return true;
+                }).toList();
+
+                if (matches.isEmpty) {
+                  return const _SearchMessage(
+                    icon: Icons.manage_search,
+                    message:
+                        'এই শর্তে কোনো অনুমোদিত বায়োডাটা পাওয়া যায়নি। অন্য শর্ত দিয়ে খুঁজুন।',
                   );
                 }
-              }
-            },
-            icon: const Icon(Icons.contact_phone),
-            label: const Text('যোগাযোগের অনুরোধ'),
-          ),
-        ),
-      ),
-    ],
-  ),
-);
-                }).toList(),
-              );
-            },
-          ),
+
+                return Column(
+                  children: matches.map((doc) {
+                    final data = doc.data();
+
+                    return Card(
+                      margin:
+                          const EdgeInsets.only(bottom: 10),
+                      child: Column(
+                        children: [
+                          ListTile(
+                            leading: const CircleAvatar(
+                              backgroundColor:
+                                  Color(0xFFE1F2EA),
+                              child: Icon(
+                                Icons.person,
+                                color: _searchGreen,
+                              ),
+                            ),
+                            title: Text(
+                              data['name']?.toString() ??
+                                  'নাম উল্লেখ নেই',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            subtitle: Text(
+                              '${data['age'] ?? '-'} বছর • '
+                              '${data['district'] ?? ''}, '
+                              '${data['upazila'] ?? ''}\n'
+                              'শিক্ষা: ${data['education'] ?? 'উল্লেখ নেই'}\n'
+                              'পেশা: ${data['profession'] ?? 'উল্লেখ নেই'}',
+                            ),
+                            isThreeLine: true,
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                _FavoriteButton(
+                                  biodataId: doc.id,
+                                ),
+                                PopupMenuButton<String>(
+                                  onSelected: (value) {
+                                    if (value == 'report') {
+                                      _reportUser(doc.id);
+                                    } else if (value == 'block') {
+                                      _blockUser(doc.id);
+                                    }
+                                  },
+                                  itemBuilder: (context) =>
+                                      const [
+                                    PopupMenuItem(
+                                      value: 'report',
+                                      child: Text('রিপোর্ট করুন'),
+                                    ),
+                                    PopupMenuItem(
+                                      value: 'block',
+                                      child: Text('ব্লক করুন'),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          Padding(
+                            padding:
+                                const EdgeInsets.fromLTRB(
+                              12, 0, 12, 12,
+                            ),
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: OutlinedButton.icon(
+                                onPressed: () async {
+                                  try {
+                                    await ContactRequestService()
+                                        .sendRequest(
+                                      targetUid: doc.id,
+                                    );
+
+                                    if (context.mounted) {
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        const SnackBar(
+                                          content: Text(
+                                            'যোগাযোগের অনুরোধ পাঠানো হয়েছে।',
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                  } catch (e) {
+                                    if (context.mounted) {
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            'অনুরোধ পাঠানো যায়নি: $e',
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                  }
+                                },
+                                icon: const Icon(
+                                  Icons.contact_phone,
+                                ),
+                                label: const Text(
+                                  'যোগাযোগের অনুরোধ',
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                );
+              },
+            ),
+
           const SizedBox(height: 12),
+
           const Text(
             'গোপনীয়তা: এই তালিকায় শুধু অ্যাডমিন অনুমোদিত বায়োডাটা দেখানো হয়। ফোন নম্বর এখানে প্রকাশ করা হয় না।',
             style: TextStyle(
@@ -538,22 +635,33 @@ class _SearchMessage extends StatelessWidget {
       child: Center(
         child: Column(
           children: [
-            Icon(icon, size: 46, color: _searchGreen),
+            Icon(
+              icon,
+              size: 46,
+              color: _searchGreen,
+            ),
             const SizedBox(height: 8),
-            Text(message, textAlign: TextAlign.center),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+            ),
           ],
         ),
       ),
     );
   }
 }
+
 class _FavoriteButton extends StatefulWidget {
   final String biodataId;
 
-  const _FavoriteButton({required this.biodataId});
+  const _FavoriteButton({
+    required this.biodataId,
+  });
 
   @override
-  State<_FavoriteButton> createState() => _FavoriteButtonState();
+  State<_FavoriteButton> createState() =>
+      _FavoriteButtonState();
 }
 
 class _FavoriteButtonState extends State<_FavoriteButton> {
@@ -569,7 +677,10 @@ class _FavoriteButtonState extends State<_FavoriteButton> {
   Future<void> _loadFavorite() async {
     try {
       final result =
-          await FavoriteService().isFavorite(widget.biodataId);
+          await FavoriteService().isFavorite(
+        widget.biodataId,
+      );
+
       if (mounted) {
         setState(() {
           favorite = result;
@@ -577,25 +688,33 @@ class _FavoriteButtonState extends State<_FavoriteButton> {
         });
       }
     } catch (_) {
-      if (mounted) setState(() => loading = false);
+      if (mounted) {
+        setState(() => loading = false);
+      }
     }
   }
 
   Future<void> _toggleFavorite() async {
     try {
       if (favorite) {
-        await FavoriteService().removeFavorite(widget.biodataId);
+        await FavoriteService().removeFavorite(
+          widget.biodataId,
+        );
       } else {
         await FavoriteService().addFavorite(
           biodataId: widget.biodataId,
         );
       }
 
-      if (mounted) setState(() => favorite = !favorite);
+      if (mounted) {
+        setState(() => favorite = !favorite);
+      }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('সংরক্ষণ করা যায়নি: $e')),
+          SnackBar(
+            content: Text('সংরক্ষণ করা যায়নি: $e'),
+          ),
         );
       }
     }
@@ -606,11 +725,16 @@ class _FavoriteButtonState extends State<_FavoriteButton> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(Icons.verified, color: _searchGreen),
+        const Icon(
+          Icons.verified,
+          color: _searchGreen,
+        ),
         IconButton(
           onPressed: loading ? null : _toggleFavorite,
           icon: Icon(
-            favorite ? Icons.favorite : Icons.favorite_border,
+            favorite
+                ? Icons.favorite
+                : Icons.favorite_border,
             color: favorite ? Colors.red : Colors.grey,
           ),
         ),
