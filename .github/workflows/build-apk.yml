@@ -234,8 +234,7 @@ jobs:
           print("Release signing configuration completed")
           PY
 
-            - name: Verify upload keystore
-        env:
+                  - name: Verify upload keystore
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
