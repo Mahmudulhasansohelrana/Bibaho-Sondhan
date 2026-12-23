@@ -9,20 +9,25 @@ const _searchGreen = Color(0xFF087B56);
 const _searchDistricts = ['রাজশাহী', 'চাঁপাইনবাবগঞ্জ', 'নওগাঁ'];
 
 class FirebaseSearchPage extends StatefulWidget {
-  const FirebaseSearchPage({super.key});
+  final String initialGender;
+
+  const FirebaseSearchPage({
+    super.key,
+    this.initialGender = 'পাত্রী',
+  });
 
   @override
   State<FirebaseSearchPage> createState() => _FirebaseSearchPageState();
 }
 
 class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
-  String gender = 'পাত্রী';
+  late String gender;
   String district = _searchDistricts.first;
   final ageController = TextEditingController();
   final educationController = TextEditingController();
   final Set<String> _blockedIds = {};
 bool _loadingBlocked = true;
-  String appliedGender = 'পাত্রী';
+  late String appliedGender;
   String appliedDistrict = _searchDistricts.first;
   int? minAge;
   int? maxAge;
@@ -30,6 +35,8 @@ bool _loadingBlocked = true;
 @override
 void initState() {
   super.initState();
+  gender = widget.initialGender;
+appliedGender = widget.initialGender;
   _loadBlockedUsers();
 }
 Future<void> _reportUser(String targetUid) async {
