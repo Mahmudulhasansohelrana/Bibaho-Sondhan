@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -24,6 +25,18 @@ class AdminPage extends StatelessWidget {
       'status': 'awaiting_recipient',
       'updatedAt': FieldValue.serverTimestamp(),
     });
+  }
+
+  Widget info(String title, dynamic value) {
+    return ListTile(
+      dense: true,
+      title: Text(title),
+      subtitle: Text(
+        value?.toString().isNotEmpty == true
+            ? value.toString()
+            : 'উল্লেখ নেই',
+      ),
+    );
   }
 
   Widget biodataSection(BuildContext context) {
@@ -56,36 +69,99 @@ class AdminPage extends StatelessWidget {
               ),
             ...docs.map((doc) {
               final data = doc.data();
+
               return Card(
-                child: ListTile(
+                margin: const EdgeInsets.only(top: 10),
+                child: ExpansionTile(
                   title: Text(data['name']?.toString() ?? 'নাম নেই'),
                   subtitle: Text(
-                    'বয়স: ${data['age'] ?? ''}\n'
-                    'জেলা: ${data['district'] ?? ''}\n'
-                    'পেশা: ${data['profession'] ?? ''}',
+                    'বয়স: ${data['age'] ?? '-'} | '
+                    '${data['gender'] ?? ''}\n'
+                    'জেলা: ${data['district'] ?? '-'}',
                   ),
-                  isThreeLine: true,
-                  trailing: IconButton(
-                    icon: const Icon(Icons.check_circle, color: Colors.green),
-                    onPressed: () async {
-                      try {
-                        await approveBiodata(doc.id);
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('বায়োডাটা অনুমোদিত হয়েছে।'),
-                            ),
-                          );
-                        }
-                      } catch (e) {
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('সমস্যা: $e')),
-                          );
-                        }
-                      }
-                    },
-                  ),
+                  children: [
+                    const Divider(),
+                    const ListTile(
+                      title: Text(
+                        'ব্যক্তিগত তথ্য',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    info('উপজেলা', data['upazila']),
+                    info('শিক্ষাগত যোগ্যতা', data['education']),
+                    info('বৈবাহিক অবস্থা', data['maritalStatus']),
+                    info('পেশা', data['profession']),
+                    info('গায়ের রং', data['complexion']),
+                    info('উচ্চতা', data['height']),
+
+                    const Divider(),
+                    const ListTile(
+                      title: Text(
+                        'পারিবারিক তথ্য',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    info('বাবার নাম', data['fatherName']),
+                    info('বাবার পেশা', data['fatherProfession']),
+                    info('মায়ের নাম', data['motherName']),
+                    info('মায়ের পেশা', data['motherProfession']),
+                    info('ভাই-বোনের সংখ্যা', data['siblingsCount']),
+                    info('পরিবারে অবস্থান', data['birthOrder']),
+                    info(
+                      'পারিবারিক আর্থিক অবস্থা',
+                      data['familyFinancialCondition'],
+                    ),
+                    info('পরিবারের ধরন', data['familyType']),
+
+                    const Divider(),
+                    const ListTile(
+                      title: Text(
+                        'পেশাগত তথ্য',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    info('কাজের ধরন', data['jobType']),
+                    info('প্রতিষ্ঠানের নাম', data['institution']),
+                    info('পদবি', data['designation']),
+
+                    const Divider(),
+                    const ListTile(
+                      title: Text(
+                        'পাত্র/পাত্রী পছন্দ',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    info('পছন্দের বিবরণ', data['preferredPartner']),
+
+                    Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: () async {
+                            try {
+                              await approveBiodata(doc.id);
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('বায়োডাটা অনুমোদিত হয়েছে।'),
+                                  ),
+                                );
+                              }
+                            } catch (e) {
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text('সমস্যা: $e')),
+                                );
+                              }
+                            }
+                          },
+                          icon: const Icon(Icons.check_circle),
+                          label: const Text('বায়োডাটা অনুমোদন করুন'),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               );
             }),
@@ -127,6 +203,7 @@ class AdminPage extends StatelessWidget {
               ),
             ...docs.map((doc) {
               final data = doc.data();
+
               return Card(
                 child: Padding(
                   padding: const EdgeInsets.all(12),
@@ -210,6 +287,7 @@ class AdminPage extends StatelessWidget {
               ),
             ...docs.map((doc) {
               final data = doc.data();
+
               return Card(
                 child: Padding(
                   padding: const EdgeInsets.all(12),
@@ -302,7 +380,6 @@ class ContactFeeSettingsSection extends StatefulWidget {
 class _ContactFeeSettingsSectionState
     extends State<ContactFeeSettingsSection> {
   final ContactFeeService _service = ContactFeeService();
-
   final Map<String, TextEditingController> _controllers = {};
 
   static const List<String> categories = [
