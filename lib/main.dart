@@ -139,6 +139,19 @@ class HomePage extends StatelessWidget {
           Text('বিশ্বাস, সম্মান ও পারিবারিক বন্ধনে নতুন পথচলা।', style: TextStyle(color: Colors.white70)),
           SizedBox(height: 12),
           Text('শুধু মুসলিম পাত্র-পাত্রীর জন্য', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                 const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.volunteer_activism, color: green),
+              title: const Text(
+                'সচেতনতার বার্তা',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: const Text(
+                '১৮ বছরের আগে বিয়ে নয়। বাল্যবিবাহকে না বলুন। সুন্দর দাম্পত্য জীবনের ভিত্তি হোক প্রাপ্তবয়স্কদের সম্মতি, পারস্পরিক শ্রদ্ধা ও বিশ্বাস।',
+              ),
+            ),
+          ),
         ]),
       ),
       const SizedBox(height: 20),
