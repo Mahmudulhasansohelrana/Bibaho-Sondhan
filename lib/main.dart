@@ -174,6 +174,7 @@ Expanded(
     },
   ),
 ),
+]),
       const SizedBox(height: 12),
       Card(child: ListTile(
         leading: const CircleAvatar(backgroundColor: Color(0xFFE1F2EA), child: Icon(Icons.edit_document, color: green)),
