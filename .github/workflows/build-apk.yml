@@ -37,14 +37,17 @@ jobs:
 
           p = Path("android/app/src/main/AndroidManifest.xml")
           s = p.read_text()
+
           s, n = re.subn(
               r'android:label="[^"]*"',
               'android:label="বিবাহ সন্ধান"',
               s,
               count=1
           )
+
           if n != 1:
               raise SystemExit("App label not found")
+
           p.write_text(s)
           PY
 
@@ -82,11 +85,13 @@ jobs:
           )
 
           s = settings.read_text()
+
           if "com.google.gms.google-services" not in s:
               s = s.replace("plugins {", "plugins {\n" + settings_line, 1)
               settings.write_text(s)
 
           a = app.read_text()
+
           if "com.google.gms.google-services" not in a:
               a = a.replace("plugins {", "plugins {\n" + app_line, 1)
               app.write_text(a)
@@ -148,6 +153,7 @@ jobs:
 
           def find_block(source, pattern):
               match = re.search(pattern, source)
+
               if not match:
                   return None
 
@@ -159,59 +165,54 @@ jobs:
                       depth += 1
                   elif source[i] == "}":
                       depth -= 1
+
                       if depth == 0:
                           return opening, i
 
               raise SystemExit("Gradle block is incomplete")
 
           android_block = find_block(s, r'\bandroid\s*\{')
+
           if not android_block:
               raise SystemExit("Android block not found")
 
-          build_types = find_block(
-              s[android_block[0] + 1:android_block[1]],
-              r'\bbuildTypes\s*\{'
-          )
-
-          if not build_types:
-              raise SystemExit("Build types block not found")
-
-          build_types_position = (
-              android_block[0] + 1 + build_types[0]
-          )
-
           if kts:
               config = '''
-              signingConfigs.maybeCreate("release").apply {
+          signingConfigs {
+              create("release") {
                   keyAlias = System.getenv("KEY_ALIAS")
                   keyPassword = System.getenv("KEY_PASSWORD")
                   storeFile = file("upload-keystore.jks")
                   storePassword = System.getenv("KEYSTORE_PASSWORD")
               }
-
-              '''
+          }
+          '''
               signing_line = (
                   'signingConfig = signingConfigs.getByName("release")'
               )
           else:
               config = '''
-              signingConfigs.maybeCreate('release').with {
-                  keyAlias = System.getenv('KEY_ALIAS')
-                  keyPassword = System.getenv('KEY_PASSWORD')
-                  storeFile = file('upload-keystore.jks')
-                  storePassword = System.getenv('KEYSTORE_PASSWORD')
+          signingConfigs {
+              create("release") {
+                  keyAlias = System.getenv("KEY_ALIAS")
+                  keyPassword = System.getenv("KEY_PASSWORD")
+                  storeFile = file("upload-keystore.jks")
+                  storePassword = System.getenv("KEYSTORE_PASSWORD")
               }
-
-              '''
+          }
+          '''
               signing_line = 'signingConfig signingConfigs.release'
 
+          insert_position = android_block[0] + 1
+
           s = (
-              s[:build_types_position]
+              s[:insert_position]
               + config
-              + s[build_types_position:]
+              + s[insert_position:]
           )
 
           release_block = find_block(s, r'\brelease\s*\{')
+
           if not release_block:
               raise SystemExit("Release configuration not found")
 
@@ -219,15 +220,17 @@ jobs:
           block = s[opening + 1:closing]
 
           block = re.sub(
-              r'(?m)^\s*signingConfig\b.*(?:\n|$)',
+              r'(?m)^[ \t]*signingConfig\b.*(?:\n|$)',
               '',
               block
           )
 
           block = '\n        ' + signing_line + '\n' + block
+
           s = s[:opening + 1] + block + s[closing:]
 
           gradle.write_text(s)
+
           print("Release signing configuration completed")
           PY
 
