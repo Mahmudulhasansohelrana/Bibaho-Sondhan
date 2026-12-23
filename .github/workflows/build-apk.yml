@@ -123,10 +123,12 @@ jobs:
                   raise SystemExit(f"Missing GitHub Secret: {key}")
 
           try:
-              data = base64.b64decode(
-                  os.environ["UPLOAD_KEYSTORE_BASE64"],
-                  validate=True
+              encoded = re.sub(
+                  r"\s+",
+                  "",
+                  os.environ["UPLOAD_KEYSTORE_BASE64"]
               )
+              data = base64.b64decode(encoded, validate=True)
           except Exception:
               raise SystemExit("Keystore Base64 decoding failed")
 
@@ -143,10 +145,6 @@ jobs:
 
           s = gradle.read_text()
           kts = gradle.name.endswith(".kts")
-
-          android_match = re.search(r'\bandroid\s*\{', s)
-          if not android_match:
-              raise SystemExit("Android block not found")
 
           def find_block(source, pattern):
               match = re.search(pattern, source)
@@ -168,7 +166,7 @@ jobs:
 
           android_block = find_block(s, r'\bandroid\s*\{')
           if not android_block:
-              raise SystemExit("Android block is incomplete")
+              raise SystemExit("Android block not found")
 
           build_types = find_block(
               s[android_block[0] + 1:android_block[1]],
@@ -213,16 +211,11 @@ jobs:
               + s[build_types_position:]
           )
 
-          release_block = find_block(
-              s,
-              r'\brelease\s*\{'
-          )
-
+          release_block = find_block(s, r'\brelease\s*\{')
           if not release_block:
               raise SystemExit("Release configuration not found")
 
           opening, closing = release_block
-
           block = s[opening + 1:closing]
 
           block = re.sub(
@@ -232,13 +225,10 @@ jobs:
           )
 
           block = '\n        ' + signing_line + '\n' + block
-
           s = s[:opening + 1] + block + s[closing:]
 
           gradle.write_text(s)
-
           print("Release signing configuration completed")
-
           PY
 
       - name: Verify upload keystore
