@@ -1,3 +1,4 @@
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -12,109 +13,152 @@ class SentContactRequestsPage extends StatelessWidget {
   Future<void> _submitPayment(
     BuildContext context,
     String requestId,
+    int fee,
   ) async {
     String method = 'বিকাশ';
     final trxController = TextEditingController();
 
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        return StatefulBuilder(
-          builder: (context, setState) {
-            return AlertDialog(
-              title: const Text('পেমেন্ট তথ্য জমা দিন'),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text('পেমেন্ট নম্বর'),
-                  const SizedBox(height: 6),
-                  SelectableText(
-                    paymentNumber,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  TextButton.icon(
-                    onPressed: () {
-                      Clipboard.setData(
-                        const ClipboardData(text: paymentNumber),
-                      );
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('নম্বর কপি হয়েছে'),
+    try {
+      final result = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) {
+          return StatefulBuilder(
+            builder: (context, setState) {
+              return AlertDialog(
+                title: const Text('পেমেন্ট তথ্য জমা দিন'),
+                content: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'যোগাযোগ ফি: $fee টাকা',
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.green,
                         ),
-                      );
-                    },
-                    icon: const Icon(Icons.copy),
-                    label: const Text('নম্বর কপি করুন'),
-                  ),
-                  DropdownButtonFormField<String>(
-                    value: method,
-                    decoration: const InputDecoration(
-                      labelText: 'পেমেন্ট মাধ্যম',
-                    ),
-                    items: const [
-                      DropdownMenuItem(
-                        value: 'বিকাশ',
-                        child: Text('বিকাশ'),
                       ),
-                      DropdownMenuItem(
-                        value: 'নগদ',
-                        child: Text('নগদ'),
+                      const SizedBox(height: 14),
+
+                      DropdownButtonFormField<String>(
+                        value: method,
+                        decoration: const InputDecoration(
+                          labelText: 'পেমেন্ট মাধ্যম নির্বাচন করুন',
+                          border: OutlineInputBorder(),
+                        ),
+                        items: const [
+                          DropdownMenuItem(
+                            value: 'বিকাশ',
+                            child: Text('বিকাশ'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'নগদ',
+                            child: Text('নগদ'),
+                          ),
+                        ],
+                        onChanged: (value) {
+                          if (value != null) {
+                            setState(() => method = value);
+                          }
+                        },
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      Text(
+                        '$method পেমেন্ট নম্বর',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+
+                      SelectableText(
+                        paymentNumber,
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+
+                      TextButton.icon(
+                        onPressed: () {
+                          Clipboard.setData(
+                            const ClipboardData(
+                              text: paymentNumber,
+                            ),
+                          );
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('নম্বর কপি হয়েছে।'),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.copy),
+                        label: const Text('নম্বর কপি করুন'),
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      Text(
+                        '$method থেকে উপরের নম্বরে '
+                        '$fee টাকা Send Money করুন।',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontSize: 13),
+                      ),
+
+                      const SizedBox(height: 14),
+
+                      TextField(
+                        controller: trxController,
+                        decoration: const InputDecoration(
+                          labelText: 'TrxID লিখুন',
+                          hintText: 'লেনদেনের TrxID',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      const Text(
+                        'টাকা পাঠানোর পর সঠিক TrxID জমা দিন। '
+                        'অ্যাডমিন লেনদেন যাচাই করে অনুমোদন করবেন।',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 12),
                       ),
                     ],
-                    onChanged: (value) {
-                      if (value != null) {
-                        setState(() => method = value);
-                      }
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(dialogContext, false);
                     },
+                    child: const Text('বাতিল'),
                   ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: trxController,
-                    decoration: const InputDecoration(
-                      labelText: 'TrxID লিখুন',
-                      hintText: 'লেনদেনের TrxID',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'টাকা পাঠানোর পর সঠিক TrxID জমা দিন। '
-                    'অ্যাডমিন যাচাই করবেন।',
-                    style: TextStyle(fontSize: 12),
+                  FilledButton(
+                    onPressed: () {
+                      if (trxController.text.trim().isEmpty) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('TrxID লিখুন।'),
+                          ),
+                        );
+                        return;
+                      }
+
+                      Navigator.pop(dialogContext, true);
+                    },
+                    child: const Text('জমা দিন'),
                   ),
                 ],
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(dialogContext, false),
-                  child: const Text('বাতিল'),
-                ),
-                FilledButton(
-                  onPressed: () {
-                    if (trxController.text.trim().isEmpty) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('TrxID লিখুন।'),
-                        ),
-                      );
-                      return;
-                    }
-                    Navigator.pop(dialogContext, true);
-                  },
-                  child: const Text('জমা দিন'),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
+              );
+            },
+          );
+        },
+      );
 
-    if (result == true) {
-      try {
+      if (result == true) {
         await FirebaseFirestore.instance
             .collection('contact_requests')
             .doc(requestId)
@@ -128,65 +172,71 @@ class SentContactRequestsPage extends StatelessWidget {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('পেমেন্ট তথ্য জমা হয়েছে। যাচাই অপেক্ষমাণ।'),
+              content: Text(
+                'পেমেন্ট তথ্য জমা হয়েছে। যাচাই অপেক্ষমাণ।',
+              ),
             ),
           );
         }
-      } catch (e) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('জমা দেওয়া যায়নি: $e')),
-          );
-        }
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('জমা দেওয়া যায়নি: $e')),
+        );
+      }
+    } finally {
+      trxController.dispose();
+    }
+  }
+
+  Future<void> _showPhone(
+    BuildContext context,
+    String targetUid,
+  ) async {
+    try {
+      final phone = await PrivateContactService()
+          .getConsentedPhone(targetUid: targetUid);
+
+      if (!context.mounted) return;
+
+      if (phone == null || phone.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('ফোন নম্বর পাওয়া যায়নি।'),
+          ),
+        );
+        return;
+      }
+
+      showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('যোগাযোগের নম্বর'),
+          content: SelectableText(
+            phone,
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('বন্ধ করুন'),
+            ),
+          ],
+        ),
+      );
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('নম্বর দেখা যায়নি: $e')),
+        );
       }
     }
-
-    trxController.dispose();
   }
-Future<void> _showPhone(
-  BuildContext context,
-  String targetUid,
-) async {
-  try {
-    final phone = await PrivateContactService()
-        .getConsentedPhone(targetUid: targetUid);
 
-    if (!context.mounted) return;
-
-    if (phone == null || phone.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ফোন নম্বর পাওয়া যায়নি।')),
-      );
-      return;
-    }
-
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('যোগাযোগের নম্বর'),
-        content: SelectableText(
-          phone,
-          style: const TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('বন্ধ করুন'),
-          ),
-        ],
-      ),
-    );
-  } catch (e) {
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('নম্বর দেখা যায়নি: $e')),
-      );
-    }
-  }
-}
   String statusText(Map<String, dynamic> data) {
     if (data['paymentStatus'] == 'verified') {
       if (data['recipientConsent'] == true) {
@@ -208,7 +258,9 @@ Future<void> _showPhone(
 
     if (user == null) {
       return const Scaffold(
-        body: Center(child: Text('প্রথমে লগইন করুন।')),
+        body: Center(
+          child: Text('প্রথমে লগইন করুন।'),
+        ),
       );
     }
 
@@ -248,9 +300,14 @@ Future<void> _showPhone(
             itemBuilder: (context, index) {
               final doc = requests[index];
               final data = doc.data();
+
               final paymentDone =
                   data['paymentTrxId'] != null ||
                   data['paymentStatus'] == 'verified';
+
+              final fee = data['fee'] is num
+                  ? (data['fee'] as num).toInt()
+                  : 0;
 
               return Card(
                 child: Padding(
@@ -259,37 +316,45 @@ Future<void> _showPhone(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        data['targetName']?.toString() ?? 'নাম পাওয়া যায়নি',
+                        data['targetName']?.toString() ??
+                            'নাম পাওয়া যায়নি',
                         style: const TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
+
                       const SizedBox(height: 8),
-                      Text('যোগাযোগ ফি: ${data['fee'] ?? 0} টাকা'),
+
+                      Text('যোগাযোগ ফি: $fee টাকা'),
                       Text('অবস্থা: ${statusText(data)}'),
+
                       if (data['paymentStatus'] == 'verified' &&
-    data['recipientConsent'] == true) ...[
-  const SizedBox(height: 10),
-  SizedBox(
-    width: double.infinity,
-    child: FilledButton.icon(
-      onPressed: () => _showPhone(
-        context,
-        data['targetUid'].toString(),
-      ),
-      icon: const Icon(Icons.phone),
-      label: const Text('ফোন নম্বর দেখুন'),
-    ),
-  ),
-],
+                          data['recipientConsent'] == true) ...[
+                        const SizedBox(height: 10),
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton.icon(
+                            onPressed: () => _showPhone(
+                              context,
+                              data['targetUid'].toString(),
+                            ),
+                            icon: const Icon(Icons.phone),
+                            label: const Text('ফোন নম্বর দেখুন'),
+                          ),
+                        ),
+                      ],
+
                       if (!paymentDone) ...[
                         const SizedBox(height: 10),
                         SizedBox(
                           width: double.infinity,
                           child: FilledButton.icon(
-                            onPressed: () =>
-                                _submitPayment(context, doc.id),
+                            onPressed: () => _submitPayment(
+                              context,
+                              doc.id,
+                              fee,
+                            ),
                             icon: const Icon(Icons.payment),
                             label: const Text('পেমেন্ট তথ্য জমা দিন'),
                           ),
