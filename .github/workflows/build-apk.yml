@@ -85,13 +85,11 @@ jobs:
           )
 
           s = settings.read_text()
-
           if "com.google.gms.google-services" not in s:
               s = s.replace("plugins {", "plugins {\n" + settings_line, 1)
               settings.write_text(s)
 
           a = app.read_text()
-
           if "com.google.gms.google-services" not in a:
               a = a.replace("plugins {", "plugins {\n" + app_line, 1)
               app.write_text(a)
@@ -128,11 +126,7 @@ jobs:
                   raise SystemExit(f"Missing GitHub Secret: {key}")
 
           try:
-              encoded = re.sub(
-                  r"\s+",
-                  "",
-                  os.environ["UPLOAD_KEYSTORE_BASE64"]
-              )
+              encoded = re.sub(r"\s+", "", os.environ["UPLOAD_KEYSTORE_BASE64"])
               data = base64.b64decode(encoded, validate=True)
           except Exception:
               raise SystemExit("Keystore Base64 decoding failed")
@@ -140,8 +134,7 @@ jobs:
           if len(data) < 1000:
               raise SystemExit("Keystore file appears invalid")
 
-          keystore = Path("android/app/upload-keystore.jks")
-          keystore.write_bytes(data)
+          Path("android/app/upload-keystore.jks").write_bytes(data)
 
           gradle = next(p for p in [
               Path("android/app/build.gradle.kts"),
@@ -153,7 +146,6 @@ jobs:
 
           def find_block(source, pattern):
               match = re.search(pattern, source)
-
               if not match:
                   return None
 
@@ -165,14 +157,12 @@ jobs:
                       depth += 1
                   elif source[i] == "}":
                       depth -= 1
-
                       if depth == 0:
                           return opening, i
 
               raise SystemExit("Gradle block is incomplete")
 
           android_block = find_block(s, r'\bandroid\s*\{')
-
           if not android_block:
               raise SystemExit("Android block not found")
 
@@ -187,13 +177,11 @@ jobs:
               }
           }
           '''
-              signing_line = (
-                  'signingConfig = signingConfigs.getByName("release")'
-              )
+              signing_line = 'signingConfig = signingConfigs.getByName("release")'
           else:
               config = '''
           signingConfigs {
-              create("release") {
+              release {
                   keyAlias = System.getenv("KEY_ALIAS")
                   keyPassword = System.getenv("KEY_PASSWORD")
                   storeFile = file("upload-keystore.jks")
@@ -204,15 +192,9 @@ jobs:
               signing_line = 'signingConfig signingConfigs.release'
 
           insert_position = android_block[0] + 1
-
-          s = (
-              s[:insert_position]
-              + config
-              + s[insert_position:]
-          )
+          s = s[:insert_position] + config + s[insert_position:]
 
           release_block = find_block(s, r'\brelease\s*\{')
-
           if not release_block:
               raise SystemExit("Release configuration not found")
 
@@ -226,22 +208,11 @@ jobs:
           )
 
           block = '\n        ' + signing_line + '\n' + block
-
           s = s[:opening + 1] + block + s[closing:]
 
           gradle.write_text(s)
-
           print("Release signing configuration completed")
           PY
-
-                  - name: Verify upload keystore
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-        run: |
-          keytool -list \
-            -keystore android/app/upload-keystore.jks \
-            -storepass "$KEYSTORE_PASSWORD" \
-            -alias "$KEY_ALIAS"
 
       - name: Build signed APK
         env:
