@@ -551,24 +551,27 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
               ),
               field(name, 'পূর্ণ নাম', required: true),
               field(age, 'বয়স (বছর)', required: true, number: true),
-              dropdown('জেলা', district, districts, (v) {
+                            dropdown('জেলা', district, districts, (v) {
                 setState(() {
                   district = v!;
-                  Padding(
-  padding: const EdgeInsets.only(bottom: 12),
-  child: TextFormField(
-    controller: upazilaController,
-    decoration: const InputDecoration(
-      labelText: 'উপজেলা',
-      hintText: 'আপনার উপজেলার নাম লিখুন',
-      border: OutlineInputBorder(),
-    ),
-    validator: (v) =>
-        v == null || v.trim().isEmpty
-            ? 'উপজেলার নাম লিখুন'
-            : null,
-  ),
-),
+                });
+              }),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: TextFormField(
+                  initialValue: upazila,
+                  decoration: const InputDecoration(
+                    labelText: 'উপজেলা',
+                    hintText: 'আপনার উপজেলার নাম লিখুন',
+                    border: OutlineInputBorder(),
+                  ),
+                  onChanged: (v) => upazila = v,
+                  validator: (v) =>
+                      v == null || v.trim().isEmpty
+                          ? 'উপজেলার নাম লিখুন'
+                          : null,
+                ),
+              ),
               field(education, 'শিক্ষাগত যোগ্যতা'),
               field(profession, 'পেশা'),
               field(phone, 'মোবাইল নম্বর', required: true, number: true),
@@ -678,7 +681,7 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
                       age: parsedAge,
                       gender: gender,
                       district: district,
-                      upazila: upazilaController.text.trim(),
+                      upazila: upazila.trim(),
                       education: education.text,
                       profession: profession.text,
                       maritalStatus: marital,
