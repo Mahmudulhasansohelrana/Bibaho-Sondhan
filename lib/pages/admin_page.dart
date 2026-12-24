@@ -1,14 +1,77 @@
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../services/contact_fee_service.dart';
 
-class AdminPage extends StatelessWidget {
+class AdminPage extends StatefulWidget {
   const AdminPage({super.key});
 
+  @override
+  State<AdminPage> createState() => _AdminPageState();
+}
+
+class _AdminPageState extends State<AdminPage> {
   static const String adminUid = 'EHNdVKDFHIWyTvMgZ1AGAzz5OAn2';
+
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>?
+      _biodataSubscription;
+
+  bool _firstSnapshotReceived = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _listenForNewBiodata();
+  }
+
+  void _listenForNewBiodata() {
+    _biodataSubscription = FirebaseFirestore.instance
+        .collection('biodata')
+        .where('status', isEqualTo: 'pending')
+        .snapshots()
+        .listen((snapshot) {
+      if (!_firstSnapshotReceived) {
+        _firstSnapshotReceived = true;
+        return;
+      }
+
+      for (final change in snapshot.docChanges) {
+        if (change.type == DocumentChangeType.added) {
+          final data = change.doc.data();
+          final name = data?['name']?.toString() ?? 'নতুন সদস্য';
+
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
+
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(
+                  duration: const Duration(seconds: 6),
+                  content: Text(
+                    'নতুন বায়োডাটা জমা পড়েছে: $name',
+                  ),
+                  action: SnackBarAction(
+                    label: 'দেখুন',
+                    onPressed: () {},
+                  ),
+                ),
+              );
+          });
+        }
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _biodataSubscription?.cancel();
+    super.dispose();
+  }
 
   Future<void> approveBiodata(String uid) async {
     await FirebaseFirestore.instance.collection('biodata').doc(uid).update({
