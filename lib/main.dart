@@ -1,11 +1,14 @@
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:bd_locations/bd_locations.dart';
 
 import 'services/biodata_service.dart';
+import 'services/private_contact_service.dart';
+import 'services/notification_service.dart';
+
 import 'pages/auth_page.dart';
 import 'pages/admin_page.dart';
 import 'pages/search_page.dart';
@@ -14,13 +17,11 @@ import 'pages/my_biodata_page.dart';
 import 'pages/contact_requests_page.dart';
 import 'pages/sent_contact_requests_page.dart';
 import 'pages/blocked_users_page.dart';
-import 'services/private_contact_service.dart';
-import 'package:flutter/services.dart';
-import 'services/notification_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
+  await NotificationService.initialize();
   runApp(const BibahoSondhanApp());
 }
 
@@ -127,14 +128,59 @@ class _MainShellState extends State<MainShell> {
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
+  Future<void> _showNotificationToken(BuildContext context) async {
+    try {
+      final token = await NotificationService.getToken();
+
+      if (!context.mounted) return;
+
+      showDialog(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('নোটিফিকেশন টেস্ট'),
+          content: SelectableText(
+            token == null || token.isEmpty
+                ? 'FCM টোকেন পাওয়া যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।'
+                : 'Firebase Console-এ পরীক্ষামূলক নোটিফিকেশন পাঠাতে এই টোকেন ব্যবহার করুন:\n\n$token',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('বন্ধ করুন'),
+            ),
+            if (token != null && token.isNotEmpty)
+              TextButton(
+                onPressed: () {
+                  Clipboard.setData(ClipboardData(text: token));
+                  Navigator.pop(dialogContext);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('FCM টোকেন কপি হয়েছে'),
+                    ),
+                  );
+                },
+                child: const Text('টোকেন কপি'),
+              ),
+          ],
+        ),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('টোকেন পাওয়া যায়নি: $e')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
           title: const Text('বিবাহ সন্ধান'),
-          actions: const [
-            Padding(
-              padding: EdgeInsets.only(right: 16),
-              child: Icon(Icons.notifications_none),
+          actions: [
+            IconButton(
+              tooltip: 'নোটিফিকেশন টেস্ট',
+              icon: const Icon(Icons.notifications_none),
+              onPressed: () => _showNotificationToken(context),
             ),
           ],
         ),
@@ -467,14 +513,12 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
               ),
               field(name, 'পূর্ণ নাম', required: true),
               field(age, 'বয়স (বছর)', required: true, number: true),
-
               dropdown('জেলা', district, districts, (v) {
                 setState(() {
                   district = v!;
                   upazila = '';
                 });
               }),
-
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: DropdownButtonFormField<String>(
@@ -499,7 +543,6 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
                           : null,
                 ),
               ),
-
               field(education, 'শিক্ষাগত যোগ্যতা'),
               field(profession, 'পেশা'),
               field(phone, 'মোবাইল নম্বর', required: true, number: true),
@@ -989,7 +1032,6 @@ class _ProfilePageState extends State<ProfilePage> {
               OutlinedButton.icon(
                 onPressed: () async {
                   await FirebaseAuth.instance.signOut();
-                  await NotificationService.initialize();
                 },
                 icon: const Icon(Icons.logout),
                 label: const Text('লগআউট'),
