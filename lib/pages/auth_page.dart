@@ -14,134 +14,106 @@ class _AuthPageState extends State<AuthPage> {
   final _auth = AuthService();
   final _email = TextEditingController();
   final _password = TextEditingController();
-  final _phone = TextEditingController();
-  final _otp = TextEditingController();
 
   bool _login = true;
-  bool _phoneMode = false;
   bool _loading = false;
   bool _hidePassword = true;
-
-  String? _verificationId;
-  int? _resendToken;
 
   @override
   void dispose() {
     _email.dispose();
     _password.dispose();
-    _phone.dispose();
-    _otp.dispose();
     super.dispose();
   }
 
-  void _message(String text) {
+  void _message(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(text)));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
   }
 
-  String _formatPhone(String value) {
-    String digits = value.replaceAll(RegExp(r'[^0-9]'), '');
-    if (digits.startsWith('880')) return '+$digits';
-    if (digits.startsWith('0')) return '+88$digits';
-    return '+880$digits';
-  }
+  Future<void> _submit() async {
+    final email = _email.text.trim();
+    final password = _password.text;
 
-  Future<void> _emailSubmit() async {
+    if (email.isEmpty || password.isEmpty) {
+      _message('ইমেইল ও পাসওয়ার্ড লিখুন।');
+      return;
+    }
+
+    if (!_login && password.length < 6) {
+      _message('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।');
+      return;
+    }
+
     setState(() => _loading = true);
+
     try {
       if (_login) {
         await _auth.login(
-          email: _email.text.trim(),
-          password: _password.text,
+          email: email,
+          password: password,
         );
       } else {
         await _auth.register(
-          email: _email.text.trim(),
-          password: _password.text,
+          email: email,
+          password: password,
         );
       }
+
       if (!mounted) return;
       Navigator.pop(context, true);
     } on FirebaseAuthException catch (e) {
-      _message(e.message ?? 'লগইন করা যায়নি।');
+      String message;
+
+      switch (e.code) {
+        case 'user-not-found':
+          message = 'এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।';
+          break;
+        case 'wrong-password':
+        case 'invalid-credential':
+          message = 'ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।';
+          break;
+        case 'email-already-in-use':
+          message = 'এই ইমেইলে আগে থেকেই অ্যাকাউন্ট রয়েছে।';
+          break;
+        case 'weak-password':
+          message = 'আরও শক্তিশালী পাসওয়ার্ড দিন।';
+          break;
+        case 'invalid-email':
+          message = 'সঠিক ইমেইল ঠিকানা লিখুন।';
+          break;
+        case 'network-request-failed':
+          message = 'ইন্টারনেট সংযোগ পরীক্ষা করুন।';
+          break;
+        default:
+          message = e.message ?? 'কাজটি সম্পন্ন করা যায়নি।';
+      }
+
+      _message(message);
+    } catch (e) {
+      _message('সমস্যা হয়েছে: $e');
     } finally {
       if (mounted) setState(() => _loading = false);
     }
   }
 
-  Future<void> _sendOtp({bool resend = false}) async {
-    final digits = _phone.text.replaceAll(RegExp(r'[^0-9]'), '');
-    if (!(digits.length == 11 && digits.startsWith('01') ||
-        digits.length == 13 && digits.startsWith('8801'))) {
-      _message('সঠিক বাংলাদেশি মোবাইল নম্বর লিখুন।');
+  Future<void> _forgotPassword() async {
+    final email = _email.text.trim();
+
+    if (email.isEmpty) {
+      _message('আগে আপনার ইমেইল ঠিকানা লিখুন।');
       return;
     }
 
     setState(() => _loading = true);
 
     try {
-      await FirebaseAuth.instance.verifyPhoneNumber(
-        phoneNumber: _formatPhone(_phone.text),
-        timeout: const Duration(seconds: 60),
-        forceResendingToken: resend ? _resendToken : null,
-
-        verificationCompleted: (credential) async {
-          await _signInPhone(credential);
-        },
-
-        verificationFailed: (error) {
-          if (mounted) setState(() => _loading = false);
-          _message(error.message ?? 'OTP পাঠানো যায়নি।');
-        },
-
-        codeSent: (verificationId, resendToken) {
-          if (!mounted) return;
-          setState(() {
-            _verificationId = verificationId;
-            _resendToken = resendToken;
-            _loading = false;
-          });
-          _message('আপনার মোবাইলে OTP পাঠানো হয়েছে।');
-        },
-
-        codeAutoRetrievalTimeout: (verificationId) {
-          _verificationId = verificationId;
-        },
-      );
-    } catch (e) {
-      if (mounted) setState(() => _loading = false);
-      _message('OTP পাঠাতে সমস্যা হয়েছে: $e');
-    }
-  }
-
-  Future<void> _verifyOtp() async {
-    if (_verificationId == null || _otp.text.trim().length != 6) {
-      _message('৬ সংখ্যার OTP লিখুন।');
-      return;
-    }
-
-    setState(() => _loading = true);
-
-    try {
-      final credential = PhoneAuthProvider.credential(
-        verificationId: _verificationId!,
-        smsCode: _otp.text.trim(),
-      );
-      await _signInPhone(credential);
+      await _auth.resetPassword(email);
+      _message('পাসওয়ার্ড পরিবর্তনের লিংক ইমেইলে পাঠানো হয়েছে।');
     } on FirebaseAuthException catch (e) {
-      if (mounted) setState(() => _loading = false);
-      _message(e.message ?? 'OTP সঠিক নয়।');
-    }
-  }
-
-  Future<void> _signInPhone(PhoneAuthCredential credential) async {
-    try {
-      await FirebaseAuth.instance.signInWithCredential(credential);
-      if (!mounted) return;
-      Navigator.pop(context, true);
-    } on FirebaseAuthException catch (e) {
-      _message(e.message ?? 'মোবাইল লগইন ব্যর্থ হয়েছে।');
+      _message(e.message ?? 'লিংক পাঠানো যায়নি।');
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -175,114 +147,79 @@ class _AuthPageState extends State<AuthPage> {
             ),
             const SizedBox(height: 25),
 
-            SegmentedButton<bool>(
-              segments: const [
-                ButtonSegment(value: false, label: Text('ইমেইল')),
-                ButtonSegment(value: true, label: Text('মোবাইল')),
-              ],
-              selected: {_phoneMode},
-              onSelectionChanged: (value) {
-                setState(() {
-                  _phoneMode = value.first;
-                  _verificationId = null;
-                  _otp.clear();
-                });
-              },
+            TextField(
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(
+                labelText: 'ইমেইল ঠিকানা',
+                prefixIcon: Icon(Icons.email),
+                border: OutlineInputBorder(),
+              ),
             ),
+            const SizedBox(height: 15),
 
+            TextField(
+              controller: _password,
+              obscureText: _hidePassword,
+              decoration: InputDecoration(
+                labelText: 'পাসওয়ার্ড',
+                prefixIcon: const Icon(Icons.lock),
+                border: const OutlineInputBorder(),
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _hidePassword
+                        ? Icons.visibility
+                        : Icons.visibility_off,
+                  ),
+                  onPressed: () {
+                    setState(() => _hidePassword = !_hidePassword);
+                  },
+                ),
+              ),
+            ),
             const SizedBox(height: 20),
 
-            if (!_phoneMode) ...[
-              TextField(
-                controller: _email,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(
-                  labelText: 'ইমেইল ঠিকানা',
-                  prefixIcon: Icon(Icons.email),
-                ),
+            FilledButton(
+              onPressed: _loading ? null : _submit,
+              style: FilledButton.styleFrom(
+                backgroundColor: green,
+                padding: const EdgeInsets.symmetric(vertical: 14),
               ),
-              const SizedBox(height: 15),
-              TextField(
-                controller: _password,
-                obscureText: _hidePassword,
-                decoration: InputDecoration(
-                  labelText: 'পাসওয়ার্ড',
-                  prefixIcon: const Icon(Icons.lock),
-                  suffixIcon: IconButton(
-                    icon: Icon(_hidePassword
-                        ? Icons.visibility
-                        : Icons.visibility_off),
-                    onPressed: () => setState(
-                      () => _hidePassword = !_hidePassword,
-                    ),
-                  ),
-                ),
+              child: Text(
+                _login ? 'ইমেইল দিয়ে লগইন' : 'ইমেইলে নিবন্ধন',
               ),
-              const SizedBox(height: 20),
-              FilledButton(
-                onPressed: _loading ? null : _emailSubmit,
-                style: FilledButton.styleFrom(backgroundColor: green),
-                child: Text(_login ? 'ইমেইল দিয়ে লগইন' : 'ইমেইলে নিবন্ধন'),
-              ),
-            ] else ...[
-              TextField(
-                controller: _phone,
-                keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(
-                  labelText: 'মোবাইল নম্বর',
-                  hintText: '01XXXXXXXXX',
-                  prefixIcon: Icon(Icons.phone_android),
-                ),
-              ),
-              const SizedBox(height: 15),
+            ),
 
-              if (_verificationId == null)
-                FilledButton(
-                  onPressed: _loading ? null : () => _sendOtp(),
-                  style: FilledButton.styleFrom(backgroundColor: green),
-                  child: const Text('SMS OTP পাঠান'),
-                )
-              else ...[
-                TextField(
-                  controller: _otp,
-                  keyboardType: TextInputType.number,
-                  maxLength: 6,
-                  decoration: const InputDecoration(
-                    labelText: 'SMS-এ পাওয়া OTP লিখুন',
-                    prefixIcon: Icon(Icons.sms),
-                  ),
-                ),
-                FilledButton(
-                  onPressed: _loading ? null : _verifyOtp,
-                  style: FilledButton.styleFrom(backgroundColor: green),
-                  child: const Text('OTP যাচাই করুন'),
-                ),
-                TextButton(
-                  onPressed: _loading ? null : () => _sendOtp(resend: true),
-                  child: const Text('আবার OTP পাঠান'),
-                ),
-              ],
-            ],
-
-            if (_loading)
-              const Padding(
-                padding: EdgeInsets.all(12),
-                child: Center(child: CircularProgressIndicator()),
+            if (_login)
+              TextButton(
+                onPressed: _loading ? null : _forgotPassword,
+                child: const Text('পাসওয়ার্ড ভুলে গেছেন?'),
               ),
 
             TextButton(
               onPressed: _loading
                   ? null
-                  : () => setState(() {
+                  : () {
+                      setState(() {
                         _login = !_login;
-                        _verificationId = null;
-                        _otp.clear();
-                      }),
-              child: Text(_login
-                  ? 'নতুন অ্যাকাউন্ট খুলুন'
-                  : 'আগে অ্যাকাউন্ট থাকলে লগইন করুন'),
+                      });
+                    },
+              child: Text(
+                _login
+                    ? 'নতুন অ্যাকাউন্ট খুলুন'
+                    : 'আগে অ্যাকাউন্ট থাকলে লগইন করুন',
+              ),
             ),
 
+            if (_loading)
+              const Padding(
+                padding: EdgeInsets.all(12),
+                child: Center(
+                  child: CircularProgressIndicator(),
+                ),
+              ),
+
+            const SizedBox(height: 12),
             const Text(
               'শুধুমাত্র ১৮ বছর বা তার বেশি বয়সীদের জন্য।',
               textAlign: TextAlign.center,
