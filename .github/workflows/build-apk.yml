@@ -29,6 +29,23 @@ jobs:
       - name: Create Android project
         run: flutter create --platforms=android --org com.bibahosondhan --project-name app .
 
+      - name: Add Android notification permission
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+
+          permission = '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n'
+
+          if "android.permission.POST_NOTIFICATIONS" not in s:
+              s = s.replace("<application", permission + "    <application", 1)
+              p.write_text(s)
+
+          print("Notification permission configured")
+          PY
+
       - name: Set Android app display name
         run: |
           python3 - <<'PY'
