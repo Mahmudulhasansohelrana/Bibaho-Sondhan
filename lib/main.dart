@@ -23,24 +23,22 @@ Future<void> main() async {
 
 const green = Color(0xFF087B56);
 const adminUid = 'EHNdVKDFHIWyTvMgZ1AGAzz5OAn2';
-
-const districts = ['রাজশাহী', 'চাঁপাইনবাবগঞ্জ', 'নওগাঁ'];
-
-const upazilas = {
-  'রাজশাহী': [
-    'বাগমারা', 'বাঘা', 'চারঘাট', 'দুর্গাপুর', 'গোদাগাড়ী',
-    'মোহনপুর', 'পবা', 'পুঠিয়া', 'তানোর'
-  ],
-  'চাঁপাইনবাবগঞ্জ': [
-    'চাঁপাইনবাবগঞ্জ সদর', 'গোমস্তাপুর', 'নাচোল',
-    'ভোলাহাট', 'শিবগঞ্জ'
-  ],
-  'নওগাঁ': [
-    'নওগাঁ সদর', 'আত্রাই', 'বদলগাছী', 'ধামইরহাট',
-    'মান্দা', 'মহাদেবপুর', 'নিয়ামতপুর', 'পত্নীতলা',
-    'পোরশা', 'রাণীনগর', 'সাপাহার'
-  ],
-};
+const districts = [
+  'ঢাকা', 'গাজীপুর', 'নারায়ণগঞ্জ', 'নরসিংদী', 'মুন্সিগঞ্জ',
+  'মানিকগঞ্জ', 'টাঙ্গাইল', 'কিশোরগঞ্জ', 'ফরিদপুর', 'গোপালগঞ্জ',
+  'মাদারীপুর', 'শরীয়তপুর', 'রাজবাড়ী',
+  'চট্টগ্রাম', 'কক্সবাজার', 'কুমিল্লা', 'ব্রাহ্মণবাড়িয়া', 'চাঁদপুর',
+  'লক্ষ্মীপুর', 'নোয়াখালী', 'ফেনী', 'খাগড়াছড়ি', 'রাঙ্গামাটি', 'বান্দরবান',
+  'রাজশাহী', 'চাঁপাইনবাবগঞ্জ', 'নওগাঁ', 'নাটোর', 'পাবনা',
+  'সিরাজগঞ্জ', 'বগুড়া', 'জয়পুরহাট',
+  'রংপুর', 'দিনাজপুর', 'গাইবান্ধা', 'কুড়িগ্রাম', 'লালমনিরহাট',
+  'নীলফামারী', 'পঞ্চগড়', 'ঠাকুরগাঁও',
+  'বরিশাল', 'পটুয়াখালী', 'ভোলা', 'পিরোজপুর', 'বরগুনা', 'ঝালকাঠি',
+  'খুলনা', 'যশোর', 'সাতক্ষীরা', 'বাগেরহাট', 'নড়াইল', 'মাগুরা',
+  'ঝিনাইদহ', 'কুষ্টিয়া', 'চুয়াডাঙ্গা', 'মেহেরপুর',
+  'সিলেট', 'মৌলভীবাজার', 'হবিগঞ্জ', 'সুনামগঞ্জ',
+  'ময়মনসিংহ', 'জামালপুর', 'শেরপুর', 'নেত্রকোণা',
+];
 
 class BibahoSondhanApp extends StatelessWidget {
   const BibahoSondhanApp({super.key});
@@ -345,7 +343,7 @@ class SearchPage extends StatefulWidget {
 class _SearchPageState extends State<SearchPage> {
   String gender = 'পাত্রী';
   String district = districts.first;
-
+final TextEditingController upazilaController = TextEditingController();
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('পাত্র-পাত্রীর অনুসন্ধান')),
@@ -455,7 +453,7 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
 
   String gender = 'পাত্র';
   String district = districts.first;
-  String? selectedUpazila;
+  String upazila = '';
   String marital = 'অবিবাহিত';
   String familyType = 'একক পরিবার';
   String jobType = 'অন্যান্য';
@@ -556,24 +554,21 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
               dropdown('জেলা', district, districts, (v) {
                 setState(() {
                   district = v!;
-                  selectedUpazila = null;
-                });
-              }),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: DropdownButtonFormField<String>(
-                  value: selectedUpazila,
-                  decoration: const InputDecoration(labelText: 'উপজেলা'),
-                  items: (upazilas[district] ?? [])
-                      .map((v) =>
-                          DropdownMenuItem(value: v, child: Text(v)))
-                      .toList(),
-                  onChanged: (v) =>
-                      setState(() => selectedUpazila = v),
-                  validator: (v) =>
-                      v == null ? 'উপজেলা নির্বাচন করুন' : null,
-                ),
-              ),
+                  Padding(
+  padding: const EdgeInsets.only(bottom: 12),
+  child: TextFormField(
+    controller: upazilaController,
+    decoration: const InputDecoration(
+      labelText: 'উপজেলা',
+      hintText: 'আপনার উপজেলার নাম লিখুন',
+      border: OutlineInputBorder(),
+    ),
+    validator: (v) =>
+        v == null || v.trim().isEmpty
+            ? 'উপজেলার নাম লিখুন'
+            : null,
+  ),
+),
               field(education, 'শিক্ষাগত যোগ্যতা'),
               field(profession, 'পেশা'),
               field(phone, 'মোবাইল নম্বর', required: true, number: true),
@@ -683,7 +678,7 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
                       age: parsedAge,
                       gender: gender,
                       district: district,
-                      upazila: selectedUpazila!,
+                      upazila: upazilaController.text.trim(),
                       education: education.text,
                       profession: profession.text,
                       maritalStatus: marital,
