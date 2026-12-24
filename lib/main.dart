@@ -15,6 +15,8 @@ import 'pages/contact_requests_page.dart';
 import 'pages/sent_contact_requests_page.dart';
 import 'pages/blocked_users_page.dart';
 import 'services/private_contact_service.dart';
+import 'package:flutter/services.dart';
+import 'services/notification_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -987,6 +989,7 @@ class _ProfilePageState extends State<ProfilePage> {
               OutlinedButton.icon(
                 onPressed: () async {
                   await FirebaseAuth.instance.signOut();
+                  await NotificationService.initialize();
                 },
                 icon: const Icon(Icons.logout),
                 label: const Text('লগআউট'),
