@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:bd_locations/bd_locations.dart';
 
 import 'services/biodata_service.dart';
 import 'pages/auth_page.dart';
@@ -23,22 +24,10 @@ Future<void> main() async {
 
 const green = Color(0xFF087B56);
 const adminUid = 'EHNdVKDFHIWyTvMgZ1AGAzz5OAn2';
-const districts = [
-  'ঢাকা', 'গাজীপুর', 'নারায়ণগঞ্জ', 'নরসিংদী', 'মুন্সিগঞ্জ',
-  'মানিকগঞ্জ', 'টাঙ্গাইল', 'কিশোরগঞ্জ', 'ফরিদপুর', 'গোপালগঞ্জ',
-  'মাদারীপুর', 'শরীয়তপুর', 'রাজবাড়ী',
-  'চট্টগ্রাম', 'কক্সবাজার', 'কুমিল্লা', 'ব্রাহ্মণবাড়িয়া', 'চাঁদপুর',
-  'লক্ষ্মীপুর', 'নোয়াখালী', 'ফেনী', 'খাগড়াছড়ি', 'রাঙ্গামাটি', 'বান্দরবান',
-  'রাজশাহী', 'চাঁপাইনবাবগঞ্জ', 'নওগাঁ', 'নাটোর', 'পাবনা',
-  'সিরাজগঞ্জ', 'বগুড়া', 'জয়পুরহাট',
-  'রংপুর', 'দিনাজপুর', 'গাইবান্ধা', 'কুড়িগ্রাম', 'লালমনিরহাট',
-  'নীলফামারী', 'পঞ্চগড়', 'ঠাকুরগাঁও',
-  'বরিশাল', 'পটুয়াখালী', 'ভোলা', 'পিরোজপুর', 'বরগুনা', 'ঝালকাঠি',
-  'খুলনা', 'যশোর', 'সাতক্ষীরা', 'বাগেরহাট', 'নড়াইল', 'মাগুরা',
-  'ঝিনাইদহ', 'কুষ্টিয়া', 'চুয়াডাঙ্গা', 'মেহেরপুর',
-  'সিলেট', 'মৌলভীবাজার', 'হবিগঞ্জ', 'সুনামগঞ্জ',
-  'ময়মনসিংহ', 'জামালপুর', 'শেরপুর', 'নেত্রকোণা',
-];
+
+final districts = BdLocations.districts
+    .map((d) => d.nameBn)
+    .toList();
 
 class BibahoSondhanApp extends StatelessWidget {
   const BibahoSondhanApp({super.key});
@@ -193,7 +182,7 @@ class HomePage extends StatelessWidget {
                         'সচেতনতার বার্তা',
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                                            subtitle: const Text(
+                      subtitle: const Text(
                         '''বাল্যবিবাহকে না বলি! 🚫
 যৌতুককে না বলি! 🚫
 বিয়ের উপযুক্ত হলে হারাম পন্থা নয় 🚫
@@ -341,96 +330,6 @@ class _HomeTile extends StatelessWidget {
       );
 }
 
-class SearchPage extends StatefulWidget {
-  const SearchPage({super.key});
-
-  @override
-  State<SearchPage> createState() => _SearchPageState();
-}
-
-class _SearchPageState extends State<SearchPage> {
-  String gender = 'পাত্রী';
-  String district = districts.first;
-final TextEditingController upazilaController = TextEditingController();
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('পাত্র-পাত্রীর অনুসন্ধান')),
-        body: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            const Text(
-              'কাকে খুঁজছেন?',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(
-                  value: 'পাত্র',
-                  label: Text('পাত্র'),
-                  icon: Icon(Icons.person),
-                ),
-                ButtonSegment(
-                  value: 'পাত্রী',
-                  label: Text('পাত্রী'),
-                  icon: Icon(Icons.person_outline),
-                ),
-              ],
-              selected: {gender},
-              onSelectionChanged: (v) =>
-                  setState(() => gender = v.first),
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              value: district,
-              decoration: const InputDecoration(labelText: 'জেলা'),
-              items: districts
-                  .map((d) => DropdownMenuItem(value: d, child: Text(d)))
-                  .toList(),
-              onChanged: (v) => setState(() => district = v!),
-            ),
-            const SizedBox(height: 16),
-            const TextField(
-              decoration: InputDecoration(
-                labelText: 'বয়সের সীমা',
-                hintText: 'যেমন: ২২–৩০',
-              ),
-            ),
-            const SizedBox(height: 12),
-            const TextField(
-              decoration: InputDecoration(labelText: 'শিক্ষাগত যোগ্যতা'),
-            ),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                    'বাস্তব ডেটাবেজ সংযুক্ত হলে অনুমোদিত বায়োডাটা দেখানো হবে।',
-                  ),
-                ),
-              ),
-              child: const Text('অনুসন্ধান করুন'),
-            ),
-            const SizedBox(height: 20),
-            const Center(
-              child: Column(
-                children: [
-                  Icon(Icons.manage_search, size: 48, color: green),
-                  SizedBox(height: 8),
-                  Text('এখনো কোনো অনুমোদিত বায়োডাটা নেই'),
-                  Text(
-                    'সদস্যদের বায়োডাটা অনুমোদিত হলে এখানে দেখা যাবে।',
-                    style: TextStyle(color: Colors.black54),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      );
-}
-
 class BiodataFormPage extends StatefulWidget {
   const BiodataFormPage({super.key});
 
@@ -466,6 +365,12 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
   String familyType = 'একক পরিবার';
   String jobType = 'অন্যান্য';
   String familyFinancialCondition = 'মধ্যবিত্ত';
+
+  List<Upazila> get upazilaOptions {
+    final selected = BdLocations.searchDistricts(district);
+    if (selected.isEmpty) return [];
+    return BdLocations.getUpazilasByDistrict(selected.first.id);
+  }
 
   @override
   void dispose() {
@@ -529,6 +434,7 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
       padding: const EdgeInsets.only(bottom: 12),
       child: DropdownButtonFormField<String>(
         value: value,
+        isExpanded: true,
         decoration: InputDecoration(labelText: label),
         items: options
             .map((v) => DropdownMenuItem(value: v, child: Text(v)))
@@ -559,27 +465,39 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
               ),
               field(name, 'পূর্ণ নাম', required: true),
               field(age, 'বয়স (বছর)', required: true, number: true),
-                            dropdown('জেলা', district, districts, (v) {
+
+              dropdown('জেলা', district, districts, (v) {
                 setState(() {
                   district = v!;
+                  upazila = '';
                 });
               }),
+
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: TextFormField(
-                  initialValue: upazila,
+                child: DropdownButtonFormField<String>(
+                  value: upazila.isEmpty ? null : upazila,
+                  isExpanded: true,
                   decoration: const InputDecoration(
-                    labelText: 'উপজেলা',
-                    hintText: 'আপনার উপজেলার নাম লিখুন',
+                    labelText: 'উপজেলা নির্বাচন করুন',
                     border: OutlineInputBorder(),
                   ),
-                  onChanged: (v) => upazila = v,
+                  items: upazilaOptions.map((item) {
+                    return DropdownMenuItem<String>(
+                      value: item.nameBn,
+                      child: Text(item.nameBn),
+                    );
+                  }).toList(),
+                  onChanged: (v) {
+                    setState(() => upazila = v ?? '');
+                  },
                   validator: (v) =>
-                      v == null || v.trim().isEmpty
-                          ? 'উপজেলার নাম লিখুন'
+                      v == null || v.isEmpty
+                          ? 'উপজেলা নির্বাচন করুন'
                           : null,
                 ),
               ),
+
               field(education, 'শিক্ষাগত যোগ্যতা'),
               field(profession, 'পেশা'),
               field(phone, 'মোবাইল নম্বর', required: true, number: true),
@@ -1008,7 +926,8 @@ class _ProfilePageState extends State<ProfilePage> {
 
                     if (requestDoc != null && requestDoc.exists) {
                       final data = requestDoc.data() ?? {};
-                      final status = data['status']?.toString() ?? 'pending';
+                      final status =
+                          data['status']?.toString() ?? 'pending';
 
                       return Card(
                         color: const Color(0xFFE8F5E9),
@@ -1078,43 +997,4 @@ class _ProfilePageState extends State<ProfilePage> {
       ),
     );
   }
-}
-
-class SimplePage extends StatelessWidget {
-  final String title;
-  final String message;
-  final IconData icon;
-
-  const SimplePage({
-    super.key,
-    required this.title,
-    required this.icon,
-    required this.message,
-  });
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(title)),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 56, color: green),
-                const SizedBox(height: 12),
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(message, textAlign: TextAlign.center),
-              ],
-            ),
-          ),
-        ),
-      );
 }
