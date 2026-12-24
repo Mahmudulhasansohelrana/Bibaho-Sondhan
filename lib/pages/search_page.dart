@@ -2,6 +2,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:bd_locations/bd_locations.dart';
 
 import '../services/biodata_service.dart';
 import '../services/favorite_service.dart';
@@ -9,7 +10,6 @@ import '../services/contact_request_service.dart';
 import '../services/safety_service.dart';
 
 const _searchGreen = Color(0xFF087B56);
-const _searchDistricts = ['রাজশাহী', 'চাঁপাইনবাবগঞ্জ', 'নওগাঁ'];
 
 class FirebaseSearchPage extends StatefulWidget {
   final String initialGender;
@@ -28,8 +28,11 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
   late String gender;
   late String appliedGender;
 
-  String district = _searchDistricts.first;
-  String appliedDistrict = _searchDistricts.first;
+  String district = 'রাজশাহী';
+  String upazila = '';
+
+  String appliedDistrict = 'রাজশাহী';
+  String appliedUpazila = '';
 
   final ageController = TextEditingController();
   final educationController = TextEditingController();
@@ -43,6 +46,19 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
   int? minAge;
   int? maxAge;
   String appliedEducation = '';
+
+  List<District> get _districtOptions => BdLocations.districts;
+
+  List<Upazila> get _upazilaOptions {
+    final selectedDistrict = _districtOptions.firstWhere(
+      (item) => item.nameBn == district,
+      orElse: () => _districtOptions.first,
+    );
+
+    return BdLocations.getUpazilasByDistrict(
+      selectedDistrict.id,
+    );
+  }
 
   @override
   void initState() {
@@ -266,6 +282,7 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
     setState(() {
       appliedGender = gender;
       appliedDistrict = district;
+      appliedUpazila = upazila;
       minAge = low;
       maxAge = high;
       appliedEducation =
@@ -285,10 +302,10 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
 
     if (!_isAdult) {
       return Scaffold(
-  appBar: AppBar(
-    title: const Text('পাত্র-পাত্রীর অনুসন্ধান'),
-  ),
-        body: Center(
+        appBar: AppBar(
+          title: const Text('পাত্র-পাত্রীর অনুসন্ধান'),
+        ),
+        body: const Center(
           child: Padding(
             padding: EdgeInsets.all(24),
             child: Text(
@@ -299,6 +316,8 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
         ),
       );
     }
+
+    final upazilaOptions = _upazilaOptions;
 
     return Scaffold(
       appBar: AppBar(
@@ -336,21 +355,47 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
 
           DropdownButtonFormField<String>(
             value: district,
+            isExpanded: true,
             decoration: const InputDecoration(
-              labelText: 'জেলা',
+              labelText: 'জেলা নির্বাচন করুন',
+              border: OutlineInputBorder(),
             ),
-            items: _searchDistricts
-                .map(
-                  (d) => DropdownMenuItem(
-                    value: d,
-                    child: Text(d),
-                  ),
-                )
-                .toList(),
+            items: _districtOptions.map((item) {
+              return DropdownMenuItem<String>(
+                value: item.nameBn,
+                child: Text(item.nameBn),
+              );
+            }).toList(),
             onChanged: (v) {
               if (v != null) {
-                setState(() => district = v);
+                setState(() {
+                  district = v;
+                  upazila = '';
+                });
               }
+            },
+          ),
+
+          const SizedBox(height: 12),
+
+          DropdownButtonFormField<String>(
+            value: upazila.isEmpty ? null : upazila,
+            isExpanded: true,
+            decoration: const InputDecoration(
+              labelText: 'উপজেলা (ঐচ্ছিক)',
+              hintText: 'উপজেলা নির্বাচন করুন',
+              border: OutlineInputBorder(),
+            ),
+            items: upazilaOptions.map((item) {
+              return DropdownMenuItem<String>(
+                value: item.nameBn,
+                child: Text(item.nameBn),
+              );
+            }).toList(),
+            onChanged: (v) {
+              setState(() {
+                upazila = v ?? '';
+              });
             },
           ),
 
@@ -440,6 +485,9 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
                   final profileDistrict =
                       data['district']?.toString() ?? '';
 
+                  final profileUpazila =
+                      data['upazila']?.toString() ?? '';
+
                   final profileEducation =
                       data['education']
                               ?.toString()
@@ -452,6 +500,11 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
 
                   if (profileGender != appliedGender ||
                       profileDistrict != appliedDistrict) {
+                    return false;
+                  }
+
+                  if (appliedUpazila.isNotEmpty &&
+                      profileUpazila != appliedUpazila) {
                     return false;
                   }
 
@@ -488,14 +541,12 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
                     final data = doc.data();
 
                     return Card(
-                      margin:
-                          const EdgeInsets.only(bottom: 10),
+                      margin: const EdgeInsets.only(bottom: 10),
                       child: Column(
                         children: [
                           ListTile(
                             leading: const CircleAvatar(
-                              backgroundColor:
-                                  Color(0xFFE1F2EA),
+                              backgroundColor: Color(0xFFE1F2EA),
                               child: Icon(
                                 Icons.person,
                                 color: _searchGreen,
@@ -530,8 +581,7 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
                                       _blockUser(doc.id);
                                     }
                                   },
-                                  itemBuilder: (context) =>
-                                      const [
+                                  itemBuilder: (context) => const [
                                     PopupMenuItem(
                                       value: 'report',
                                       child: Text('রিপোর্ট করুন'),
@@ -547,8 +597,7 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
                           ),
 
                           Padding(
-                            padding:
-                                const EdgeInsets.fromLTRB(
+                            padding: const EdgeInsets.fromLTRB(
                               12, 0, 12, 12,
                             ),
                             child: SizedBox(
