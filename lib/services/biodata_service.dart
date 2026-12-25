@@ -11,7 +11,7 @@ class BiodataService {
 
   Future<void> submitBiodata({
     required String name,
-    required int age,
+    int? age,
     required String gender,
     required String district,
     required String upazila,
@@ -35,15 +35,17 @@ class BiodataService {
     String imageUrl = '',
   }) async {
     final user = _auth.currentUser;
-    if (user == null) throw Exception('প্রথমে লগইন করুন।');
-    if (age < 18) {
+    if (user == null) {
+      throw Exception('প্রথমে লগইন করুন।');
+    }
+
+    if (age != null && age < 18) {
       throw Exception('১৮ বছরের কম বয়সে বায়োডাটা জমা দেওয়া যাবে না।');
     }
 
-    await _collection.doc(user.uid).set({
+    final data = <String, dynamic>{
       'userId': user.uid,
       'name': name.trim(),
-      'age': age,
       'gender': gender,
       'district': district,
       'upazila': upazila,
@@ -68,7 +70,18 @@ class BiodataService {
       'status': 'pending',
       'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
+    };
+
+    if (age != null) {
+      data['age'] = age;
+    } else {
+      data['age'] = FieldValue.delete();
+    }
+
+    await _collection.doc(user.uid).set(
+      data,
+      SetOptions(merge: true),
+    );
   }
 
   Future<Map<String, dynamic>?> getMyBiodata() async {
@@ -87,7 +100,7 @@ class BiodataService {
 
   Future<void> updateMyBiodata({
     required String name,
-    required int age,
+    int? age,
     required String gender,
     required String district,
     required String upazila,
@@ -111,13 +124,17 @@ class BiodataService {
     String imageUrl = '',
   }) async {
     final user = _auth.currentUser;
-    if (user == null) throw Exception('প্রথমে লগইন করুন।');
-    if (age < 18) throw Exception('বয়স কমপক্ষে ১৮ বছর হতে হবে।');
+    if (user == null) {
+      throw Exception('প্রথমে লগইন করুন।');
+    }
+
+    if (age != null && age < 18) {
+      throw Exception('বয়স কমপক্ষে ১৮ বছর হতে হবে।');
+    }
 
     final data = <String, dynamic>{
       'userId': user.uid,
       'name': name.trim(),
-      'age': age,
       'gender': gender,
       'district': district,
       'upazila': upazila,
@@ -141,6 +158,12 @@ class BiodataService {
       'status': 'pending',
       'updatedAt': FieldValue.serverTimestamp(),
     };
+
+    if (age != null) {
+      data['age'] = age;
+    } else {
+      data['age'] = FieldValue.delete();
+    }
 
     if (imageUrl.trim().isNotEmpty) {
       data['imageUrl'] = imageUrl.trim();
