@@ -15,6 +15,8 @@ class SentContactRequestsPage extends StatelessWidget {
     String requestId,
     int fee,
   ) async {
+    if (fee <= 0) return;
+
     String method = 'বিকাশ';
     final trxController = TextEditingController();
 
@@ -39,7 +41,6 @@ class SentContactRequestsPage extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 14),
-
                       DropdownButtonFormField<String>(
                         value: method,
                         decoration: const InputDecoration(
@@ -62,9 +63,7 @@ class SentContactRequestsPage extends StatelessWidget {
                           }
                         },
                       ),
-
                       const SizedBox(height: 16),
-
                       Text(
                         '$method পেমেন্ট নম্বর',
                         style: const TextStyle(
@@ -72,21 +71,17 @@ class SentContactRequestsPage extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 6),
-
-                      SelectableText(
+                      const SelectableText(
                         paymentNumber,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-
                       TextButton.icon(
                         onPressed: () {
                           Clipboard.setData(
-                            const ClipboardData(
-                              text: paymentNumber,
-                            ),
+                            const ClipboardData(text: paymentNumber),
                           );
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
@@ -97,18 +92,14 @@ class SentContactRequestsPage extends StatelessWidget {
                         icon: const Icon(Icons.copy),
                         label: const Text('নম্বর কপি করুন'),
                       ),
-
                       const SizedBox(height: 8),
-
                       Text(
                         '$method থেকে উপরের নম্বরে '
                         '$fee টাকা Send Money করুন।',
                         textAlign: TextAlign.center,
                         style: const TextStyle(fontSize: 13),
                       ),
-
                       const SizedBox(height: 14),
-
                       TextField(
                         controller: trxController,
                         decoration: const InputDecoration(
@@ -117,9 +108,7 @@ class SentContactRequestsPage extends StatelessWidget {
                           border: OutlineInputBorder(),
                         ),
                       ),
-
                       const SizedBox(height: 8),
-
                       const Text(
                         'টাকা পাঠানোর পর সঠিক TrxID জমা দিন। '
                         'অ্যাডমিন লেনদেন যাচাই করে অনুমোদন করবেন।',
@@ -146,7 +135,6 @@ class SentContactRequestsPage extends StatelessWidget {
                         );
                         return;
                       }
-
                       Navigator.pop(dialogContext, true);
                     },
                     child: const Text('জমা দিন'),
@@ -159,10 +147,24 @@ class SentContactRequestsPage extends StatelessWidget {
       );
 
       if (result == true) {
-        await FirebaseFirestore.instance
+        final user = FirebaseAuth.instance.currentUser;
+        if (user == null) {
+          throw Exception('প্রথমে লগইন করুন।');
+        }
+
+        final ref = FirebaseFirestore.instance
             .collection('contact_requests')
-            .doc(requestId)
-            .update({
+            .doc(requestId);
+
+        final doc = await ref.get();
+
+        if (!doc.exists ||
+            doc.data()?['requesterUid'] != user.uid ||
+            doc.data()?['status'] != 'awaiting_payment') {
+          throw Exception('এই আবেদনটির পেমেন্ট জমা দেওয়া যাচ্ছে না।');
+        }
+
+        await ref.update({
           'paymentMethod': method,
           'paymentTrxId': trxController.text.trim(),
           'paymentSubmittedAt': FieldValue.serverTimestamp(),
@@ -187,6 +189,95 @@ class SentContactRequestsPage extends StatelessWidget {
       }
     } finally {
       trxController.dispose();
+    }
+  }
+
+  Future<void> _cancelRequest(
+    BuildContext context,
+    String requestId,
+    Map<String, dynamic> data,
+  ) async {
+    final hasPayment = data['paymentTrxId'] != null &&
+        data['paymentTrxId'].toString().isNotEmpty;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('আবেদন বাতিল করবেন?'),
+        content: Text(
+          hasPayment
+              ? 'আপনি কি এই যোগাযোগের আবেদন বাতিল করতে চান? '
+                  'মনে রাখবেন, আবেদন বাতিল করলে পাঠানো টাকা স্বয়ংক্রিয়ভাবে ফেরত আসবে না।'
+              : 'আপনি কি এই যোগাযোগের আবেদন বাতিল করতে চান?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('না'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.red,
+            ),
+            child: const Text('হ্যাঁ, বাতিল করুন'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        throw Exception('প্রথমে লগইন করুন।');
+      }
+
+      final ref = FirebaseFirestore.instance
+          .collection('contact_requests')
+          .doc(requestId);
+
+      final doc = await ref.get();
+
+      if (!doc.exists ||
+          doc.data()?['requesterUid'] != user.uid) {
+        throw Exception('আবেদনটি পাওয়া যায়নি।');
+      }
+
+      final latest = doc.data()!;
+      final status = latest['status'];
+      final fee = latest['fee'] is num
+          ? (latest['fee'] as num).toInt()
+          : 0;
+
+      final canCancel = status == 'awaiting_payment' ||
+          status == 'payment_submitted' ||
+          (fee == 0 && status == 'awaiting_recipient');
+
+      if (!canCancel) {
+        throw Exception('এই আবেদনটি এখন আর বাতিল করা যাবে না।');
+      }
+
+      await ref.update({
+        'status': 'cancelled',
+        'cancelledAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('যোগাযোগের আবেদন বাতিল করা হয়েছে।'),
+          ),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('বাতিল করা যায়নি: $e')),
+        );
+      }
     }
   }
 
@@ -238,6 +329,10 @@ class SentContactRequestsPage extends StatelessWidget {
   }
 
   String statusText(Map<String, dynamic> data) {
+    if (data['status'] == 'cancelled') {
+      return 'আবেদন বাতিল করা হয়েছে';
+    }
+
     if (data['paymentStatus'] == 'verified') {
       if (data['recipientConsent'] == true) {
         return 'প্রাপক সম্মতি দিয়েছেন';
@@ -301,13 +396,20 @@ class SentContactRequestsPage extends StatelessWidget {
               final doc = requests[index];
               final data = doc.data();
 
+              final fee = data['fee'] is num
+                  ? (data['fee'] as num).toInt()
+                  : 0;
+
+              final status = data['status'];
+
               final paymentDone =
                   data['paymentTrxId'] != null ||
                   data['paymentStatus'] == 'verified';
 
-              final fee = data['fee'] is num
-                  ? (data['fee'] as num).toInt()
-                  : 0;
+              final canCancel =
+                  status == 'awaiting_payment' ||
+                  status == 'payment_submitted' ||
+                  (fee == 0 && status == 'awaiting_recipient');
 
               return Card(
                 child: Padding(
@@ -323,11 +425,21 @@ class SentContactRequestsPage extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-
                       const SizedBox(height: 8),
-
                       Text('যোগাযোগ ফি: $fee টাকা'),
                       Text('অবস্থা: ${statusText(data)}'),
+
+                      if (fee == 0 && status != 'cancelled')
+                        const Padding(
+                          padding: EdgeInsets.only(top: 6),
+                          child: Text(
+                            'কোনো পেমেন্ট প্রয়োজন নেই।',
+                            style: TextStyle(
+                              color: Colors.green,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
 
                       if (data['paymentStatus'] == 'verified' &&
                           data['recipientConsent'] == true) ...[
@@ -345,7 +457,9 @@ class SentContactRequestsPage extends StatelessWidget {
                         ),
                       ],
 
-                      if (!paymentDone) ...[
+                      if (fee > 0 &&
+                          !paymentDone &&
+                          status == 'awaiting_payment') ...[
                         const SizedBox(height: 10),
                         SizedBox(
                           width: double.infinity,
@@ -357,6 +471,25 @@ class SentContactRequestsPage extends StatelessWidget {
                             ),
                             icon: const Icon(Icons.payment),
                             label: const Text('পেমেন্ট তথ্য জমা দিন'),
+                          ),
+                        ),
+                      ],
+
+                      if (canCancel) ...[
+                        const SizedBox(height: 10),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            onPressed: () => _cancelRequest(
+                              context,
+                              doc.id,
+                              data,
+                            ),
+                            icon: const Icon(Icons.cancel_outlined),
+                            label: const Text('আবেদন বাতিল করুন'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.red,
+                            ),
                           ),
                         ),
                       ],
