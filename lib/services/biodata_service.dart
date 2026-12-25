@@ -32,10 +32,13 @@ class BiodataService {
     String complexion = '',
     String height = '',
     String preferredPartner = '',
+    String imageUrl = '',
   }) async {
     final user = _auth.currentUser;
     if (user == null) throw Exception('প্রথমে লগইন করুন।');
-    if (age < 18) throw Exception('১৮ বছরের কম বয়সে বায়োডাটা জমা দেওয়া যাবে না।');
+    if (age < 18) {
+      throw Exception('১৮ বছরের কম বয়সে বায়োডাটা জমা দেওয়া যাবে না।');
+    }
 
     await _collection.doc(user.uid).set({
       'userId': user.uid,
@@ -61,6 +64,7 @@ class BiodataService {
       'complexion': complexion.trim(),
       'height': height.trim(),
       'preferredPartner': preferredPartner.trim(),
+      'imageUrl': imageUrl.trim(),
       'status': 'pending',
       'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
@@ -70,12 +74,15 @@ class BiodataService {
   Future<Map<String, dynamic>?> getMyBiodata() async {
     final user = _auth.currentUser;
     if (user == null) return null;
+
     final doc = await _collection.doc(user.uid).get();
     return doc.data();
   }
 
   Stream<QuerySnapshot<Map<String, dynamic>>> approvedBiodata() {
-    return _collection.where('status', isEqualTo: 'approved').snapshots();
+    return _collection
+        .where('status', isEqualTo: 'approved')
+        .snapshots();
   }
 
   Future<void> updateMyBiodata({
@@ -101,12 +108,13 @@ class BiodataService {
     String complexion = '',
     String height = '',
     String preferredPartner = '',
+    String imageUrl = '',
   }) async {
     final user = _auth.currentUser;
     if (user == null) throw Exception('প্রথমে লগইন করুন।');
     if (age < 18) throw Exception('বয়স কমপক্ষে ১৮ বছর হতে হবে।');
 
-    await _collection.doc(user.uid).update({
+    final data = <String, dynamic>{
       'userId': user.uid,
       'name': name.trim(),
       'age': age,
@@ -132,6 +140,12 @@ class BiodataService {
       'preferredPartner': preferredPartner.trim(),
       'status': 'pending',
       'updatedAt': FieldValue.serverTimestamp(),
-    });
+    };
+
+    if (imageUrl.trim().isNotEmpty) {
+      data['imageUrl'] = imageUrl.trim();
+    }
+
+    await _collection.doc(user.uid).update(data);
   }
 }
