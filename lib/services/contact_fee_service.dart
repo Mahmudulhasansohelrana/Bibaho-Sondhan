@@ -70,8 +70,8 @@ class ContactFeeService {
     for (final category in requiredCategories) {
       final value = fees[category]!;
 
-      if (value < 0 || value > 5000) {
-        throw ArgumentError('ফি ০ থেকে ৫০০০ টাকার মধ্যে হতে হবে।');
+      if (value < 0) {
+        throw ArgumentError('ফি শূন্য বা তার বেশি হতে হবে।');
       }
     }
 
