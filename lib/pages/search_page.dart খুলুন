@@ -1,3 +1,4 @@
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -7,6 +8,7 @@ import '../services/biodata_service.dart';
 import '../services/favorite_service.dart';
 import '../services/contact_request_service.dart';
 import '../services/safety_service.dart';
+import 'biodata_detail_page.dart';
 
 const _searchGreen = Color(0xFF087B56);
 
@@ -96,8 +98,6 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
 
       if (mounted) {
         setState(() {
-          // বয়স না দিলে সার্চ করা যাবে।
-          // বয়স দিলে কমপক্ষে ১৮ হতে হবে।
           _isAdult = age == null || age >= 18;
           _checkingAge = false;
         });
@@ -239,6 +239,21 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
         SnackBar(content: Text('ব্লক করা যায়নি: $e')),
       );
     }
+  }
+
+  Future<void> _openBiodata(
+    String biodataId,
+    Map<String, dynamic> data,
+  ) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => BiodataDetailPage(
+          biodataId: biodataId,
+          data: data,
+        ),
+      ),
+    );
   }
 
   @override
@@ -498,8 +513,6 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
                               .toLowerCase() ??
                           '';
 
-                  // বয়স উল্লেখ না থাকলে বায়োডাটা বাদ যাবে না।
-                  // বয়স দেওয়া থাকলে ১৮ বছরের কমের বায়োডাটা বাদ যাবে।
                   if (profileAge != null && profileAge < 18) {
                     return false;
                   }
@@ -514,7 +527,6 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
                     return false;
                   }
 
-                  // বয়সের ফিল্টার ব্যবহার করলে বয়সহীন বায়োডাটা বাদ যাবে।
                   if (minAge != null &&
                       (profileAge == null ||
                           profileAge < minAge!)) {
@@ -548,6 +560,7 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
                 return Column(
                   children: matches.map((doc) {
                     final data = doc.data();
+
                     final profileAge = data['age'] is int
                         ? data['age'] as int
                         : int.tryParse('${data['age']}');
@@ -561,12 +574,30 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
                       child: Column(
                         children: [
                           ListTile(
-                            leading: const CircleAvatar(
-                              backgroundColor: Color(0xFFE1F2EA),
-                              child: Icon(
-                                Icons.person,
-                                color: _searchGreen,
-                              ),
+                            onTap: () {
+                              _openBiodata(doc.id, data);
+                            },
+                            leading: CircleAvatar(
+                              backgroundColor:
+                                  const Color(0xFFE1F2EA),
+                              backgroundImage:
+                                  (data['imageUrl'] != null &&
+                                          data['imageUrl']
+                                              .toString()
+                                              .isNotEmpty)
+                                      ? NetworkImage(
+                                          data['imageUrl'].toString(),
+                                        )
+                                      : null,
+                              child: (data['imageUrl'] == null ||
+                                      data['imageUrl']
+                                          .toString()
+                                          .isEmpty)
+                                  ? const Icon(
+                                      Icons.person,
+                                      color: _searchGreen,
+                                    )
+                                  : null,
                             ),
                             title: Text(
                               data['name']?.toString() ??
@@ -580,7 +611,8 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
                               '${data['district'] ?? ''}, '
                               '${data['upazila'] ?? ''}\n'
                               'শিক্ষা: ${data['education'] ?? 'উল্লেখ নেই'}\n'
-                              'পেশা: ${data['profession'] ?? 'উল্লেখ নেই'}',
+                              'পেশা: ${data['profession'] ?? 'উল্লেখ নেই'}\n'
+                              'বিস্তারিত দেখতে চাপ দিন',
                             ),
                             isThreeLine: true,
                             trailing: Row(
@@ -619,44 +651,11 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
                             child: SizedBox(
                               width: double.infinity,
                               child: OutlinedButton.icon(
-                                onPressed: () async {
-                                  try {
-                                    await ContactRequestService()
-                                        .sendRequest(
-                                      targetUid: doc.id,
-                                    );
-
-                                    if (context.mounted) {
-                                      ScaffoldMessenger.of(
-                                        context,
-                                      ).showSnackBar(
-                                        const SnackBar(
-                                          content: Text(
-                                            'যোগাযোগের অনুরোধ পাঠানো হয়েছে।',
-                                          ),
-                                        ),
-                                      );
-                                    }
-                                  } catch (e) {
-                                    if (context.mounted) {
-                                      ScaffoldMessenger.of(
-                                        context,
-                                      ).showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            'অনুরোধ পাঠানো যায়নি: $e',
-                                          ),
-                                        ),
-                                      );
-                                    }
-                                  }
+                                onPressed: () {
+                                  _openBiodata(doc.id, data);
                                 },
-                                icon: const Icon(
-                                  Icons.contact_phone,
-                                ),
-                                label: const Text(
-                                  'যোগাযোগের অনুরোধ',
-                                ),
+                                icon: const Icon(Icons.visibility),
+                                label: const Text('সম্পূর্ণ বায়োডাটা দেখুন'),
                               ),
                             ),
                           ),
