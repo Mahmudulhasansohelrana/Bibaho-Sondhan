@@ -2,7 +2,7 @@
 name: bibaho_sondhan
 description: Bengali Muslim matrimony app starter for Android.
 publish_to: 'none'
-version: 0.1.0+1
+version: 1.0.1+2
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -16,6 +16,8 @@ dependencies:
   firebase_messaging: ^15.0.0
   cloud_firestore: ^5.0.0
   bd_locations: ^0.2.0
+  http: ^1.2.2
+  image_picker: ^1.1.2
 
 dev_dependencies:
   flutter_test:
