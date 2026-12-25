@@ -1,11 +1,13 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:bd_locations/bd_locations.dart';
-
+import 'package:image_picker/image_picker.dart';
 import 'services/biodata_service.dart';
+import 'services/cloudinary_service.dart';
 import 'services/private_contact_service.dart';
 import 'services/notification_service.dart';
 
@@ -387,7 +389,50 @@ class BiodataFormPage extends StatefulWidget {
 
 class _BiodataFormPageState extends State<BiodataFormPage> {
   final formKey = GlobalKey<FormState>();
+final ImagePicker _imagePicker = ImagePicker();
+XFile? _selectedImage;
+bool _isUploadingImage = false;
 
+Future<void> _pickBiodataImage() async {
+  try {
+    final picked = await _imagePicker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 80,
+    );
+
+    if (picked == null || !mounted) return;
+
+    final size = await picked.length();
+
+    if (size > CloudinaryService.maxImageSize) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('ছবির আকার ১ MB-এর বেশি। ছোট ছবি নির্বাচন করুন।'),
+        ),
+      );
+      return;
+    }
+
+    final extension = picked.path.split('.').last.toLowerCase();
+
+    if (!['jpg', 'jpeg', 'png', 'webp'].contains(extension)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('শুধু JPG, PNG অথবা WebP ছবি নির্বাচন করুন।'),
+        ),
+      );
+      return;
+    }
+
+    setState(() => _selectedImage = picked);
+  } catch (e) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('ছবি নির্বাচন করা যায়নি: $e')),
+    );
+  }
+}
   final name = TextEditingController();
   final age = TextEditingController();
   final education = TextEditingController();
@@ -512,7 +557,7 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
                 (v) => setState(() => gender = v!),
               ),
               field(name, 'পূর্ণ নাম', required: true),
-              field(age, 'বয়স (বছর)', required: true, number: true),
+              field(age, 'বয়স (বছর)', number: true),
               dropdown('জেলা', district, districts, (v) {
                 setState(() {
                   district = v!;
@@ -617,24 +662,92 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
                 lines: 4,
               ),
               const SizedBox(height: 12),
-              const Text(
-                'ছবি যুক্ত করা ঐচ্ছিক। ছবি আপলোডের সুবিধা আলাদাভাবে সংযুক্ত করতে হবে।',
-                style: TextStyle(color: Colors.black54),
-              ),
+              Card(
+  child: Padding(
+    padding: const EdgeInsets.all(14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Text(
+          'বায়োডাটা ছবি (ঐচ্ছিক)',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 10),
+
+        if (_selectedImage != null)
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.file(
+              File(_selectedImage!.path),
+              height: 180,
+              fit: BoxFit.contain,
+            ),
+          )
+        else
+          Container(
+            height: 120,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Colors.black12,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(
+              Icons.add_a_photo_outlined,
+              size: 42,
+            ),
+          ),
+
+        const SizedBox(height: 10),
+
+        OutlinedButton.icon(
+          onPressed: _isUploadingImage ? null : _pickBiodataImage,
+          icon: const Icon(Icons.photo_library_outlined),
+          label: Text(
+            _selectedImage == null
+                ? 'গ্যালারি থেকে ছবি নির্বাচন করুন'
+                : 'অন্য ছবি নির্বাচন করুন',
+          ),
+        ),
+
+        if (_selectedImage != null)
+          TextButton.icon(
+            onPressed: _isUploadingImage
+                ? null
+                : () => setState(() => _selectedImage = null),
+            icon: const Icon(Icons.delete_outline),
+            label: const Text('ছবি বাদ দিন'),
+          ),
+
+        const Text(
+          'JPG, PNG বা WebP; সর্বোচ্চ ১ MB। ছবি দেওয়া বাধ্যতামূলক নয়।',
+          style: TextStyle(
+            color: Colors.black54,
+            fontSize: 12,
+          ),
+        ),
+      ],
+    ),
+  ),
+),
               const SizedBox(height: 18),
               FilledButton(
-                onPressed: () async {
+                onPressed: _isUploadingImage ? null : () async {
                   if (!formKey.currentState!.validate()) return;
 
                   final parsedAge = int.tryParse(age.text.trim());
-                  if (parsedAge == null || parsedAge < 18) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('বয়স কমপক্ষে ১৮ বছর হতে হবে।'),
-                      ),
-                    );
-                    return;
-                  }
+
+if (age.text.trim().isNotEmpty &&
+    (parsedAge == null || parsedAge < 18)) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(
+      content: Text('বয়স দিলে কমপক্ষে ১৮ বছর হতে হবে।'),
+    ),
+  );
+  return;
+}
 
                   if (FirebaseAuth.instance.currentUser == null) {
                     final result = await Navigator.push<bool>(
@@ -646,8 +759,19 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
                     if (result != true || !mounted) return;
                   }
 
-                  try {
-                    await BiodataService().submitBiodata(
+try {
+  setState(() => _isUploadingImage = true);
+
+String uploadedImageUrl = '';
+
+if (_selectedImage != null) {
+  uploadedImageUrl =
+      await CloudinaryService().uploadBiodataImage(
+    _selectedImage!.path,
+  );
+}
+
+  await BiodataService().submitBiodata(
                       name: name.text,
                       age: parsedAge,
                       gender: gender,
@@ -671,6 +795,7 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
                       complexion: complexion.text,
                       height: height.text,
                       preferredPartner: preferredPartner.text,
+                      imageUrl: uploadedImageUrl,
                     );
 
                     await PrivateContactService().saveMyPhone(
@@ -696,13 +821,22 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
                       ),
                     );
                   } catch (e) {
-                    if (!mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('তথ্য সংরক্ষণ হয়নি: $e')),
-                    );
-                  }
+  if (!mounted) return;
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(content: Text('তথ্য সংরক্ষণ হয়নি: $e')),
+  );
+} finally {
+  if (mounted) {
+    setState(() => _isUploadingImage = false);
+  }
+}
                 },
-                child: const Text('বায়োডাটা জমা দিন'),
+                                child: Text(
+  _isUploadingImage
+      ? 'জমা হচ্ছে...'
+      : 'বায়োডাটা জমা দিন',
+),
+                ),
               ),
               const SizedBox(height: 12),
               const Text(
