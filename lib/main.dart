@@ -831,11 +831,10 @@ if (_selectedImage != null) {
   }
 }
                 },
-                                child: Text(
-  _isUploadingImage
-      ? 'জমা হচ্ছে...'
-      : 'বায়োডাটা জমা দিন',
-),
+                                                child: Text(
+                  _isUploadingImage
+                      ? 'জমা হচ্ছে...'
+                      : 'বায়োডাটা জমা দিন',
                 ),
               ),
               const SizedBox(height: 12),
