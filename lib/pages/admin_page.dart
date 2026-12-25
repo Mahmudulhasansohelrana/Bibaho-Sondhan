@@ -648,9 +648,9 @@ class _ContactFeeSettingsSectionState
     for (final category in categories) {
       final value = int.tryParse(_controllers[category]!.text.trim());
 
-      if (value == null || value < 0 || value > 5000) {
+      if (value == null || value < 0) {
         setState(() {
-          error = 'প্রতিটি ফি ০ থেকে ৫০০০ টাকার মধ্যে লিখুন।';
+          error = 'প্রতিটি পেশার ফি শূন্য বা তার বেশি পূর্ণসংখ্যায় লিখুন।';
         });
         return;
       }
@@ -704,7 +704,9 @@ class _ContactFeeSettingsSectionState
               style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 6),
-            const Text('প্রতিটি পেশার ফি টাকায় লিখুন (সর্বোচ্চ ৫০০০)।'),
+            const Text(
+              'যোগাযোগে আগ্রহী হলে হাদীয়া স্বরূপ ফি পেমেন্ট করুন।',
+            ),
             if (loading)
               const Center(child: CircularProgressIndicator())
             else if (_controllers.isEmpty)
