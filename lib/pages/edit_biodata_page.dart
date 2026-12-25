@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import '../services/biodata_service.dart';
 
@@ -95,8 +94,13 @@ class _EditBiodataPageState extends State<EditBiodataPage> {
     super.dispose();
   }
 
-  Widget field(TextEditingController c, String label,
-      {bool required = false, bool number = false, int lines = 1}) {
+  Widget field(
+    TextEditingController c,
+    String label, {
+    bool required = false,
+    bool number = false,
+    int lines = 1,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: TextFormField(
@@ -108,24 +112,41 @@ class _EditBiodataPageState extends State<EditBiodataPage> {
           if (required && (v == null || v.trim().isEmpty)) {
             return '$label লিখুন';
           }
-          if (label == 'বয়স' && (int.tryParse(v?.trim() ?? '') ?? 0) < 18) {
-            return 'বয়স কমপক্ষে ১৮ বছর হতে হবে';
+
+          if (label == 'বয়স (ঐচ্ছিক)' &&
+              v != null &&
+              v.trim().isNotEmpty) {
+            final parsedAge = int.tryParse(v.trim());
+
+            if (parsedAge == null) {
+              return 'সঠিক বয়স লিখুন';
+            }
+
+            if (parsedAge < 18) {
+              return 'বয়স কমপক্ষে ১৮ বছর হতে হবে';
+            }
           }
+
           return null;
         },
       ),
     );
   }
 
-  Widget dropdown(String label, String value, List<String> items,
-      ValueChanged<String?> onChanged) {
+  Widget dropdown(
+    String label,
+    String value,
+    List<String> items,
+    ValueChanged<String?> onChanged,
+  ) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: DropdownButtonFormField<String>(
         value: items.contains(value) ? value : items.first,
         decoration: InputDecoration(labelText: label),
-        items: items.map((v) =>
-            DropdownMenuItem(value: v, child: Text(v))).toList(),
+        items: items
+            .map((v) => DropdownMenuItem(value: v, child: Text(v)))
+            .toList(),
         onChanged: onChanged,
       ),
     );
@@ -134,11 +155,16 @@ class _EditBiodataPageState extends State<EditBiodataPage> {
   Future<void> save() async {
     if (!formKey.currentState!.validate()) return;
 
+    final parsedAge = age.text.trim().isEmpty
+        ? null
+        : int.tryParse(age.text.trim());
+
     setState(() => saving = true);
+
     try {
       await BiodataService().updateMyBiodata(
         name: name.text,
-        age: int.parse(age.text.trim()),
+        age: parsedAge,
         gender: gender,
         district: district.text,
         upazila: upazila.text,
@@ -162,17 +188,24 @@ class _EditBiodataPageState extends State<EditBiodataPage> {
       );
 
       if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('তথ্য আপডেট হয়েছে। পুনরায় অনুমোদন প্রয়োজন।')),
+        const SnackBar(
+          content: Text('তথ্য আপডেট হয়েছে। পুনরায় অনুমোদন প্রয়োজন।'),
+        ),
       );
+
       Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('আপডেট হয়নি: $e')),
       );
     } finally {
-      if (mounted) setState(() => saving = false);
+      if (mounted) {
+        setState(() => saving = false);
+      }
     }
   }
 
@@ -185,25 +218,36 @@ class _EditBiodataPageState extends State<EditBiodataPage> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            const Text('ব্যক্তিগত তথ্য',
-                style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
-            dropdown('বায়োডাটার ধরন', gender, ['পাত্র', 'পাত্রী'],
-                (v) => setState(() => gender = v!)),
+            const Text(
+              'ব্যক্তিগত তথ্য',
+              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
+            ),
+            dropdown(
+              'বায়োডাটার ধরন',
+              gender,
+              ['পাত্র', 'পাত্রী'],
+              (v) => setState(() => gender = v!),
+            ),
             field(name, 'পূর্ণ নাম', required: true),
-            field(age, 'বয়স', required: true, number: true),
+            field(age, 'বয়স (ঐচ্ছিক)', number: true),
             field(district, 'জেলা', required: true),
             field(upazila, 'উপজেলা', required: true),
             field(education, 'শিক্ষাগত যোগ্যতা'),
             field(profession, 'পেশা'),
-            dropdown('বৈবাহিক অবস্থা', marital,
-                ['অবিবাহিত', 'বিবাহিত', 'তালাকপ্রাপ্ত', 'বিধবা/বিপত্নীক'],
-                (v) => setState(() => marital = v!)),
+            dropdown(
+              'বৈবাহিক অবস্থা',
+              marital,
+              ['অবিবাহিত', 'বিবাহিত', 'তালাকপ্রাপ্ত', 'বিধবা/বিপত্নীক'],
+              (v) => setState(() => marital = v!),
+            ),
             field(complexion, 'গায়ের রং'),
             field(height, 'উচ্চতা (যেমন: ৫ ফুট ৬ ইঞ্চি)'),
 
             const Divider(height: 30),
-            const Text('পারিবারিক তথ্য',
-                style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
+            const Text(
+              'পারিবারিক তথ্য',
+              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
+            ),
             field(fatherName, 'বাবার নাম'),
             field(fatherProfession, 'বাবার পেশা'),
             field(motherName, 'মায়ের নাম'),
@@ -211,29 +255,44 @@ class _EditBiodataPageState extends State<EditBiodataPage> {
             field(siblingsCount, 'ভাই-বোনের সংখ্যা'),
             field(birthOrder, 'পরিবারে আপনার অবস্থান (যেমন: ২য় সন্তান)'),
             field(familyFinancialCondition, 'পারিবারিক আর্থিক অবস্থা'),
-            dropdown('পরিবারের ধরন', familyType,
-                ['একক পরিবার', 'যৌথ পরিবার'],
-                (v) => setState(() => familyType = v!)),
+            dropdown(
+              'পরিবারের ধরন',
+              familyType,
+              ['একক পরিবার', 'যৌথ পরিবার'],
+              (v) => setState(() => familyType = v!),
+            ),
 
             const Divider(height: 30),
-            const Text('পেশাগত তথ্য',
-                style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
-            dropdown('চাকরি/কাজের ধরন', jobType,
-                ['সরকারি', 'বেসরকারি', 'স্বায়ত্তশাসিত', 'ব্যবসা', 'ফ্রিল্যান্সিং', 'অন্যান্য'],
-                (v) => setState(() => jobType = v!)),
+            const Text(
+              'পেশাগত তথ্য',
+              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
+            ),
+            dropdown(
+              'চাকরি/কাজের ধরন',
+              jobType,
+              ['সরকারি', 'বেসরকারি', 'স্বায়ত্তশাসিত', 'ব্যবসা', 'ফ্রিল্যান্সিং', 'অন্যান্য'],
+              (v) => setState(() => jobType = v!),
+            ),
             field(institution, 'প্রতিষ্ঠানের নাম'),
             field(designation, 'পদবি'),
 
             const Divider(height: 30),
-            const Text('পছন্দ ও প্রত্যাশা',
-                style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
-            field(preferredPartner, 'কেমন পাত্র/পাত্রী চান? বিস্তারিত লিখুন',
-                lines: 4),
+            const Text(
+              'পছন্দ ও প্রত্যাশা',
+              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
+            ),
+            field(
+              preferredPartner,
+              'কেমন পাত্র/পাত্রী চান? বিস্তারিত লিখুন',
+              lines: 4,
+            ),
 
             const SizedBox(height: 20),
             FilledButton(
               onPressed: saving ? null : save,
-              child: Text(saving ? 'সংরক্ষণ হচ্ছে...' : 'পরিবর্তন সংরক্ষণ করুন'),
+              child: Text(
+                saving ? 'সংরক্ষণ হচ্ছে...' : 'পরিবর্তন সংরক্ষণ করুন',
+              ),
             ),
           ],
         ),
