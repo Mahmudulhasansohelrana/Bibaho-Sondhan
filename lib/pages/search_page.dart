@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -90,11 +89,16 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
           .doc(user.uid)
           .get();
 
-      final age = doc.data()?['age'];
+      final ageValue = doc.data()?['age'];
+      final age = ageValue is int
+          ? ageValue
+          : int.tryParse('$ageValue');
 
       if (mounted) {
         setState(() {
-          _isAdult = age is int && age >= 18;
+          // বয়স না দিলে সার্চ করা যাবে।
+          // বয়স দিলে কমপক্ষে ১৮ হতে হবে।
+          _isAdult = age == null || age >= 18;
           _checkingAge = false;
         });
       }
@@ -309,7 +313,7 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
           child: Padding(
             padding: EdgeInsets.all(24),
             child: Text(
-              'পাত্র-পাত্রীর অনুসন্ধান সুবিধা শুধু ১৮ বছর বা তার বেশি বয়সীদের জন্য।',
+              'বয়স ১৮ বছরের কম হলে পাত্র-পাত্রীর অনুসন্ধান সুবিধা ব্যবহার করা যাবে না।',
               textAlign: TextAlign.center,
             ),
           ),
@@ -405,7 +409,7 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
             controller: ageController,
             keyboardType: TextInputType.number,
             decoration: const InputDecoration(
-              labelText: 'বয়সের সীমা',
+              labelText: 'বয়সের সীমা (ঐচ্ছিক)',
               hintText: 'যেমন: ২২-৩০ অথবা ২৫',
             ),
           ),
@@ -494,7 +498,9 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
                               .toLowerCase() ??
                           '';
 
-                  if (profileAge == null || profileAge < 18) {
+                  // বয়স উল্লেখ না থাকলে বায়োডাটা বাদ যাবে না।
+                  // বয়স দেওয়া থাকলে ১৮ বছরের কমের বায়োডাটা বাদ যাবে।
+                  if (profileAge != null && profileAge < 18) {
                     return false;
                   }
 
@@ -508,13 +514,16 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
                     return false;
                   }
 
+                  // বয়সের ফিল্টার ব্যবহার করলে বয়সহীন বায়োডাটা বাদ যাবে।
                   if (minAge != null &&
-                      profileAge < minAge!) {
+                      (profileAge == null ||
+                          profileAge < minAge!)) {
                     return false;
                   }
 
                   if (maxAge != null &&
-                      profileAge > maxAge!) {
+                      (profileAge == null ||
+                          profileAge > maxAge!)) {
                     return false;
                   }
 
@@ -539,6 +548,13 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
                 return Column(
                   children: matches.map((doc) {
                     final data = doc.data();
+                    final profileAge = data['age'] is int
+                        ? data['age'] as int
+                        : int.tryParse('${data['age']}');
+
+                    final ageText = profileAge == null
+                        ? 'বয়স উল্লেখ নেই'
+                        : '$profileAge বছর';
 
                     return Card(
                       margin: const EdgeInsets.only(bottom: 10),
@@ -560,7 +576,7 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
                               ),
                             ),
                             subtitle: Text(
-                              '${data['age'] ?? '-'} বছর • '
+                              '$ageText • '
                               '${data['district'] ?? ''}, '
                               '${data['upazila'] ?? ''}\n'
                               'শিক্ষা: ${data['education'] ?? 'উল্লেখ নেই'}\n'
