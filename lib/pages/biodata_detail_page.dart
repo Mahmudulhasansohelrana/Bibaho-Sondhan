@@ -1,11 +1,13 @@
 
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../services/contact_request_service.dart';
 
-const Color _green = Color(0xFF087B56);
-const Color _darkGreen = Color(0xFF064A35);
+const Color _green = Color(0xFF075B3C);
+const Color _deepGreen = Color(0xFF03452F);
 const Color _gold = Color(0xFFC49A42);
-const Color _background = Color(0xFFF4F6F1);
+const Color _cream = Color(0xFFFFF9E8);
+const Color _paper = Color(0xFFFFFDF4);
 
 class BiodataDetailPage extends StatefulWidget {
   final String biodataId;
@@ -24,9 +26,10 @@ class BiodataDetailPage extends StatefulWidget {
 class _BiodataDetailPageState extends State<BiodataDetailPage> {
   bool _sending = false;
 
-  String value(String key) {
-    return widget.data[key]?.toString().trim() ?? '';
-  }
+  String value(String key) =>
+      widget.data[key]?.toString().trim() ?? '';
+
+  bool get isMale => value('gender') == 'পাত্র';
 
   String get biodataCode {
     final id = widget.biodataId.toUpperCase();
@@ -36,7 +39,6 @@ class _BiodataDetailPageState extends State<BiodataDetailPage> {
   String get address {
     final upazila = value('upazila');
     final district = value('district');
-
     if (upazila.isEmpty) return district;
     if (district.isEmpty) return upazila;
     return '$upazila, $district';
@@ -94,233 +96,235 @@ class _BiodataDetailPageState extends State<BiodataDetailPage> {
         SnackBar(content: Text('আবেদন পাঠানো যায়নি: $e')),
       );
     } finally {
-      if (mounted) {
-        setState(() => _sending = false);
-      }
+      if (mounted) setState(() => _sending = false);
     }
   }
 
-  Widget _avatar() {
-    final isMale = value('gender') == 'পাত্র';
+  Widget _portrait() {
+    final imageUrl = value('imageUrl');
 
     return Container(
-      width: 142,
-      height: 142,
+      width: 174,
+      height: 174,
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: Colors.white,
+        color: _cream,
         border: Border.all(color: _gold, width: 3),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.18),
-            blurRadius: 15,
-            offset: const Offset(0, 5),
+            color: _deepGreen.withOpacity(0.15),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
           ),
         ],
       ),
       child: ClipOval(
-        child: value('imageUrl').isEmpty
-            ? _GenderAvatar(isMale: isMale)
+        child: imageUrl.isEmpty
+            ? _FaceFreeAvatar(isMale: isMale)
             : Image.network(
-                value('imageUrl'),
+                imageUrl,
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) =>
-                    _GenderAvatar(isMale: isMale),
+                    _FaceFreeAvatar(isMale: isMale),
                 loadingBuilder: (context, child, progress) {
                   if (progress == null) return child;
-                  return _GenderAvatar(isMale: isMale);
+                  return _FaceFreeAvatar(isMale: isMale);
                 },
               ),
       ),
     );
   }
 
-  Widget _header() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(18, 25, 18, 22),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [_darkGreen, _green],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(25),
-        border: Border.all(color: _gold, width: 1.5),
-      ),
-      child: Column(
-        children: [
-          const Icon(
-            Icons.auto_awesome,
-            color: _gold,
-            size: 27,
+  Widget _ornamentalHeader() {
+    return Column(
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 15,
+            vertical: 7,
           ),
-          const SizedBox(height: 5),
-          const Text(
+          decoration: BoxDecoration(
+            color: _deepGreen,
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: _gold, width: 1.5),
+          ),
+          child: const Text(
             'বিবাহ সন্ধান',
             style: TextStyle(
-              color: Colors.white,
-              fontSize: 27,
-              fontWeight: FontWeight.bold,
+              color: _cream,
+              fontSize: 25,
+              fontWeight: FontWeight.w900,
               letterSpacing: 1,
             ),
           ),
-          const SizedBox(height: 5),
-          const Text(
-            'হালাল উপায়ে জীবনসঙ্গী খুঁজুন',
-            style: TextStyle(
-              color: Color(0xFFE5EBD9),
-              fontSize: 13,
-            ),
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'সুন্দর জীবনসঙ্গী খুঁজুন ইসলামী পথে',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: _deepGreen,
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
           ),
-          const SizedBox(height: 18),
-          _avatar(),
-          const SizedBox(height: 14),
-          Text(
-            value('name').isEmpty ? 'নাম উল্লেখ নেই' : value('name'),
+        ),
+        const SizedBox(height: 7),
+        Row(
+          children: [
+            const Expanded(child: Divider(color: _gold, thickness: 1.3)),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 8),
+              child: Icon(Icons.local_florist, color: _gold, size: 23),
+            ),
+            const Expanded(child: Divider(color: _gold, thickness: 1.3)),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 17,
+            vertical: 7,
+          ),
+          decoration: BoxDecoration(
+            color: _green,
+            borderRadius: BorderRadius.circular(25),
+            border: Border.all(color: _gold, width: 2),
+          ),
+          child: Text(
+            'বায়োডাটা আইডি: $biodataCode',
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 22,
+              fontSize: 14,
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 5),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 15,
-              vertical: 5,
-            ),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.13),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: _gold.withOpacity(0.8),
-              ),
-            ),
-            child: Text(
-              value('gender').isEmpty ? 'বায়োডাটা' : value('gender'),
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w600,
-              ),
+        ),
+        const SizedBox(height: 15),
+        _portrait(),
+        const SizedBox(height: 12),
+        Text(
+          value('name').isEmpty ? 'নাম উল্লেখ নেই' : value('name'),
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            color: _deepGreen,
+            fontSize: 22,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        const SizedBox(height: 7),
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 23,
+            vertical: 5,
+          ),
+          decoration: BoxDecoration(
+            color: _green,
+            borderRadius: BorderRadius.circular(25),
+            border: Border.all(color: _gold, width: 1.5),
+          ),
+          child: Text(
+            value('gender').isEmpty
+                ? (isMale ? 'পাত্র' : 'পাত্রী')
+                : value('gender'),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 15),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 8,
-            ),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFF8E6),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              'বায়োডাটা আইডি: $biodataCode',
-              style: const TextStyle(
-                color: _darkGreen,
-                fontWeight: FontWeight.bold,
-                fontSize: 13,
-              ),
-            ),
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 14),
+      ],
     );
   }
 
-  Widget _section(
-    String title,
-    IconData icon,
-    List<Widget> children,
-  ) {
-    final visible = children.where((item) => item is! SizedBox).toList();
-
-    if (visible.isEmpty) return const SizedBox.shrink();
-
+  Widget _sectionTitle(String title) {
     return Container(
-      margin: const EdgeInsets.only(top: 15),
-      padding: const EdgeInsets.fromLTRB(13, 13, 13, 7),
+      margin: const EdgeInsets.only(top: 13, bottom: 8),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 17,
+        vertical: 7,
+      ),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(19),
-        border: Border.all(color: const Color(0xFFE6EBDD)),
+        color: _green,
+        borderRadius: BorderRadius.circular(25),
+        border: Border.all(color: _gold, width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.035),
-            blurRadius: 9,
-            offset: const Offset(0, 3),
+            color: _green.withOpacity(0.12),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 35,
-                height: 35,
-                decoration: BoxDecoration(
-                  color: _green.withOpacity(0.10),
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: Icon(icon, color: _green, size: 20),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                title,
-                style: const TextStyle(
-                  color: _darkGreen,
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 10),
-            child: Divider(height: 1, color: Color(0xFFE8EDE5)),
-          ),
-          ...visible,
-        ],
+      child: Text(
+        title,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 17,
+          fontWeight: FontWeight.w900,
+        ),
       ),
     );
   }
 
-  Widget _item(String label, String text) {
+  Widget _infoRow(
+    IconData icon,
+    String label,
+    String text,
+  ) {
     if (text.trim().isEmpty) return const SizedBox.shrink();
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 11),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 5),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 7,
+        vertical: 7,
+      ),
+      decoration: BoxDecoration(
+        color: _cream,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: _gold.withOpacity(0.65),
+          width: 1,
+        ),
+      ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Expanded(
-            flex: 4,
+          Container(
+            width: 31,
+            height: 31,
+            decoration: const BoxDecoration(
+              color: _green,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: _cream, size: 18),
+          ),
+          const SizedBox(width: 9),
+          SizedBox(
+            width: 94,
             child: Text(
-              label,
+              '$label:',
               style: const TextStyle(
-                color: Colors.black54,
+                color: _deepGreen,
                 fontSize: 13,
+                fontWeight: FontWeight.bold,
               ),
             ),
           ),
-          const Text(
-            ': ',
-            style: TextStyle(color: Colors.black45),
-          ),
+          const SizedBox(width: 4),
           Expanded(
-            flex: 6,
             child: Text(
               text,
               style: const TextStyle(
-                color: Color(0xFF26352D),
-                fontSize: 13.5,
+                color: Colors.black87,
+                fontSize: 13,
                 fontWeight: FontWeight.w600,
-                height: 1.4,
+                height: 1.35,
               ),
             ),
           ),
@@ -329,24 +333,147 @@ class _BiodataDetailPageState extends State<BiodataDetailPage> {
     );
   }
 
-  Widget _preference() {
+  Widget _infoGroup(List<Widget> rows) {
+    final visible = rows.where((row) => row is! SizedBox).toList();
+    if (visible.isEmpty) return const SizedBox.shrink();
+
+    return Column(children: visible);
+  }
+
+  Widget _partnerSection() {
     final text = value('preferredPartner');
     if (text.isEmpty) return const SizedBox.shrink();
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFF9E9),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: _gold.withOpacity(0.6)),
-      ),
-      child: Text(
-        text,
-        style: const TextStyle(
-          color: Color(0xFF344238),
-          fontSize: 14,
-          height: 1.7,
+    return Column(
+      children: [
+        _sectionTitle('পছন্দের জীবনসঙ্গী'),
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 15,
+            vertical: 5,
+          ),
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Colors.black87,
+              fontSize: 14,
+              height: 1.6,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _poster() {
+    final age = widget.data['age'];
+
+    return CustomPaint(
+      painter: _PosterDecorationPainter(),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 17, 18, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _ornamentalHeader(),
+
+            _sectionTitle('ব্যক্তিগত পরিচিতি'),
+            _infoGroup([
+              _infoRow(Icons.calendar_month, 'বয়স',
+                  age == null ? '' : '$age বছর'),
+              _infoRow(Icons.height, 'উচ্চতা', value('height')),
+              _infoRow(Icons.school, 'শিক্ষা', value('education')),
+              _infoRow(Icons.work, 'পেশা', value('profession')),
+              _infoRow(Icons.favorite, 'বৈবাহিক অবস্থা',
+                  value('maritalStatus')),
+              _infoRow(Icons.home, 'ঠিকানা', address),
+              _infoRow(Icons.palette, 'গায়ের রং', value('complexion')),
+            ]),
+
+            if ([
+              value('fatherName'),
+              value('fatherProfession'),
+              value('motherName'),
+              value('motherProfession'),
+              value('siblingsCount'),
+              value('birthOrder'),
+              value('familyType'),
+              value('familyFinancialCondition'),
+            ].any((v) => v.isNotEmpty)) ...[
+              _sectionTitle('পারিবারিক পরিচিতি'),
+              _infoGroup([
+                _infoRow(Icons.person, 'পিতার নাম', value('fatherName')),
+                _infoRow(Icons.work_outline, 'পিতার পেশা',
+                    value('fatherProfession')),
+                _infoRow(Icons.person_outline, 'মাতার নাম',
+                    value('motherName')),
+                _infoRow(Icons.work_outline, 'মাতার পেশা',
+                    value('motherProfession')),
+                _infoRow(Icons.people, 'ভাই-বোন', value('siblingsCount')),
+                _infoRow(Icons.format_list_numbered, 'পরিবারে অবস্থান',
+                    value('birthOrder')),
+                _infoRow(Icons.family_restroom, 'পরিবারের ধরন',
+                    value('familyType')),
+                _infoRow(Icons.account_balance, 'আর্থিক অবস্থা',
+                    value('familyFinancialCondition')),
+              ]),
+            ],
+
+            if ([
+              value('jobType'),
+              value('institution'),
+              value('designation'),
+            ].any((v) => v.isNotEmpty)) ...[
+              _sectionTitle('পেশাগত পরিচিতি'),
+              _infoGroup([
+                _infoRow(Icons.business_center, 'কাজের ধরন',
+                    value('jobType')),
+                _infoRow(Icons.apartment, 'প্রতিষ্ঠান',
+                    value('institution')),
+                _infoRow(Icons.badge, 'পদবি', value('designation')),
+              ]),
+            ],
+
+            _partnerSection(),
+
+            const SizedBox(height: 14),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 10,
+                vertical: 12,
+              ),
+              decoration: BoxDecoration(
+                color: _deepGreen,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(35),
+                ),
+                border: Border.all(color: _gold, width: 2),
+              ),
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text('ـــــ', style: TextStyle(color: _cream)),
+                  SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      'আল্লাহই উত্তম পরিকল্পনাকারী',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: _cream,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 8),
+                  Text('ـــــ', style: TextStyle(color: _cream)),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -354,138 +481,42 @@ class _BiodataDetailPageState extends State<BiodataDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    final age = widget.data['age'];
-
     return Scaffold(
-      backgroundColor: _background,
+      backgroundColor: const Color(0xFFF1F2E9),
       appBar: AppBar(
         title: const Text(
           'সম্পূর্ণ বায়োডাটা',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
-        backgroundColor: _darkGreen,
+        backgroundColor: _deepGreen,
         foregroundColor: Colors.white,
-        elevation: 0,
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(13, 13, 13, 20),
+        padding: const EdgeInsets.fromLTRB(12, 13, 12, 20),
         children: [
-          _header(),
-
-          _section(
-            'ব্যক্তিগত পরিচিতি',
-            Icons.person_outline,
-            [
-              _item('বয়স', age == null ? '' : '$age বছর'),
-              _item('উচ্চতা', value('height')),
-              _item('শিক্ষাগত যোগ্যতা', value('education')),
-              _item('পেশা', value('profession')),
-              _item('বৈবাহিক অবস্থা', value('maritalStatus')),
-              _item('ঠিকানা', address),
-              _item('গায়ের রং', value('complexion')),
-            ],
-          ),
-
-          _section(
-            'পারিবারিক পরিচিতি',
-            Icons.family_restroom,
-            [
-              _item('পিতার নাম', value('fatherName')),
-              _item('পিতার পেশা', value('fatherProfession')),
-              _item('মাতার নাম', value('motherName')),
-              _item('মাতার পেশা', value('motherProfession')),
-              _item('ভাই-বোন', value('siblingsCount')),
-              _item('পরিবারে অবস্থান', value('birthOrder')),
-              _item('পরিবারের ধরন', value('familyType')),
-              _item('পারিবারিক আর্থিক অবস্থা',
-                  value('familyFinancialCondition')),
-            ],
-          ),
-
-          _section(
-            'পেশাগত পরিচিতি',
-            Icons.work_outline,
-            [
-              _item('কাজের ধরন', value('jobType')),
-              _item('প্রতিষ্ঠান', value('institution')),
-              _item('পদবি', value('designation')),
-            ],
-          ),
-
-          _section(
-            'পছন্দের জীবনসঙ্গী',
-            Icons.favorite_border,
-            [_preference()],
-          ),
-
-          Container(
-            margin: const EdgeInsets.only(top: 16),
-            padding: const EdgeInsets.all(17),
-            decoration: BoxDecoration(
-              color: _darkGreen,
-              borderRadius: BorderRadius.circular(17),
-              border: Border.all(color: _gold),
-            ),
-            child: const Column(
-              children: [
-                Icon(Icons.mosque, color: _gold, size: 27),
-                SizedBox(height: 7),
-                Text(
-                  'আল্লাহই উত্তম পরিকল্পনাকারী',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          Container(
-            margin: const EdgeInsets.only(top: 13),
-            padding: const EdgeInsets.all(13),
-            decoration: BoxDecoration(
-              color: const Color(0xFFE6F1E9),
-              borderRadius: BorderRadius.circular(13),
-            ),
-            child: const Text(
-              'বাল্যবিবাহকে না বলি। ১৮ বছরের আগে বিয়ে নয়। '
-              'যৌতুককে না বলি। হালাল উপায়ে বিয়ে করুন।',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: _darkGreen,
-                fontWeight: FontWeight.w600,
-                height: 1.6,
-                fontSize: 13,
-              ),
-            ),
-          ),
-
+          _poster(),
           const SizedBox(height: 16),
-
           SizedBox(
-            height: 53,
+            height: 52,
             child: FilledButton.icon(
               onPressed: _sending ? null : _sendContactRequest,
               style: FilledButton.styleFrom(
                 backgroundColor: _green,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(15),
+                  borderRadius: BorderRadius.circular(14),
                 ),
               ),
               icon: _sending
                   ? const SizedBox(
-                      width: 19,
-                      height: 19,
+                      width: 18,
+                      height: 18,
                       child: CircularProgressIndicator(
                         color: Colors.white,
                         strokeWidth: 2,
                       ),
                     )
-                  : const Icon(Icons.contact_phone_outlined),
+                  : const Icon(Icons.contact_phone),
               label: Text(
                 _sending
                     ? 'আবেদন পাঠানো হচ্ছে...'
@@ -503,120 +534,304 @@ class _BiodataDetailPageState extends State<BiodataDetailPage> {
   }
 }
 
-class _GenderAvatar extends StatelessWidget {
+class _FaceFreeAvatar extends StatelessWidget {
   final bool isMale;
 
-  const _GenderAvatar({required this.isMale});
+  const _FaceFreeAvatar({required this.isMale});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: const Color(0xFFE6F0E8),
+      color: const Color(0xFFE8F0E5),
       child: Stack(
         alignment: Alignment.center,
         children: [
           Positioned(
-            bottom: -17,
+            bottom: -10,
             child: Container(
-              width: 112,
-              height: 82,
+              width: 120,
+              height: 85,
               decoration: BoxDecoration(
-                color: isMale ? _green : _darkGreen,
+                color: isMale ? _cream : _deepGreen,
                 borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(55),
+                  top: Radius.circular(65),
                 ),
               ),
             ),
           ),
-          if (!isMale)
+          if (isMale) ...[
             Positioned(
-              top: 17,
+              top: 28,
               child: Container(
-                width: 104,
-                height: 117,
-                decoration: const BoxDecoration(
-                  color: _darkGreen,
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(55),
-                    bottom: Radius.circular(24),
-                  ),
+                width: 77,
+                height: 90,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF087B56),
+                  borderRadius: BorderRadius.circular(35),
                 ),
               ),
             ),
-          Positioned(
-            top: isMale ? 31 : 38,
-            child: Container(
-              width: 65,
-              height: 77,
-              decoration: BoxDecoration(
-                color: const Color(0xFFE8B995),
-                borderRadius: BorderRadius.circular(32),
-              ),
-            ),
-          ),
-          if (isMale)
             Positioned(
-              top: 24,
+              top: 25,
               child: Container(
-                width: 55,
+                width: 58,
                 height: 19,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFF9E9),
-                  borderRadius: BorderRadius.circular(30),
+                  color: _cream,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: _gold, width: 2),
+                ),
+              ),
+            ),
+          ] else ...[
+            Positioned(
+              top: 15,
+              child: Container(
+                width: 122,
+                height: 145,
+                decoration: BoxDecoration(
+                  color: _deepGreen,
+                  borderRadius: BorderRadius.circular(65),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 55,
+              child: Container(
+                width: 73,
+                height: 77,
+                decoration: BoxDecoration(
+                  color: _green,
+                  borderRadius: BorderRadius.circular(28),
                   border: Border.all(color: _gold, width: 1.5),
                 ),
               ),
             ),
-          Positioned(
-            top: 62,
-            child: Row(
-              children: [
-                _eye(),
-                const SizedBox(width: 19),
-                _eye(),
-              ],
-            ),
-          ),
-          Positioned(
-            top: 87,
-            child: Container(
-              width: 14,
-              height: 6,
-              decoration: const BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: Color(0xFF81513E),
-                    width: 1.5,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          if (!isMale)
             Positioned(
-              top: 39,
+              top: 108,
               child: Container(
-                width: 73,
-                height: 8,
+                width: 78,
+                height: 28,
                 decoration: BoxDecoration(
-                  color: _gold,
-                  borderRadius: BorderRadius.circular(10),
+                  color: _deepGreen,
+                  borderRadius: BorderRadius.circular(12),
                 ),
               ),
             ),
+          ],
+          Positioned(
+            bottom: 10,
+            child: Container(
+              width: 70,
+              height: 5,
+              decoration: BoxDecoration(
+                color: _gold,
+                borderRadius: BorderRadius.circular(5),
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
+}
 
-  Widget _eye() {
-    return Container(
-      width: 5,
-      height: 5,
-      decoration: const BoxDecoration(
-        color: Color(0xFF49352C),
-        shape: BoxShape.circle,
+class _PosterDecorationPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final border = Paint()
+      ..color = _gold
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+
+    final thinGold = Paint()
+      ..color = _gold.withOpacity(0.55)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+
+    final fillGreen = Paint()
+      ..color = _deepGreen
+      ..style = PaintingStyle.fill;
+
+    final fillGold = Paint()
+      ..color = _gold
+      ..style = PaintingStyle.fill;
+
+    final rect = Rect.fromLTWH(
+      2,
+      2,
+      size.width - 4,
+      size.height - 4,
+    );
+
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, const Radius.circular(19)),
+      border,
+    );
+
+    // Decorative corner patterns
+    for (final side in [0.0, size.width]) {
+      for (final top in [0.0, size.height]) {
+        final x = side == 0 ? 13.0 : size.width - 13;
+        final y = top == 0 ? 13.0 : size.height - 13;
+
+        canvas.drawCircle(Offset(x, y), 5, fillGold);
+        canvas.drawCircle(Offset(x, y), 10, thinGold);
+        canvas.drawCircle(Offset(x, y), 15, thinGold);
+      }
+    }
+
+    // Hanging lanterns near the upper sides
+    _drawLantern(canvas, const Offset(15, 85), fillGold, border);
+    _drawLantern(
+      canvas,
+      Offset(size.width - 15, 85),
+      fillGold,
+      border,
+    );
+
+    // Small mosque silhouettes at the bottom sides
+    _drawMosque(canvas, Offset(0, size.height - 42), fillGreen);
+    _drawMosque(
+      canvas,
+      Offset(size.width, size.height - 42),
+      fillGreen,
+    );
+
+    // Side foliage ornaments
+    _drawLeaves(canvas, Offset(5, size.height - 95), true);
+    _drawLeaves(
+      canvas,
+      Offset(size.width - 5, size.height - 95),
+      false,
+    );
+
+    // Fine inner frame
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(
+          8,
+          8,
+          size.width - 16,
+          size.height - 16,
+        ),
+        const Radius.circular(15),
       ),
+      thinGold,
     );
   }
+
+  void _drawLantern(
+    Canvas canvas,
+    Offset center,
+    Paint gold,
+    Paint outline,
+  ) {
+    final line = Paint()
+      ..color = _gold
+      ..strokeWidth = 1.5;
+
+    canvas.drawLine(
+      Offset(center.dx, center.dy - 35),
+      Offset(center.dx, center.dy - 13),
+      line,
+    );
+
+    final body = Rect.fromCenter(
+      center: center,
+      width: 15,
+      height: 25,
+    );
+
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(body, const Radius.circular(6)),
+      gold,
+    );
+
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(body, const Radius.circular(6)),
+      outline,
+    );
+
+    canvas.drawLine(
+      Offset(center.dx - 5, center.dy - 7),
+      Offset(center.dx + 5, center.dy - 7),
+      line,
+    );
+    canvas.drawLine(
+      Offset(center.dx - 5, center.dy + 7),
+      Offset(center.dx + 5, center.dy + 7),
+      line,
+    );
+
+    final bottom = Path()
+      ..moveTo(center.dx - 5, center.dy + 12)
+      ..lineTo(center.dx, center.dy + 20)
+      ..lineTo(center.dx + 5, center.dy + 12)
+      ..close();
+
+    canvas.drawPath(bottom, gold);
+  }
+
+  void _drawMosque(Canvas canvas, Offset base, Paint paint) {
+    final domePaint = Paint()
+      ..color = const Color(0xFFB9CDB1).withOpacity(0.45)
+      ..style = PaintingStyle.fill;
+
+    final body = Rect.fromLTWH(
+      base.dx,
+      base.dy - 25,
+      34,
+      25,
+    );
+    canvas.drawRect(body, domePaint);
+
+    canvas.drawArc(
+      Rect.fromLTWH(base.dx + 5, base.dy - 43, 24, 30),
+      math.pi,
+      math.pi,
+      true,
+      domePaint,
+    );
+
+    canvas.drawRect(
+      Rect.fromLTWH(base.dx + 13, base.dy - 13, 8, 13),
+      Paint()..color = _paper,
+    );
+  }
+
+  void _drawLeaves(Canvas canvas, Offset origin, bool left) {
+    final leafPaint = Paint()
+      ..color = const Color(0xFF6C956A).withOpacity(0.45)
+      ..style = PaintingStyle.fill;
+
+    final stemPaint = Paint()
+      ..color = _green.withOpacity(0.45)
+      ..strokeWidth = 1.4;
+
+    final direction = left ? 1.0 : -1.0;
+
+    canvas.drawLine(
+      origin,
+      Offset(origin.dx + direction * 28, origin.dy - 35),
+      stemPaint,
+    );
+
+    for (int i = 0; i < 4; i++) {
+      final x = origin.dx + direction * (7 + i * 6);
+      final y = origin.dy - (8 + i * 8);
+
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(x, y),
+          width: 12,
+          height: 6,
+        ),
+        leafPaint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
