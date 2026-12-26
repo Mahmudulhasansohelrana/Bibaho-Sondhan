@@ -524,113 +524,168 @@ class _AvatarPainter extends CustomPainter {
     );
 
     final skin = Paint()..color = const Color(0xFFE8B995);
+    final hair = Paint()..color = const Color(0xFF29231F);
     final clothes = Paint()..color = _green;
 
+    // গলা
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(w * .43, h * .58, w * .14, h * .19),
+        Radius.circular(w * .035),
+      ),
+      skin,
+    );
+
+    // পোশাক ও কাঁধ
     final body = Path()
-      ..moveTo(w * .08, h)
-      ..quadraticBezierTo(w * .12, h * .65, w * .40, h * .65)
-      ..lineTo(w * .60, h * .65)
-      ..quadraticBezierTo(w * .88, h * .65, w * .92, h)
+      ..moveTo(w * .06, h)
+      ..lineTo(w * .06, h * .91)
+      ..quadraticBezierTo(w * .12, h * .68, w * .37, h * .66)
+      ..lineTo(w * .63, h * .66)
+      ..quadraticBezierTo(w * .88, h * .68, w * .94, h * .91)
+      ..lineTo(w * .94, h)
       ..close();
 
     canvas.drawPath(body, clothes);
 
     if (isMale) {
+      // মাথার চুল
+      final hairShape = Path()
+        ..moveTo(w * .27, h * .43)
+        ..lineTo(w * .25, h * .30)
+        ..quadraticBezierTo(w * .22, h * .07, w * .50, h * .07)
+        ..quadraticBezierTo(w * .78, h * .07, w * .75, h * .30)
+        ..lineTo(w * .73, h * .44)
+        ..quadraticBezierTo(w * .66, h * .34, w * .50, h * .34)
+        ..quadraticBezierTo(w * .34, h * .34, w * .27, h * .44)
+        ..close();
+
+      canvas.drawPath(hairShape, hair);
+
+      // কান
       canvas.drawOval(
-        Rect.fromLTWH(w * .29, h * .18, w * .42, h * .49),
+        Rect.fromLTWH(w * .25, h * .39, w * .09, h * .15),
+        skin,
+      );
+      canvas.drawOval(
+        Rect.fromLTWH(w * .66, h * .39, w * .09, h * .15),
         skin,
       );
 
-      final hair = Paint()..color = const Color(0xFF29231F);
-      final hairPath = Path()
-        ..moveTo(w * .29, h * .39)
-        ..quadraticBezierTo(w * .22, h * .08, w * .50, h * .08)
-        ..quadraticBezierTo(w * .78, h * .08, w * .71, h * .39)
-        ..quadraticBezierTo(w * .63, h * .25, w * .50, h * .27)
-        ..quadraticBezierTo(w * .37, h * .25, w * .29, h * .39)
+      // মুখ
+      canvas.drawOval(
+        Rect.fromLTWH(w * .30, h * .25, w * .40, h * .47),
+        skin,
+      );
+
+      // টুপির নিচে চুলের রেখা
+      final hairline = Path()
+        ..moveTo(w * .30, h * .39)
+        ..quadraticBezierTo(w * .32, h * .29, w * .50, h * .30)
+        ..quadraticBezierTo(w * .68, h * .29, w * .70, h * .39)
+        ..lineTo(w * .66, h * .36)
+        ..quadraticBezierTo(w * .50, h * .33, w * .34, h * .36)
         ..close();
 
-      canvas.drawPath(hairPath, hair);
+      canvas.drawPath(hairline, hair);
 
-      final cap = Paint()..color = const Color(0xFFF8F5E9);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(w * .29, h * .09, w * .42, h * .16),
-          const Radius.circular(18),
-        ),
-        cap,
-      );
+      // সঠিক মাপের গোল টুপি
+      final capPaint = Paint()..color = const Color(0xFFF8F5E9);
+
+      final capPath = Path()
+        ..moveTo(w * .32, h * .25)
+        ..lineTo(w * .32, h * .20)
+        ..quadraticBezierTo(w * .32, h * .12, w * .50, h * .12)
+        ..quadraticBezierTo(w * .68, h * .12, w * .68, h * .20)
+        ..lineTo(w * .68, h * .25)
+        ..quadraticBezierTo(w * .50, h * .29, w * .32, h * .25)
+        ..close();
+
+      canvas.drawPath(capPath, capPaint);
+
       canvas.drawLine(
-        Offset(w * .30, h * .25),
-        Offset(w * .70, h * .25),
+        Offset(w * .33, h * .25),
+        Offset(w * .67, h * .25),
         Paint()
           ..color = _gold
-          ..strokeWidth = 2,
+          ..strokeWidth = w * .012
+          ..strokeCap = StrokeCap.round,
       );
     } else {
+      // নারীর হিজাব
       final scarf = Paint()..color = _darkGreen;
+
       final scarfPath = Path()
-        ..moveTo(w * .15, h * .49)
-        ..quadraticBezierTo(w * .10, h * .05, w * .50, h * .05)
-        ..quadraticBezierTo(w * .90, h * .05, w * .85, h * .49)
+        ..moveTo(w * .18, h * .53)
+        ..lineTo(w * .18, h * .36)
+        ..quadraticBezierTo(w * .15, h * .06, w * .50, h * .06)
+        ..quadraticBezierTo(w * .85, h * .06, w * .82, h * .36)
+        ..lineTo(w * .82, h * .53)
         ..lineTo(w * .98, h)
         ..lineTo(w * .02, h)
         ..close();
 
       canvas.drawPath(scarfPath, scarf);
 
+      // মুখ
       canvas.drawOval(
-        Rect.fromLTWH(w * .32, h * .20, w * .36, h * .40),
+        Rect.fromLTWH(w * .32, h * .20, w * .36, h * .43),
         skin,
       );
 
-      final veil = Paint()..color = _darkGreen;
-      final veilPath = Path()
-        ..moveTo(w * .28, h * .40)
-        ..quadraticBezierTo(w * .50, h * .27, w * .72, h * .40)
-        ..lineTo(w * .86, h)
-        ..lineTo(w * .14, h)
-        ..close();
-
-      canvas.drawPath(veilPath, veil);
-
-      final eyePaint = Paint()
-        ..color = const Color(0xFF29231F)
-        ..strokeWidth = 3
+      // চোখ ও মুখের অভিব্যক্তি
+      final features = Paint()
+        ..color = const Color(0xFF49352C)
+        ..strokeWidth = w * .018
         ..strokeCap = StrokeCap.round;
 
       canvas.drawLine(
-        Offset(w * .39, h * .44),
-        Offset(w * .46, h * .44),
-        eyePaint,
+        Offset(w * .40, h * .43),
+        Offset(w * .46, h * .43),
+        features,
       );
+
       canvas.drawLine(
-        Offset(w * .54, h * .44),
-        Offset(w * .61, h * .44),
-        eyePaint,
+        Offset(w * .54, h * .43),
+        Offset(w * .60, h * .43),
+        features,
+      );
+
+      canvas.drawArc(
+        Rect.fromLTWH(w * .44, h * .48, w * .12, h * .06),
+        0.15,
+        2.85,
+        false,
+        Paint()
+          ..color = const Color(0xFF49352C)
+          ..strokeWidth = w * .014
+          ..style = PaintingStyle.stroke,
       );
 
       return;
     }
 
+    // পুরুষের চোখ ও হাসি
     final features = Paint()
       ..color = const Color(0xFF49352C)
-      ..strokeWidth = 2.5
+      ..strokeWidth = w * .018
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
 
     canvas.drawLine(
-      Offset(w * .40, h * .43),
-      Offset(w * .46, h * .43),
+      Offset(w * .40, h * .46),
+      Offset(w * .46, h * .46),
       features,
     );
+
     canvas.drawLine(
-      Offset(w * .54, h * .43),
-      Offset(w * .60, h * .43),
+      Offset(w * .54, h * .46),
+      Offset(w * .60, h * .46),
       features,
     );
+
     canvas.drawArc(
-      Rect.fromLTWH(w * .43, h * .47, w * .14, h * .08),
+      Rect.fromLTWH(w * .43, h * .50, w * .14, h * .075),
       0.15,
       2.85,
       false,
