@@ -28,7 +28,28 @@ jobs:
 
       - name: Create Android project
         run: flutter create --platforms=android --org com.bibahosondhan --project-name app .
+      - name: Set compatible Gradle version
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
 
+          p = Path("android/gradle/wrapper/gradle-wrapper.properties")
+          s = p.read_text()
+
+          s, n = re.subn(
+              r'gradle-[0-9.]+-(all|bin)\.zip',
+              r'gradle-8.14.3-\1.zip',
+              s,
+              count=1
+          )
+
+          if n != 1:
+              raise SystemExit("Gradle distribution URL not found")
+
+          p.write_text(s)
+          print("Gradle version set to 8.14.3")
+          PY
       - name: Add Android notification permission
         run: |
           python3 - <<'PY'
