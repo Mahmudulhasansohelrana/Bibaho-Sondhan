@@ -7,7 +7,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:bd_locations/bd_locations.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import 'services/biodata_service.dart';
 import 'services/cloudinary_service.dart';
@@ -23,16 +22,11 @@ import 'pages/contact_requests_page.dart';
 import 'pages/sent_contact_requests_page.dart';
 import 'pages/blocked_users_page.dart';
 
-import 'widgets/admob_banner.dart';
-
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
   await Firebase.initializeApp();
-
+  await NotificationService.initialize();
   runApp(const BibahoSondhanApp());
-
-  _initializeOptionalServices();
 }
 
 Future<void> _initializeOptionalServices() async {
@@ -355,9 +349,6 @@ class HomePage extends StatelessWidget {
               'নিরাপত্তা: বায়োডাটা অ্যাডমিন যাচাইয়ের পর প্রকাশ হবে। যোগাযোগের তথ্য গোপন থাকবে এবং সম্মতি ছাড়া প্রকাশ করা হবে না।',
               style: TextStyle(color: Colors.black54, height: 1.5),
             ),
-            const SizedBox(height: 20),
-            const AdMobBanner(),
-            const SizedBox(height: 20),
           ],
         ),
       );
