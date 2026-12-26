@@ -29,6 +29,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
   await NotificationService.initialize();
+  await MobileAds.instance.initialize();
   runApp(const BibahoSondhanApp());
 }
 
@@ -298,7 +299,7 @@ class HomePage extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Card(
-              child: ListTile(
+                            child: ListTile(
                 leading: const CircleAvatar(
                   backgroundColor: Color(0xFFE1F2EA),
                   child: Icon(Icons.edit_document, color: green),
@@ -338,6 +339,9 @@ class HomePage extends StatelessWidget {
               'নিরাপত্তা: বায়োডাটা অ্যাডমিন যাচাইয়ের পর প্রকাশ হবে। যোগাযোগের তথ্য গোপন থাকবে এবং সম্মতি ছাড়া প্রকাশ করা হবে না।',
               style: TextStyle(color: Colors.black54, height: 1.5),
             ),
+            const SizedBox(height: 20),
+            const AdMobBanner(),
+            const SizedBox(height: 20),
           ],
         ),
       );
@@ -394,50 +398,51 @@ class BiodataFormPage extends StatefulWidget {
 
 class _BiodataFormPageState extends State<BiodataFormPage> {
   final formKey = GlobalKey<FormState>();
-final ImagePicker _imagePicker = ImagePicker();
-XFile? _selectedImage;
-bool _isUploadingImage = false;
+  final ImagePicker _imagePicker = ImagePicker();
+  XFile? _selectedImage;
+  bool _isUploadingImage = false;
 
-Future<void> _pickBiodataImage() async {
-  try {
-    final picked = await _imagePicker.pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 80,
-    );
-
-    if (picked == null || !mounted) return;
-
-    final size = await picked.length();
-
-    if (size > CloudinaryService.maxImageSize) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('ছবির আকার ১ MB-এর বেশি। ছোট ছবি নির্বাচন করুন।'),
-        ),
+  Future<void> _pickBiodataImage() async {
+    try {
+      final picked = await _imagePicker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 80,
       );
-      return;
-    }
 
-    final extension = picked.path.split('.').last.toLowerCase();
+      if (picked == null || !mounted) return;
 
-    if (!['jpg', 'jpeg', 'png', 'webp'].contains(extension)) {
+      final size = await picked.length();
+
+      if (size > CloudinaryService.maxImageSize) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('ছবির আকার ১ MB-এর বেশি। ছোট ছবি নির্বাচন করুন।'),
+          ),
+        );
+        return;
+      }
+
+      final extension = picked.path.split('.').last.toLowerCase();
+
+      if (!['jpg', 'jpeg', 'png', 'webp'].contains(extension)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('শুধু JPG, PNG অথবা WebP ছবি নির্বাচন করুন।'),
+          ),
+        );
+        return;
+      }
+
+      setState(() => _selectedImage = picked);
+    } catch (e) {
+      if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('শুধু JPG, PNG অথবা WebP ছবি নির্বাচন করুন।'),
-        ),
+        SnackBar(content: Text('ছবি নির্বাচন করা যায়নি: $e')),
       );
-      return;
     }
-
-    setState(() => _selectedImage = picked);
-  } catch (e) {
-    if (!mounted) return;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('ছবি নির্বাচন করা যায়নি: $e')),
-    );
   }
-}
+
   final name = TextEditingController();
   final age = TextEditingController();
   final education = TextEditingController();
@@ -574,58 +579,43 @@ Future<void> _pickBiodataImage() async {
                 child: DropdownButtonFormField<String>(
                   value: upazila.isEmpty ? null : upazila,
                   isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'উপজেলা নির্বাচন করুন',
-                    border: OutlineInputBorder(),
-                  ),
-                  items: upazilaOptions.map((item) {
-                    return DropdownMenuItem<String>(
-                      value: item.nameBn,
-                      child: Text(item.nameBn),
-                    );
-                  }).toList(),
-                  onChanged: (v) {
-                    setState(() => upazila = v ?? '');
-                  },
-                  validator: (v) =>
-                      v == null || v.isEmpty
-                          ? 'উপজেলা নির্বাচন করুন'
-                          : null,
+                  decoration: const InputDecoration(labelText: 'উপজেলা'),
+                  items: upazilaOptions
+                      .map(
+                        (u) => DropdownMenuItem(
+                          value: u.nameBn,
+                          child: Text(u.nameBn),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (v) => setState(() => upazila = v ?? ''),
                 ),
               ),
-              field(education, 'শিক্ষাগত যোগ্যতা'),
-              field(profession, 'পেশা'),
-              field(phone, 'মোবাইল নম্বর', required: true, number: true),
+              field(education, 'শিক্ষাগত যোগ্যতা', required: true),
+              field(profession, 'পেশা', required: true),
               dropdown(
                 'বৈবাহিক অবস্থা',
                 marital,
                 ['অবিবাহিত', 'বিবাহিত', 'তালাকপ্রাপ্ত', 'বিধবা/বিপত্নীক'],
                 (v) => setState(() => marital = v!),
               ),
-              field(complexion, 'গায়ের রং'),
-              field(height, 'উচ্চতা (যেমন: ৫ ফুট ৬ ইঞ্চি)'),
-              const Divider(height: 28),
+              field(phone, 'মোবাইল নম্বর', required: true, number: true),
+              const SizedBox(height: 12),
               const Text(
                 'পারিবারিক তথ্য',
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 12),
-              field(fatherName, 'বাবার নাম'),
-              field(fatherProfession, 'বাবার পেশা'),
-              field(motherName, 'মায়ের নাম'),
-              field(motherProfession, 'মায়ের পেশা'),
+              field(fatherName, 'পিতার নাম'),
+              field(fatherProfession, 'পিতার পেশা'),
+              field(motherName, 'মাতার নাম'),
+              field(motherProfession, 'মাতার পেশা'),
               field(siblingsCount, 'ভাই-বোনের সংখ্যা', number: true),
-              field(birthOrder, 'পরিবারে আপনার অবস্থান (যেমন: ২য় সন্তান)'),
+              field(birthOrder, 'পরিবারে আপনার অবস্থান'),
               dropdown(
-                'পরিবারের আর্থিক অবস্থা',
+                'পারিবারিক অবস্থা',
                 familyFinancialCondition,
-                [
-                  'নিম্নবিত্ত',
-                  'নিম্ন-মধ্যবিত্ত',
-                  'মধ্যবিত্ত',
-                  'উচ্চ-মধ্যবিত্ত',
-                  'উচ্চবিত্ত',
-                ],
+                ['নিম্নবিত্ত', 'নিম্ন-মধ্যবিত্ত', 'মধ্যবিত্ত', 'উচ্চ-মধ্যবিত্ত', 'উচ্চবিত্ত'],
                 (v) => setState(() => familyFinancialCondition = v!),
               ),
               dropdown(
@@ -634,32 +624,16 @@ Future<void> _pickBiodataImage() async {
                 ['একক পরিবার', 'যৌথ পরিবার'],
                 (v) => setState(() => familyType = v!),
               ),
-              const Divider(height: 28),
-              const Text(
-                'চাকরি ও পেশাগত তথ্য',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 12),
               dropdown(
-                'চাকরি/পেশার ধরন',
+                'পেশার ধরন',
                 jobType,
-                [
-                  'সরকারি চাকরি',
-                  'বেসরকারি চাকরি',
-                  'স্বায়ত্তশাসিত প্রতিষ্ঠান',
-                  'ব্যবসা',
-                  'ফ্রিল্যান্সিং',
-                  'অন্যান্য',
-                ],
+                ['সরকারি চাকরি', 'বেসরকারি চাকরি', 'ব্যবসা', 'শিক্ষার্থী', 'বেকার', 'অন্যান্য'],
                 (v) => setState(() => jobType = v!),
               ),
               field(institution, 'প্রতিষ্ঠানের নাম'),
               field(designation, 'পদবি'),
-              const Divider(height: 28),
-              const Text(
-                'পছন্দের জীবনসঙ্গী',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-              ),
+              field(complexion, 'গায়ের রং'),
+              field(height, 'উচ্চতা'),
               const SizedBox(height: 12),
               field(
                 preferredPartner,
@@ -667,176 +641,178 @@ Future<void> _pickBiodataImage() async {
                 lines: 4,
               ),
               const SizedBox(height: 12),
-              Card(
-  child: Padding(
-    padding: const EdgeInsets.all(14),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const Text(
-          'বায়োডাটা ছবি (ঐচ্ছিক)',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
-          ),
-        ),
-        const SizedBox(height: 10),
-
-        if (_selectedImage != null)
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Image.file(
-              File(_selectedImage!.path),
-              height: 180,
-              fit: BoxFit.contain,
-            ),
-          )
-        else
-          Container(
-            height: 120,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: Colors.black12,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(
-              Icons.add_a_photo_outlined,
-              size: 42,
-            ),
-          ),
-
-        const SizedBox(height: 10),
-
-        OutlinedButton.icon(
-          onPressed: _isUploadingImage ? null : _pickBiodataImage,
-          icon: const Icon(Icons.photo_library_outlined),
-          label: Text(
-            _selectedImage == null
-                ? 'গ্যালারি থেকে ছবি নির্বাচন করুন'
-                : 'অন্য ছবি নির্বাচন করুন',
-          ),
-        ),
-
-        if (_selectedImage != null)
-          TextButton.icon(
-            onPressed: _isUploadingImage
-                ? null
-                : () => setState(() => _selectedImage = null),
-            icon: const Icon(Icons.delete_outline),
-            label: const Text('ছবি বাদ দিন'),
-          ),
-
-        const Text(
-          'JPG, PNG বা WebP; সর্বোচ্চ ১ MB। ছবি দেওয়া বাধ্যতামূলক নয়।',
-          style: TextStyle(
-            color: Colors.black54,
-            fontSize: 12,
-          ),
-        ),
-      ],
-    ),
-  ),
-),
+                            Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Text(
+                        'বায়োডাটা ছবি (ঐচ্ছিক)',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      if (_selectedImage != null)
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Image.file(
+                            File(_selectedImage!.path),
+                            height: 180,
+                            fit: BoxFit.contain,
+                          ),
+                        )
+                      else
+                        Container(
+                          height: 120,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: Colors.black12,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Icon(
+                            Icons.add_a_photo_outlined,
+                            size: 42,
+                          ),
+                        ),
+                      const SizedBox(height: 10),
+                      OutlinedButton.icon(
+                        onPressed:
+                            _isUploadingImage ? null : _pickBiodataImage,
+                        icon: const Icon(Icons.photo_library_outlined),
+                        label: Text(
+                          _selectedImage == null
+                              ? 'গ্যালারি থেকে ছবি নির্বাচন করুন'
+                              : 'অন্য ছবি নির্বাচন করুন',
+                        ),
+                      ),
+                      if (_selectedImage != null)
+                        TextButton.icon(
+                          onPressed: _isUploadingImage
+                              ? null
+                              : () => setState(() => _selectedImage = null),
+                          icon: const Icon(Icons.delete_outline),
+                          label: const Text('ছবি বাদ দিন'),
+                        ),
+                      const Text(
+                        'JPG, PNG বা WebP; সর্বোচ্চ ১ MB। ছবি দেওয়া বাধ্যতামূলক নয়।',
+                        style: TextStyle(
+                          color: Colors.black54,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
               const SizedBox(height: 18),
               FilledButton(
-                onPressed: _isUploadingImage ? null : () async {
-                  if (!formKey.currentState!.validate()) return;
+                onPressed: _isUploadingImage
+                    ? null
+                    : () async {
+                        if (!formKey.currentState!.validate()) return;
 
-                  final parsedAge = int.tryParse(age.text.trim());
+                        final parsedAge = int.tryParse(age.text.trim());
 
-if (age.text.trim().isNotEmpty &&
-    (parsedAge == null || parsedAge < 18)) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    const SnackBar(
-      content: Text('বয়স দিলে কমপক্ষে ১৮ বছর হতে হবে।'),
-    ),
-  );
-  return;
-}
+                        if (age.text.trim().isNotEmpty &&
+                            (parsedAge == null || parsedAge < 18)) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'বয়স দিলে কমপক্ষে ১৮ বছর হতে হবে।',
+                              ),
+                            ),
+                          );
+                          return;
+                        }
 
-                  if (FirebaseAuth.instance.currentUser == null) {
-                    final result = await Navigator.push<bool>(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const AuthPage(),
-                      ),
-                    );
-                    if (result != true || !mounted) return;
-                  }
+                        if (FirebaseAuth.instance.currentUser == null) {
+                          final result = await Navigator.push<bool>(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const AuthPage(),
+                            ),
+                          );
+                          if (result != true || !mounted) return;
+                        }
 
-try {
-  setState(() => _isUploadingImage = true);
+                        try {
+                          setState(() => _isUploadingImage = true);
 
-String uploadedImageUrl = '';
+                          String uploadedImageUrl = '';
 
-if (_selectedImage != null) {
-  uploadedImageUrl =
-      await CloudinaryService().uploadBiodataImage(
-    _selectedImage!.path,
-  );
-}
+                          if (_selectedImage != null) {
+                            uploadedImageUrl =
+                                await CloudinaryService().uploadBiodataImage(
+                              _selectedImage!.path,
+                            );
+                          }
 
-  await BiodataService().submitBiodata(
-                      name: name.text,
-                      age: parsedAge,
-                      gender: gender,
-                      district: district,
-                      upazila: upazila.trim(),
-                      education: education.text,
-                      profession: profession.text,
-                      maritalStatus: marital,
-                      fatherName: fatherName.text,
-                      fatherProfession: fatherProfession.text,
-                      motherName: motherName.text,
-                      motherProfession: motherProfession.text,
-                      siblingsCount: siblingsCount.text,
-                      birthOrder: birthOrder.text,
-                      familyFinancialCondition:
-                          familyFinancialCondition,
-                      familyType: familyType,
-                      jobType: jobType,
-                      institution: institution.text,
-                      designation: designation.text,
-                      complexion: complexion.text,
-                      height: height.text,
-                      preferredPartner: preferredPartner.text,
-                      imageUrl: uploadedImageUrl,
-                    );
+                          await BiodataService().submitBiodata(
+                            name: name.text,
+                            age: parsedAge,
+                            gender: gender,
+                            district: district,
+                            upazila: upazila.trim(),
+                            education: education.text,
+                            profession: profession.text,
+                            maritalStatus: marital,
+                            fatherName: fatherName.text,
+                            fatherProfession: fatherProfession.text,
+                            motherName: motherName.text,
+                            motherProfession: motherProfession.text,
+                            siblingsCount: siblingsCount.text,
+                            birthOrder: birthOrder.text,
+                            familyFinancialCondition:
+                                familyFinancialCondition,
+                            familyType: familyType,
+                            jobType: jobType,
+                            institution: institution.text,
+                            designation: designation.text,
+                            complexion: complexion.text,
+                            height: height.text,
+                            preferredPartner: preferredPartner.text,
+                            imageUrl: uploadedImageUrl,
+                          );
 
-                    await PrivateContactService().saveMyPhone(
-                      phone: phone.text.trim(),
-                    );
+                          await PrivateContactService().saveMyPhone(
+                            phone: phone.text.trim(),
+                          );
 
-                    if (!mounted) return;
+                          if (!mounted) return;
 
-                    showDialog(
-                      context: context,
-                      builder: (dialogContext) => AlertDialog(
-                        title: const Text('বায়োডাটা জমা হয়েছে'),
-                        content: const Text(
-                          'আপনার তথ্য জমা হয়েছে। অ্যাডমিন যাচাই ও অনুমোদনের পর অনুসন্ধানে দেখা যাবে।',
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () =>
-                                Navigator.pop(dialogContext),
-                            child: const Text('ঠিক আছে'),
-                          ),
-                        ],
-                      ),
-                    );
-                  } catch (e) {
-  if (!mounted) return;
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text('তথ্য সংরক্ষণ হয়নি: $e')),
-  );
-} finally {
-  if (mounted) {
-    setState(() => _isUploadingImage = false);
-  }
-}
-                },
-                                                child: Text(
+                          showDialog(
+                            context: context,
+                            builder: (dialogContext) => AlertDialog(
+                              title: const Text('বায়োডাটা জমা হয়েছে'),
+                              content: const Text(
+                                'আপনার তথ্য জমা হয়েছে। অ্যাডমিন যাচাই ও অনুমোদনের পর অনুসন্ধানে দেখা যাবে।',
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () =>
+                                      Navigator.pop(dialogContext),
+                                  child: const Text('ঠিক আছে'),
+                                ),
+                              ],
+                            ),
+                          );
+                        } catch (e) {
+                          if (!mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('তথ্য সংরক্ষণ হয়নি: $e'),
+                            ),
+                          );
+                        } finally {
+                          if (mounted) {
+                            setState(() => _isUploadingImage = false);
+                          }
+                        }
+                      },
+                child: Text(
                   _isUploadingImage
                       ? 'জমা হচ্ছে...'
                       : 'বায়োডাটা জমা দিন',
@@ -913,7 +889,9 @@ class _ProfilePageState extends State<ProfilePage> {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('আপনার অ্যাকাউন্ট মুছে ফেলার অনুরোধ আগে থেকেই জমা আছে।'),
+            content: Text(
+              'আপনার অ্যাকাউন্ট মুছে ফেলার অনুরোধ আগে থেকেই জমা আছে।',
+            ),
           ),
         );
         return;
@@ -938,7 +916,7 @@ class _ProfilePageState extends State<ProfilePage> {
         SnackBar(content: Text('অনুরোধ জমা হয়নি: $e')),
       );
     } finally {
-      if (mounted) {
+            if (mounted) {
         setState(() => _sendingDeletionRequest = false);
       }
     }
