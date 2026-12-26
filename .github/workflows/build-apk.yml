@@ -46,6 +46,7 @@ jobs:
           print("Notification permission configured")
           PY
 
+      
       - name: Set Android app display name
         run: |
           python3 - <<'PY'
@@ -66,7 +67,28 @@ jobs:
               raise SystemExit("App label not found")
 
           p.write_text(s)
+          print("App display name configured")
           PY
+
+      - name: Configure AdMob App ID
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+
+          meta = '''        <meta-data
+              android:name="com.google.android.gms.ads.APPLICATION_ID"
+              android:value="ca-app-pub-3606737439492459~3320020528"/>'''
+
+          if "com.google.android.gms.ads.APPLICATION_ID" not in s:
+              s = s.replace("</application>", meta + "\n    </application>", 1)
+
+          p.write_text(s)
+          print("AdMob App ID configured")
+          PY
+
 
       - name: Configure Firebase Gradle Plugin
         run: |
