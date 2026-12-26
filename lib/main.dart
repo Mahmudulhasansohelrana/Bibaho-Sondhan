@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -6,6 +7,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:bd_locations/bd_locations.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
+
 import 'services/biodata_service.dart';
 import 'services/cloudinary_service.dart';
 import 'services/private_contact_service.dart';
@@ -19,6 +22,8 @@ import 'pages/my_biodata_page.dart';
 import 'pages/contact_requests_page.dart';
 import 'pages/sent_contact_requests_page.dart';
 import 'pages/blocked_users_page.dart';
+
+import 'widgets/admob_banner.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
