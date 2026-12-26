@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import '../services/contact_request_service.dart';
 
 const Color _green = Color(0xFF087B56);
+const Color _darkGreen = Color(0xFF064A35);
 const Color _gold = Color(0xFFC49A42);
+const Color _cream = Color(0xFFFFF9E9);
+const Color _line = Color(0xFFE4D39D);
 
 class BiodataDetailPage extends StatefulWidget {
   final String biodataId;
@@ -25,7 +28,23 @@ class _BiodataDetailPageState extends State<BiodataDetailPage> {
 
   String value(String key) {
     final result = widget.data[key]?.toString().trim() ?? '';
-    return result.isEmpty ? 'উল্লেখ করা হয়নি' : result;
+    return result.isEmpty ? '' : result;
+  }
+
+  String get biodataCode {
+    final uid = widget.biodataId.toUpperCase();
+    final shortId = uid.length > 8 ? uid.substring(0, 8) : uid;
+    return 'BMG$shortId';
+  }
+
+  String get address {
+    final upazila = value('upazila');
+    final district = value('district');
+
+    if (upazila.isEmpty && district.isEmpty) return '';
+    if (upazila.isEmpty) return district;
+    if (district.isEmpty) return upazila;
+    return '$upazila, $district';
   }
 
   Future<void> _sendContactRequest() async {
@@ -80,64 +99,182 @@ class _BiodataDetailPageState extends State<BiodataDetailPage> {
     }
   }
 
-  Widget _section(
-    String title,
-    IconData icon,
-    List<Widget> children,
-  ) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 14),
-      elevation: 1,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: Color(0xFFE8DFC9)),
+  Widget _portrait() {
+    final imageUrl = value('imageUrl');
+    final isMale = value('gender') == 'পাত্র';
+
+    return Container(
+      padding: const EdgeInsets.all(5),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: _gold, width: 4),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x33000000),
+            blurRadius: 8,
+            offset: Offset(0, 3),
+          ),
+        ],
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(icon, color: _green),
-                const SizedBox(width: 9),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                      color: _green,
-                    ),
-                  ),
+      child: ClipOval(
+        child: SizedBox(
+          width: 150,
+          height: 150,
+          child: imageUrl.isEmpty
+              ? _GenderAvatar(isMale: isMale)
+              : Image.network(
+                  imageUrl,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) =>
+                      _GenderAvatar(isMale: isMale),
+                  loadingBuilder: (context, child, progress) {
+                    if (progress == null) return child;
+                    return _GenderAvatar(isMale: isMale);
+                  },
                 ),
-              ],
-            ),
-            const Divider(color: _gold, height: 24),
-            ...children,
-          ],
         ),
       ),
     );
   }
 
-  Widget _info(String label, String text) {
-    if (text == 'উল্লেখ করা হয়নি') {
-      return const SizedBox.shrink();
-    }
+  Widget _ornament() {
+    return const Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Expanded(child: Divider(color: _gold, thickness: 1.3)),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 9),
+          child: Icon(Icons.local_florist, color: _gold, size: 24),
+        ),
+        Expanded(child: Divider(color: _gold, thickness: 1.3)),
+      ],
+    );
+  }
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 11),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _header() {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 22, 16, 22),
+      decoration: BoxDecoration(
+        color: _cream,
+        border: Border.all(color: _gold, width: 2),
+        borderRadius: BorderRadius.circular(26),
+      ),
+      child: Column(
         children: [
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 15,
+              vertical: 8,
+            ),
+            decoration: BoxDecoration(
+              color: _darkGreen,
+              borderRadius: BorderRadius.circular(30),
+              border: Border.all(color: _gold, width: 2),
+            ),
+            child: const Text(
+              'বিবাহ সন্ধান',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 27,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'সুন্দর জীবনসঙ্গী খুঁজুন ইসলামী পথে',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: _darkGreen,
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 9),
+          _ornament(),
+          const SizedBox(height: 13),
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 17,
+              vertical: 8,
+            ),
+            decoration: BoxDecoration(
+              color: _green,
+              borderRadius: BorderRadius.circular(25),
+              border: Border.all(color: _gold, width: 2),
+            ),
+            child: Text(
+              'বায়োডাটা আইডি: $biodataCode',
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+          _portrait(),
+          const SizedBox(height: 12),
+          Text(
+            value('name').isEmpty ? 'নাম উল্লেখ নেই' : value('name'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: _darkGreen,
+              fontSize: 21,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value('gender'),
+            style: const TextStyle(
+              color: _green,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _infoRow(
+    IconData icon,
+    String label,
+    String text,
+  ) {
+    if (text.isEmpty) return const SizedBox.shrink();
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 7),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 9,
+        vertical: 9,
+      ),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFDF5),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: _line, width: 1),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: const BoxDecoration(
+              color: _green,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: Colors.white, size: 20),
+          ),
+          const SizedBox(width: 10),
           SizedBox(
-            width: 112,
+            width: 104,
             child: Text(
               '$label:',
               style: const TextStyle(
-                fontWeight: FontWeight.w600,
-                color: Colors.black87,
+                fontWeight: FontWeight.bold,
+                color: _darkGreen,
+                fontSize: 13,
               ),
             ),
           ),
@@ -145,8 +282,10 @@ class _BiodataDetailPageState extends State<BiodataDetailPage> {
             child: Text(
               text,
               style: const TextStyle(
-                height: 1.45,
                 color: Colors.black87,
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
+                height: 1.4,
               ),
             ),
           ),
@@ -155,36 +294,100 @@ class _BiodataDetailPageState extends State<BiodataDetailPage> {
     );
   }
 
-  // ছবি না থাকলে লিঙ্গ অনুযায়ী অ্যাভাটার দেখাবে।
-  Widget _portrait() {
-    final imageUrl =
-        widget.data['imageUrl']?.toString().trim() ?? '';
+  Widget _sectionTitle(String title) {
+    return Container(
+      margin: const EdgeInsets.only(top: 13, bottom: 10),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 18,
+        vertical: 8,
+      ),
+      decoration: BoxDecoration(
+        color: _green,
+        borderRadius: BorderRadius.circular(25),
+        border: Border.all(color: _gold, width: 2),
+      ),
+      child: Text(
+        title,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.bold,
+          fontSize: 17,
+        ),
+      ),
+    );
+  }
 
-    final isMale = value('gender') == 'পাত্র';
+  Widget _detailsCard() {
+    final age = widget.data['age'];
+    final ageText = age == null ? '' : '$age বছর';
+
+    return Column(
+      children: [
+        _infoRow(Icons.calendar_month, 'বয়স', ageText),
+        _infoRow(Icons.height, 'উচ্চতা', value('height')),
+        _infoRow(Icons.school, 'শিক্ষা', value('education')),
+        _infoRow(Icons.work, 'পেশা', value('profession')),
+        _infoRow(
+          Icons.favorite,
+          'বৈবাহিক অবস্থা',
+          value('maritalStatus'),
+        ),
+        _infoRow(Icons.home, 'ঠিকানা', address),
+        _infoRow(Icons.palette, 'গায়ের রং', value('complexion')),
+      ],
+    );
+  }
+
+  Widget _familyCard() {
+    return Column(
+      children: [
+        _infoRow(Icons.person, 'পিতার নাম', value('fatherName')),
+        _infoRow(Icons.work_outline, 'পিতার পেশা', value('fatherProfession')),
+        _infoRow(Icons.person_outline, 'মাতার নাম', value('motherName')),
+        _infoRow(Icons.work_outline, 'মাতার পেশা', value('motherProfession')),
+        _infoRow(Icons.people, 'ভাই-বোন', value('siblingsCount')),
+        _infoRow(Icons.family_restroom, 'পরিবারে অবস্থান', value('birthOrder')),
+        _infoRow(Icons.home_work, 'পরিবারের ধরন', value('familyType')),
+        _infoRow(
+          Icons.account_balance_wallet,
+          'আর্থিক অবস্থা',
+          value('familyFinancialCondition'),
+        ),
+      ],
+    );
+  }
+
+  Widget _professionCard() {
+    return Column(
+      children: [
+        _infoRow(Icons.business_center, 'কাজের ধরন', value('jobType')),
+        _infoRow(Icons.apartment, 'প্রতিষ্ঠান', value('institution')),
+        _infoRow(Icons.badge, 'পদবি', value('designation')),
+      ],
+    );
+  }
+
+  Widget _preferenceCard() {
+    final preference = value('preferredPartner');
+    if (preference.isEmpty) return const SizedBox.shrink();
 
     return Container(
-      padding: const EdgeInsets.all(5),
+      width: double.infinity,
+      padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: _gold, width: 3),
+        color: const Color(0xFFFFFDF5),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: _gold),
       ),
-      child: ClipOval(
-        child: SizedBox(
-          width: 132,
-          height: 132,
-          child: imageUrl.isEmpty
-              ? _GenderAvatar(isMale: isMale)
-              : Image.network(
-                  imageUrl,
-                  fit: BoxFit.cover,
-                  loadingBuilder: (context, child, progress) {
-                    if (progress == null) return child;
-                    return _GenderAvatar(isMale: isMale);
-                  },
-                  errorBuilder: (context, error, stackTrace) {
-                    return _GenderAvatar(isMale: isMale);
-                  },
-                ),
+      child: Text(
+        preference,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          color: Colors.black87,
+          fontSize: 15,
+          height: 1.7,
+          fontWeight: FontWeight.w500,
         ),
       ),
     );
@@ -192,166 +395,75 @@ class _BiodataDetailPageState extends State<BiodataDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    final data = widget.data;
-    final gender = value('gender');
-
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F8F4),
+      backgroundColor: const Color(0xFFF1F0E5),
       appBar: AppBar(
         title: const Text('সম্পূর্ণ বায়োডাটা'),
-        backgroundColor: _green,
+        backgroundColor: _darkGreen,
         foregroundColor: Colors.white,
       ),
       body: ListView(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(12),
         children: [
           Container(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(9),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [_green, Color(0xFF07563F)],
-              ),
-              borderRadius: BorderRadius.circular(20),
+              color: _cream,
+              borderRadius: BorderRadius.circular(27),
+              border: Border.all(color: _gold, width: 2),
             ),
             child: Column(
               children: [
-                const Text(
-                  'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 19,
+                _header(),
+                _sectionTitle('ব্যক্তিগত পরিচিতি'),
+                _detailsCard(),
+                _sectionTitle('পারিবারিক পরিচিতি'),
+                _familyCard(),
+                _sectionTitle('পেশাগত পরিচিতি'),
+                _professionCard(),
+                _sectionTitle('পছন্দের জীবনসঙ্গী'),
+                _preferenceCard(),
+                const SizedBox(height: 15),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  decoration: BoxDecoration(
+                    color: _darkGreen,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: _gold, width: 2),
                   ),
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  'বিবাহ সন্ধান',
-                  style: TextStyle(
-                    color: _gold,
-                    fontSize: 25,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const Text(
-                  'হালাল পন্থায় নতুন সম্পর্কের সন্ধানে',
-                  style: TextStyle(color: Colors.white70),
-                ),
-                const SizedBox(height: 22),
-                _portrait(),
-                const SizedBox(height: 14),
-                Text(
-                  value('name'),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  gender,
-                  style: const TextStyle(
-                    color: _gold,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'আবেদন নম্বর: ${widget.biodataId}',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 11,
+                  child: const Text(
+                    'আল্লাহই উত্তম পরিকল্পনাকারী',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 17,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
-
-          const SizedBox(height: 16),
-
-          _section(
-            'ব্যক্তিগত পরিচিতি',
-            Icons.person_outline,
-            [
-              _info(
-                'বয়স',
-                data['age'] == null
-                    ? 'উল্লেখ করা হয়নি'
-                    : '${data['age']} বছর',
-              ),
-              _info('বৈবাহিক অবস্থা', value('maritalStatus')),
-              _info('শিক্ষাগত যোগ্যতা', value('education')),
-              _info('পেশা', value('profession')),
-              _info('জেলা', value('district')),
-              _info('উপজেলা', value('upazila')),
-              _info('গায়ের রং', value('complexion')),
-              _info('উচ্চতা', value('height')),
-            ],
-          ),
-
-          _section(
-            'পারিবারিক পরিচিতি',
-            Icons.family_restroom,
-            [
-              _info('পিতার নাম', value('fatherName')),
-              _info('পিতার পেশা', value('fatherProfession')),
-              _info('মাতার নাম', value('motherName')),
-              _info('মাতার পেশা', value('motherProfession')),
-              _info('ভাই-বোন', value('siblingsCount')),
-              _info('সন্তান হিসেবে অবস্থান', value('birthOrder')),
-              _info('পরিবারের ধরন', value('familyType')),
-              _info(
-                'আর্থিক অবস্থা',
-                value('familyFinancialCondition'),
-              ),
-            ],
-          ),
-
-          _section(
-            'পেশাগত পরিচিতি',
-            Icons.work_outline,
-            [
-              _info('কাজের ধরন', value('jobType')),
-              _info('প্রতিষ্ঠান', value('institution')),
-              _info('পদবি', value('designation')),
-            ],
-          ),
-
-          _section(
-            'জীবনসঙ্গী সম্পর্কে প্রত্যাশা',
-            Icons.favorite_outline,
-            [
-              Text(
-                value('preferredPartner'),
-                style: const TextStyle(
-                  height: 1.7,
-                  fontSize: 15,
-                ),
-              ),
-            ],
-          ),
-
+          const SizedBox(height: 15),
           Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: const Color(0xFFE8F2EC),
               borderRadius: BorderRadius.circular(14),
             ),
             child: const Text(
-              'বাল্যবিবাহ নয়—১৮ বছরের আগে বিয়ে নয়। '
-              'প্রাপ্তবয়স্কদের সম্মতিতেই হোক সুন্দর দাম্পত্যের শুরু।',
+              'বাল্যবিবাহকে না বলি। ১৮ বছরের আগে বিয়ে নয়। '
+              'যৌতুককে না বলি। হালাল উপায়ে বিয়ে করুন।',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: _green,
+                color: _darkGreen,
                 fontWeight: FontWeight.w600,
                 height: 1.6,
               ),
             ),
           ),
-
-          const SizedBox(height: 18),
-
+          const SizedBox(height: 15),
           FilledButton.icon(
             onPressed: _sending ? null : _sendContactRequest,
             style: FilledButton.styleFrom(
@@ -375,23 +487,13 @@ class _BiodataDetailPageState extends State<BiodataDetailPage> {
                   : 'যোগাযোগের আবেদন পাঠান',
             ),
           ),
-
           const SizedBox(height: 20),
-          const Text(
-            'বিবাহ সন্ধান • আল্লাহর সন্তুষ্টির পথে সুন্দর দাম্পত্যের প্রত্যাশা',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Colors.black54,
-              fontSize: 11,
-            ),
-          ),
         ],
       ),
     );
   }
 }
 
-// পুরুষ ও নারীর জন্য আলাদা আঁকা অ্যাভাটার।
 class _GenderAvatar extends StatelessWidget {
   final bool isMale;
 
@@ -422,136 +524,117 @@ class _AvatarPainter extends CustomPainter {
     );
 
     final skin = Paint()..color = const Color(0xFFE8B995);
-    final clothes = Paint()
-      ..color = const Color(0xFF087B56);
+    final clothes = Paint()..color = _green;
 
-    // কাঁধ ও পোশাক
     final body = Path()
-      ..moveTo(w * .10, h)
-      ..quadraticBezierTo(w * .15, h * .67, w * .40, h * .67)
-      ..lineTo(w * .60, h * .67)
-      ..quadraticBezierTo(w * .85, h * .67, w * .90, h)
+      ..moveTo(w * .08, h)
+      ..quadraticBezierTo(w * .12, h * .65, w * .40, h * .65)
+      ..lineTo(w * .60, h * .65)
+      ..quadraticBezierTo(w * .88, h * .65, w * .92, h)
       ..close();
 
     canvas.drawPath(body, clothes);
 
     if (isMale) {
-      // পুরুষের মুখ
       canvas.drawOval(
-        Rect.fromLTWH(w * .29, h * .17, w * .42, h * .48),
+        Rect.fromLTWH(w * .29, h * .18, w * .42, h * .49),
         skin,
       );
 
-      // চুল
       final hair = Paint()..color = const Color(0xFF29231F);
-
       final hairPath = Path()
-        ..moveTo(w * .29, h * .38)
-        ..quadraticBezierTo(w * .24, h * .10, w * .50, h * .10)
-        ..quadraticBezierTo(w * .76, h * .10, w * .71, h * .38)
+        ..moveTo(w * .29, h * .39)
+        ..quadraticBezierTo(w * .22, h * .08, w * .50, h * .08)
+        ..quadraticBezierTo(w * .78, h * .08, w * .71, h * .39)
         ..quadraticBezierTo(w * .63, h * .25, w * .50, h * .27)
-        ..quadraticBezierTo(w * .37, h * .25, w * .29, h * .38)
+        ..quadraticBezierTo(w * .37, h * .25, w * .29, h * .39)
         ..close();
 
       canvas.drawPath(hairPath, hair);
 
-      // কলার
-      final collar = Paint()
-        ..color = _gold
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3;
-
-      canvas.drawLine(
-        Offset(w * .40, h * .70),
-        Offset(w * .50, h * .80),
-        collar,
+      final cap = Paint()..color = const Color(0xFFF8F5E9);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(w * .29, h * .09, w * .42, h * .16),
+          const Radius.circular(18),
+        ),
+        cap,
       );
-
       canvas.drawLine(
-        Offset(w * .60, h * .70),
-        Offset(w * .50, h * .80),
-        collar,
+        Offset(w * .30, h * .25),
+        Offset(w * .70, h * .25),
+        Paint()
+          ..color = _gold
+          ..strokeWidth = 2,
       );
     } else {
-      // নারীর হিজাব
-      final scarf = Paint()..color = _gold;
-
+      final scarf = Paint()..color = _darkGreen;
       final scarfPath = Path()
-        ..moveTo(w * .16, h * .48)
-        ..quadraticBezierTo(w * .12, h * .07, w * .50, h * .07)
-        ..quadraticBezierTo(w * .88, h * .07, w * .84, h * .48)
-        ..lineTo(w * .93, h)
-        ..lineTo(w * .07, h)
+        ..moveTo(w * .15, h * .49)
+        ..quadraticBezierTo(w * .10, h * .05, w * .50, h * .05)
+        ..quadraticBezierTo(w * .90, h * .05, w * .85, h * .49)
+        ..lineTo(w * .98, h)
+        ..lineTo(w * .02, h)
         ..close();
 
       canvas.drawPath(scarfPath, scarf);
 
-      // মুখ
       canvas.drawOval(
-        Rect.fromLTWH(w * .31, h * .19, w * .38, h * .43),
+        Rect.fromLTWH(w * .32, h * .20, w * .36, h * .40),
         skin,
       );
 
-      // হিজাবের মাথার অংশ
-      final hijab = Paint()..color = const Color(0xFF07563F);
-
-      final hijabPath = Path()
-        ..moveTo(w * .27, h * .43)
-        ..quadraticBezierTo(w * .22, h * .12, w * .50, h * .12)
-        ..quadraticBezierTo(w * .78, h * .12, w * .73, h * .43)
-        ..quadraticBezierTo(w * .68, h * .25, w * .50, h * .27)
-        ..quadraticBezierTo(w * .32, h * .25, w * .27, h * .43)
+      final veil = Paint()..color = _darkGreen;
+      final veilPath = Path()
+        ..moveTo(w * .28, h * .40)
+        ..quadraticBezierTo(w * .50, h * .27, w * .72, h * .40)
+        ..lineTo(w * .86, h)
+        ..lineTo(w * .14, h)
         ..close();
 
-      canvas.drawPath(hijabPath, hijab);
+      canvas.drawPath(veilPath, veil);
 
-      // হিজাবের সোনালি বর্ডার
-      final border = Paint()
-        ..color = _gold
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3;
+      final eyePaint = Paint()
+        ..color = const Color(0xFF29231F)
+        ..strokeWidth = 3
+        ..strokeCap = StrokeCap.round;
 
-      canvas.drawArc(
-        Rect.fromLTWH(w * .27, h * .13, w * .46, h * .53),
-        3.14,
-        3.14,
-        false,
-        border,
+      canvas.drawLine(
+        Offset(w * .39, h * .44),
+        Offset(w * .46, h * .44),
+        eyePaint,
       );
+      canvas.drawLine(
+        Offset(w * .54, h * .44),
+        Offset(w * .61, h * .44),
+        eyePaint,
+      );
+
+      return;
     }
 
-    // চোখ ও মুখের হাসি
     final features = Paint()
       ..color = const Color(0xFF49352C)
-      ..strokeWidth = 2.2
+      ..strokeWidth = 2.5
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
 
     canvas.drawLine(
       Offset(w * .40, h * .43),
-      Offset(w * .45, h * .43),
+      Offset(w * .46, h * .43),
       features,
     );
-
     canvas.drawLine(
-      Offset(w * .55, h * .43),
+      Offset(w * .54, h * .43),
       Offset(w * .60, h * .43),
       features,
     );
-
     canvas.drawArc(
-      Rect.fromLTWH(w * .43, h * .46, w * .14, h * .08),
+      Rect.fromLTWH(w * .43, h * .47, w * .14, h * .08),
       0.15,
       2.85,
       false,
       features,
-    );
-
-    // পোশাকে সোনালি নকশা
-    canvas.drawCircle(
-      Offset(w * .50, h * .87),
-      w * .035,
-      Paint()..color = _gold,
     );
   }
 
