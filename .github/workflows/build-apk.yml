@@ -28,6 +28,7 @@ jobs:
 
       - name: Create Android project
         run: flutter create --platforms=android --org com.bibahosondhan --project-name app .
+
       - name: Set compatible Gradle version
         run: |
           python3 - <<'PY'
@@ -39,7 +40,7 @@ jobs:
 
           s, n = re.subn(
               r'gradle-[0-9.]+-(all|bin)\.zip',
-              r'gradle-8.14.3-\1.zip',
+              r'gradle-9.5.0-\1.zip',
               s,
               count=1
           )
@@ -48,8 +49,9 @@ jobs:
               raise SystemExit("Gradle distribution URL not found")
 
           p.write_text(s)
-          print("Gradle version set to 8.14.3")
+          print("Gradle version set to 9.5.0")
           PY
+
       - name: Add Android notification permission
         run: |
           python3 - <<'PY'
@@ -67,7 +69,6 @@ jobs:
           print("Notification permission configured")
           PY
 
-      
       - name: Set Android app display name
         run: |
           python3 - <<'PY'
@@ -110,11 +111,11 @@ jobs:
           print("AdMob App ID configured")
           PY
 
-
       - name: Configure Firebase Gradle Plugin
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
 
           settings = next(p for p in [
               Path("android/settings.gradle.kts"),
@@ -138,21 +139,55 @@ jobs:
               '    id "com.google.gms.google-services" version "4.4.2" apply false'
           )
 
-          app_line = (
-              '    id("com.google.gms.google-services")'
-              if app_kts else
-              '    id "com.google.gms.google-services"'
-          )
-
           s = settings.read_text()
+
           if "com.google.gms.google-services" not in s:
+              if "plugins {" not in s:
+                  raise SystemExit("Settings plugins block not found")
               s = s.replace("plugins {", "plugins {\n" + settings_line, 1)
               settings.write_text(s)
 
           a = app.read_text()
+
           if "com.google.gms.google-services" not in a:
-              a = a.replace("plugins {", "plugins {\n" + app_line, 1)
+              if app_kts:
+                  pattern = r'(?m)^(\s*id\("com\.android\.application"\)\s*)$'
+                  replacement = r'\1\n    id("com.google.gms.google-services")'
+              else:
+                  pattern = r'(?m)^(\s*id\s*[\("]\s*com\.android\.application["\)]?\s*)$'
+                  replacement = r'\1\n    id "com.google.gms.google-services"'
+
+              a, n = re.subn(pattern, replacement, a, count=1)
+
+              if n != 1:
+                  raise SystemExit("Android application plugin line not found")
+
               app.write_text(a)
+
+          print("Firebase Gradle plugin configured")
+          PY
+
+      - name: Update Google Mobile Ads dependency
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          p = Path("pubspec.yaml")
+          s = p.read_text()
+
+          s, n = re.subn(
+              r'(?m)^(\s*google_mobile_ads:\s*)\S+',
+              r'\g<1>^9.3.0',
+              s,
+              count=1
+          )
+
+          if n != 1:
+              raise SystemExit("Google Mobile Ads dependency not found")
+
+          p.write_text(s)
+          print("Google Mobile Ads dependency updated")
           PY
 
       - name: Install dependencies
@@ -223,6 +258,7 @@ jobs:
               raise SystemExit("Gradle block is incomplete")
 
           android_block = find_block(s, r'\bandroid\s*\{')
+
           if not android_block:
               raise SystemExit("Android block not found")
 
@@ -254,11 +290,29 @@ jobs:
           insert_position = android_block[0] + 1
           s = s[:insert_position] + config + s[insert_position:]
 
-          release_block = find_block(s, r'\brelease\s*\{')
-          if not release_block:
-              raise SystemExit("Release configuration not found")
+          build_types = find_block(s, r'\bbuildTypes\s*\{')
 
-          opening, closing = release_block
+          if not build_types:
+              raise SystemExit("Build types block not found")
+
+          bt_open, bt_close = build_types
+          release_match = re.search(
+              r'\brelease\s*\{',
+              s[bt_open + 1:bt_close]
+          )
+
+          if not release_match:
+              raise SystemExit("Release build type not found")
+
+          release_start = bt_open + 1 + release_match.start()
+          release_block = find_block(s[release_start:], r'\brelease\s*\{')
+
+          if not release_block:
+              raise SystemExit("Release block is incomplete")
+
+          opening = release_start + release_block[0]
+          closing = release_start + release_block[1]
+
           block = s[opening + 1:closing]
 
           block = re.sub(
