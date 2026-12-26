@@ -21,7 +21,19 @@ import 'pages/my_biodata_page.dart';
 import 'pages/contact_requests_page.dart';
 import 'pages/sent_contact_requests_page.dart';
 import 'pages/blocked_users_page.dart';
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
 
+  await Firebase.initializeApp();
+
+  try {
+    await NotificationService.initialize();
+  } catch (e) {
+    debugPrint('Notification initialization failed: $e');
+  }
+
+  runApp(const BibahoSondhanApp());
+}
 const green = Color(0xFF087B56);
 const adminUid = 'EHNdVKDFHIWyTvMgZ1AGAzz5OAn2';
 
