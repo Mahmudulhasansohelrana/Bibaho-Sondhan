@@ -27,10 +27,26 @@ import 'widgets/admob_banner.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
   await Firebase.initializeApp();
-  await NotificationService.initialize();
-  await MobileAds.instance.initialize();
+
   runApp(const BibahoSondhanApp());
+
+  _initializeOptionalServices();
+}
+
+Future<void> _initializeOptionalServices() async {
+  try {
+    await NotificationService.initialize();
+  } catch (e) {
+    debugPrint('Notification initialization failed: $e');
+  }
+
+  try {
+    await MobileAds.instance.initialize();
+  } catch (e) {
+    debugPrint('AdMob initialization failed: $e');
+  }
 }
 
 const green = Color(0xFF087B56);
