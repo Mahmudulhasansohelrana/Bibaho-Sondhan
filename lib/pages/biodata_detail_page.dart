@@ -122,7 +122,9 @@ class _BiodataDetailPageState extends State<BiodataDetailPage> {
   }
 
   Widget _info(String label, String text) {
-    if (text == 'উল্লেখ করা হয়নি') return const SizedBox.shrink();
+    if (text == 'উল্লেখ করা হয়নি') {
+      return const SizedBox.shrink();
+    }
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 11),
@@ -153,10 +155,12 @@ class _BiodataDetailPageState extends State<BiodataDetailPage> {
     );
   }
 
+  // ছবি না থাকলে লিঙ্গ অনুযায়ী অ্যাভাটার দেখাবে।
   Widget _portrait() {
-    final imageUrl = value('imageUrl');
-    final gender = value('gender');
-    final isMale = gender == 'পাত্র';
+    final imageUrl =
+        widget.data['imageUrl']?.toString().trim() ?? '';
+
+    final isMale = value('gender') == 'পাত্র';
 
     return Container(
       padding: const EdgeInsets.all(5),
@@ -164,19 +168,24 @@ class _BiodataDetailPageState extends State<BiodataDetailPage> {
         shape: BoxShape.circle,
         border: Border.all(color: _gold, width: 3),
       ),
-      child: CircleAvatar(
-        radius: 66,
-        backgroundColor: const Color(0xFFE8F2EC),
-        backgroundImage: imageUrl == 'উল্লেখ করা হয়নি'
-            ? null
-            : NetworkImage(imageUrl),
-        child: imageUrl == 'উল্লেখ করা হয়নি'
-            ? Icon(
-                isMale ? Icons.man : Icons.woman,
-                size: 90,
-                color: _green,
-              )
-            : null,
+      child: ClipOval(
+        child: SizedBox(
+          width: 132,
+          height: 132,
+          child: imageUrl.isEmpty
+              ? _GenderAvatar(isMale: isMale)
+              : Image.network(
+                  imageUrl,
+                  fit: BoxFit.cover,
+                  loadingBuilder: (context, child, progress) {
+                    if (progress == null) return child;
+                    return _GenderAvatar(isMale: isMale);
+                  },
+                  errorBuilder: (context, error, stackTrace) {
+                    return _GenderAvatar(isMale: isMale);
+                  },
+                ),
+        ),
       ),
     );
   }
@@ -265,9 +274,12 @@ class _BiodataDetailPageState extends State<BiodataDetailPage> {
             'ব্যক্তিগত পরিচিতি',
             Icons.person_outline,
             [
-              _info('বয়স', data['age'] == null
-                  ? 'উল্লেখ করা হয়নি'
-                  : '${data['age']} বছর'),
+              _info(
+                'বয়স',
+                data['age'] == null
+                    ? 'উল্লেখ করা হয়নি'
+                    : '${data['age']} বছর',
+              ),
               _info('বৈবাহিক অবস্থা', value('maritalStatus')),
               _info('শিক্ষাগত যোগ্যতা', value('education')),
               _info('পেশা', value('profession')),
@@ -289,7 +301,10 @@ class _BiodataDetailPageState extends State<BiodataDetailPage> {
               _info('ভাই-বোন', value('siblingsCount')),
               _info('সন্তান হিসেবে অবস্থান', value('birthOrder')),
               _info('পরিবারের ধরন', value('familyType')),
-              _info('আর্থিক অবস্থা', value('familyFinancialCondition')),
+              _info(
+                'আর্থিক অবস্থা',
+                value('familyFinancialCondition'),
+              ),
             ],
           ),
 
@@ -373,5 +388,175 @@ class _BiodataDetailPageState extends State<BiodataDetailPage> {
         ],
       ),
     );
+  }
+}
+
+// পুরুষ ও নারীর জন্য আলাদা আঁকা অ্যাভাটার।
+class _GenderAvatar extends StatelessWidget {
+  final bool isMale;
+
+  const _GenderAvatar({required this.isMale});
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      painter: _AvatarPainter(isMale: isMale),
+      child: const SizedBox.expand(),
+    );
+  }
+}
+
+class _AvatarPainter extends CustomPainter {
+  final bool isMale;
+
+  const _AvatarPainter({required this.isMale});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = const Color(0xFFE8F2EC),
+    );
+
+    final skin = Paint()..color = const Color(0xFFE8B995);
+    final clothes = Paint()
+      ..color = const Color(0xFF087B56);
+
+    // কাঁধ ও পোশাক
+    final body = Path()
+      ..moveTo(w * .10, h)
+      ..quadraticBezierTo(w * .15, h * .67, w * .40, h * .67)
+      ..lineTo(w * .60, h * .67)
+      ..quadraticBezierTo(w * .85, h * .67, w * .90, h)
+      ..close();
+
+    canvas.drawPath(body, clothes);
+
+    if (isMale) {
+      // পুরুষের মুখ
+      canvas.drawOval(
+        Rect.fromLTWH(w * .29, h * .17, w * .42, h * .48),
+        skin,
+      );
+
+      // চুল
+      final hair = Paint()..color = const Color(0xFF29231F);
+
+      final hairPath = Path()
+        ..moveTo(w * .29, h * .38)
+        ..quadraticBezierTo(w * .24, h * .10, w * .50, h * .10)
+        ..quadraticBezierTo(w * .76, h * .10, w * .71, h * .38)
+        ..quadraticBezierTo(w * .63, h * .25, w * .50, h * .27)
+        ..quadraticBezierTo(w * .37, h * .25, w * .29, h * .38)
+        ..close();
+
+      canvas.drawPath(hairPath, hair);
+
+      // কলার
+      final collar = Paint()
+        ..color = _gold
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3;
+
+      canvas.drawLine(
+        Offset(w * .40, h * .70),
+        Offset(w * .50, h * .80),
+        collar,
+      );
+
+      canvas.drawLine(
+        Offset(w * .60, h * .70),
+        Offset(w * .50, h * .80),
+        collar,
+      );
+    } else {
+      // নারীর হিজাব
+      final scarf = Paint()..color = _gold;
+
+      final scarfPath = Path()
+        ..moveTo(w * .16, h * .48)
+        ..quadraticBezierTo(w * .12, h * .07, w * .50, h * .07)
+        ..quadraticBezierTo(w * .88, h * .07, w * .84, h * .48)
+        ..lineTo(w * .93, h)
+        ..lineTo(w * .07, h)
+        ..close();
+
+      canvas.drawPath(scarfPath, scarf);
+
+      // মুখ
+      canvas.drawOval(
+        Rect.fromLTWH(w * .31, h * .19, w * .38, h * .43),
+        skin,
+      );
+
+      // হিজাবের মাথার অংশ
+      final hijab = Paint()..color = const Color(0xFF07563F);
+
+      final hijabPath = Path()
+        ..moveTo(w * .27, h * .43)
+        ..quadraticBezierTo(w * .22, h * .12, w * .50, h * .12)
+        ..quadraticBezierTo(w * .78, h * .12, w * .73, h * .43)
+        ..quadraticBezierTo(w * .68, h * .25, w * .50, h * .27)
+        ..quadraticBezierTo(w * .32, h * .25, w * .27, h * .43)
+        ..close();
+
+      canvas.drawPath(hijabPath, hijab);
+
+      // হিজাবের সোনালি বর্ডার
+      final border = Paint()
+        ..color = _gold
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3;
+
+      canvas.drawArc(
+        Rect.fromLTWH(w * .27, h * .13, w * .46, h * .53),
+        3.14,
+        3.14,
+        false,
+        border,
+      );
+    }
+
+    // চোখ ও মুখের হাসি
+    final features = Paint()
+      ..color = const Color(0xFF49352C)
+      ..strokeWidth = 2.2
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+
+    canvas.drawLine(
+      Offset(w * .40, h * .43),
+      Offset(w * .45, h * .43),
+      features,
+    );
+
+    canvas.drawLine(
+      Offset(w * .55, h * .43),
+      Offset(w * .60, h * .43),
+      features,
+    );
+
+    canvas.drawArc(
+      Rect.fromLTWH(w * .43, h * .46, w * .14, h * .08),
+      0.15,
+      2.85,
+      false,
+      features,
+    );
+
+    // পোশাকে সোনালি নকশা
+    canvas.drawCircle(
+      Offset(w * .50, h * .87),
+      w * .035,
+      Paint()..color = _gold,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _AvatarPainter oldDelegate) {
+    return oldDelegate.isMale != isMale;
   }
 }
