@@ -6,7 +6,6 @@ class PrivateContactService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
-  // নিজের ব্যক্তিগত ফোন নম্বর সংরক্ষণ
   Future<void> saveMyPhone({
     required String phone,
   }) async {
@@ -39,7 +38,8 @@ class PrivateContactService {
     }, SetOptions(merge: true));
   }
 
-  // সম্মতি পাওয়া গেলে অন্য সদস্যের ফোন নম্বর দেখা
+  // উভয় পক্ষের পেমেন্ট যাচাই এবং প্রাপকের সম্মতি ছাড়া
+  // ব্যক্তিগত ফোন নম্বর দেখানো যাবে না।
   Future<String?> getConsentedPhone({
     required String targetUid,
   }) async {
@@ -53,19 +53,59 @@ class PrivateContactService {
       throw Exception('নিজের নম্বর দেখার জন্য প্রোফাইল ব্যবহার করুন।');
     }
 
-    final requestId = '${targetUid}_${user.uid}';
-
-    final request = await _db
+    final requests = await _db
         .collection('contact_requests')
-        .doc(requestId)
+        .where('requesterUid', isEqualTo: user.uid)
         .get();
 
-    final data = request.data();
+    bool eligibleRequestFound = false;
 
-    if (!request.exists ||
-        data?['paymentStatus'] != 'verified' ||
-        data?['recipientConsent'] != true) {
-      throw Exception('পেমেন্ট যাচাই ও প্রাপকের সম্মতি প্রয়োজন।');
+    for (final doc in requests.docs) {
+      final data = doc.data();
+
+      if (data['targetUid'] != targetUid) continue;
+
+      if (data['status'] == 'cancelled' ||
+          data['status'] == 'rejected' ||
+          data['recipientRejected'] == true) {
+        continue;
+      }
+
+      final contactFee = data['contactFee'] is num
+          ? (data['contactFee'] as num).toInt()
+          : (data['fee'] is num
+              ? (data['fee'] as num).toInt()
+              : 0);
+
+      final consentFee = data['consentFee'] is num
+          ? (data['consentFee'] as num).toInt()
+          : 0;
+
+      final contactPaymentVerified =
+          data['paymentStatus'] == 'verified';
+
+      final consentPaymentVerified =
+          consentFee == 0 ||
+          data['consentPaymentStatus'] == 'verified';
+
+      final recipientConsented =
+          data['recipientConsent'] == true;
+
+      final contactPaymentValid =
+          contactFee == 0 || contactPaymentVerified;
+
+      if (contactPaymentValid &&
+          consentPaymentVerified &&
+          recipientConsented) {
+        eligibleRequestFound = true;
+        break;
+      }
+    }
+
+    if (!eligibleRequestFound) {
+      throw Exception(
+        'উভয় পক্ষের হাদীয়া যাচাই এবং প্রাপকের সম্মতি সম্পন্ন হয়নি।',
+      );
     }
 
     final privateDoc = await _db
