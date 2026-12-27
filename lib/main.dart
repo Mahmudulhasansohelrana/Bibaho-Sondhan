@@ -326,6 +326,56 @@ class HomePage extends StatelessWidget {
                 ],
               ),
             ),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF7E5),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: const Color(0xFFEAD7A5)),
+              ),
+              child: const Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.volunteer_activism,
+                      color: Color(0xFF98702A), size: 28),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'মানবতার কল্যাণে আমাদের উদ্যোগ',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF72521C),
+                            fontSize: 15,
+                          ),
+                        ),
+                        SizedBox(height: 6),
+                        Text(
+                          'বিবাহ সন্ধান থেকে প্রাপ্ত হাদীয়ার একটি অংশ দরিদ্র ও অসহায় মানুষের কল্যাণে ব্যয় করা হবে, ইনশাআল্লাহ।',
+                          style: TextStyle(
+                            height: 1.55,
+                            fontSize: 12,
+                            color: Color(0xFF654F2B),
+                          ),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          'আপনার সহযোগিতা হতে পারে অসহায় মানুষের মুখে হাসি ফোটানোর একটি মাধ্যম।',
+                          style: TextStyle(
+                            height: 1.45,
+                            fontSize: 11,
+                            color: Color(0xFF806A43),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
             const SizedBox(height: 24),
             _sectionTitle('আপনি কাকে খুঁজছেন?', 'আপনার পছন্দ অনুযায়ী বায়োডাটা দেখুন'),
             Row(
