@@ -1,5 +1,6 @@
 import 'pages/support_chat_page.dart';
 import 'pages/feedback_page.dart';
+import 'pages/activities_page.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -385,17 +386,8 @@ class HomePage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            _sectionTitle('আমাদের অঙ্গীকার', 'নিরাপদ ও সম্মানজনক যোগাযোগে আমাদের প্রচেষ্টা'),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _commitmentCard(Icons.shield_outlined, 'নিরাপদ বায়োডাটা', 'ব্যক্তিগত তথ্যের গোপনীয়তা'),
-                const SizedBox(width: 9),
-                _commitmentCard(Icons.fact_check_outlined, 'অ্যাডমিন যাচাই', 'অনুমোদনের পর প্রকাশ'),
-                const SizedBox(width: 9),
-                _commitmentCard(Icons.lock_outline, 'তথ্য সুরক্ষা', 'সম্মতি ছাড়া যোগাযোগ নয়'),
-              ],
-            ),
+            _sectionTitle('আমাদের কার্যক্রম', 'প্রয়োজনীয় তথ্য, পরামর্শ ও সহায়তা'),
+            const ActivitiesSection(),
             const SizedBox(height: 24),
             Container(
               padding: const EdgeInsets.all(17),
