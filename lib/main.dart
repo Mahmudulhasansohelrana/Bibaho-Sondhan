@@ -13,7 +13,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 import 'services/biodata_service.dart';
 import 'services/cloudinary_service.dart';
-import 'services/private_contact_service.dart';
 import 'services/notification_service.dart';
 
 import 'pages/auth_page.dart';
@@ -602,7 +601,6 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
   final age = TextEditingController();
   final education = TextEditingController();
   final profession = TextEditingController();
-  final phone = TextEditingController();
 
   final fatherName = TextEditingController();
   final fatherProfession = TextEditingController();
@@ -636,7 +634,6 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
     age.dispose();
     education.dispose();
     profession.dispose();
-    phone.dispose();
     fatherName.dispose();
     fatherProfession.dispose();
     motherName.dispose();
@@ -754,7 +751,6 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
                 ['অবিবাহিত', 'বিবাহিত', 'তালাকপ্রাপ্ত', 'বিধবা/বিপত্নীক'],
                 (v) => setState(() => marital = v!),
               ),
-              field(phone, 'মোবাইল নম্বর', required: true, number: true),
               const SizedBox(height: 12),
               const Text(
                 'পারিবারিক তথ্য',
@@ -932,10 +928,6 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
                             imageUrl: uploadedImageUrl,
                           );
 
-                          await PrivateContactService().saveMyPhone(
-                            phone: phone.text.trim(),
-                          );
-
                           if (!mounted) return;
 
                           showDialog(
@@ -975,7 +967,7 @@ class _BiodataFormPageState extends State<BiodataFormPage> {
               ),
               const SizedBox(height: 12),
               const Text(
-                'গোপনীয়তা: ফোন নম্বর ও যোগাযোগের তথ্য সম্মতি ছাড়া প্রকাশ করা হবে না।',
+                'গোপনীয়তা: ব্যক্তিগত ফোন নম্বর বায়োডাটায় চাওয়া বা প্রকাশ করা হয় না। প্রয়োজন হলে সরাসরি যোগাযোগের ব্যক্তিগত চ্যাটে স্বেচ্ছায় নম্বর আদান-প্রদান করতে পারবেন।',
                 style: TextStyle(
                   color: Colors.black54,
                   fontSize: 12,
