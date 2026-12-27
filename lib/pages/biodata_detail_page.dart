@@ -2,6 +2,8 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../services/contact_request_service.dart';
+import '../services/direct_contact_service.dart';
+import 'direct_contact_page.dart';
 
 const Color _green = Color(0xFF075B3C);
 const Color _deepGreen = Color(0xFF03452F);
@@ -92,6 +94,51 @@ class _BiodataDetailPageState extends State<BiodataDetailPage> {
     } catch (e) {
       if (!mounted) return;
 
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('আবেদন পাঠানো যায়নি: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  Future<void> _sendDirectContactRequest() async {
+    if (_sending) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('সরাসরি যোগাযোগের আবেদন'),
+        content: const Text(
+          'এই সদস্যের কাছে সরাসরি যোগাযোগের আবেদন পাঠাতে চান? '
+          'হাদীয়া আপনার নিজের পেশা অনুযায়ী নির্ধারিত হবে। প্রাপকের সম্মতি বিনামূল্যে।',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('না'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('আবেদন পাঠান'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _sending = true);
+    try {
+      await DirectContactService().createRequest(targetUid: widget.biodataId);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('সরাসরি যোগাযোগের আবেদন জমা হয়েছে।')),
+      );
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const DirectContactPage()),
+      );
+    } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('আবেদন পাঠানো যায়নি: $e')),
       );
@@ -554,36 +601,74 @@ class _BiodataDetailPageState extends State<BiodataDetailPage> {
         children: [
           _poster(),
           const SizedBox(height: 16),
-          SizedBox(
-            height: 52,
-            child: FilledButton.icon(
-              onPressed: _sending ? null : _sendContactRequest,
-              style: FilledButton.styleFrom(
-                backgroundColor: _green,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: _paper,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: _gold, width: 1.5),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'যোগাযোগ মাধ্যম',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: _deepGreen,
+                    fontSize: 19,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
-              ),
-              icon: _sending
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                        strokeWidth: 2,
+                const SizedBox(height: 6),
+                const Text(
+                  'আপনার পছন্দ অনুযায়ী একটি পদ্ধতি নির্বাচন করুন। উভয় পদ্ধতিতে শুধু আবেদনকারী হাদীয়া দেবেন।',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(height: 1.4),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  height: 52,
+                  child: FilledButton.icon(
+                    onPressed: _sending ? null : _sendContactRequest,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: _green,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
                       ),
-                    )
-                  : const Icon(Icons.contact_phone),
-              label: Text(
-                _sending
-                    ? 'আবেদন পাঠানো হচ্ছে...'
-                    : 'যোগাযোগের আবেদন পাঠান',
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
+                    ),
+                    icon: const Icon(Icons.support_agent),
+                    label: const Text(
+                      'মধ্যস্থতাকারীর মাধ্যমে যোগাযোগ',
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                    ),
+                  ),
                 ),
-              ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  height: 52,
+                  child: OutlinedButton.icon(
+                    onPressed: _sending ? null : _sendDirectContactRequest,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: _deepGreen,
+                      side: const BorderSide(color: _green, width: 1.5),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    icon: const Icon(Icons.chat),
+                    label: const Text(
+                      'সরাসরি যোগাযোগ',
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+                if (_sending) ...[
+                  const SizedBox(height: 10),
+                  const Center(child: CircularProgressIndicator()),
+                ],
+              ],
             ),
           ),
         ],
