@@ -100,6 +100,26 @@ class _BiodataDetailPageState extends State<BiodataDetailPage> {
     }
   }
 
+  // ছবি না থাকলে লিঙ্গ অনুযায়ী কার্টুন অ্যাভাটার।
+  Widget _defaultAvatar() {
+    return Image.asset(
+      isMale
+          ? 'assets/bibaho_groom_avatar_final.png'
+          : 'assets/bibaho_bride_avatar_final.png',
+      fit: BoxFit.cover,
+      width: double.infinity,
+      height: double.infinity,
+      errorBuilder: (_, __, ___) => Container(
+        color: _cream,
+        child: Icon(
+          Icons.person,
+          size: 85,
+          color: _green,
+        ),
+      ),
+    );
+  }
+
   Widget _portrait() {
     final imageUrl = value('imageUrl');
 
@@ -121,15 +141,16 @@ class _BiodataDetailPageState extends State<BiodataDetailPage> {
       ),
       child: ClipOval(
         child: imageUrl.isEmpty
-            ? _FaceFreeAvatar(isMale: isMale)
+            ? _defaultAvatar()
             : Image.network(
                 imageUrl,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) =>
-                    _FaceFreeAvatar(isMale: isMale),
+                width: double.infinity,
+                height: double.infinity,
+                errorBuilder: (_, __, ___) => _defaultAvatar(),
                 loadingBuilder: (context, child, progress) {
                   if (progress == null) return child;
-                  return _FaceFreeAvatar(isMale: isMale);
+                  return _defaultAvatar();
                 },
               ),
       ),
@@ -172,12 +193,20 @@ class _BiodataDetailPageState extends State<BiodataDetailPage> {
         const SizedBox(height: 7),
         Row(
           children: [
-            const Expanded(child: Divider(color: _gold, thickness: 1.3)),
+            const Expanded(
+              child: Divider(color: _gold, thickness: 1.3),
+            ),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 8),
-              child: Icon(Icons.local_florist, color: _gold, size: 23),
+              child: Icon(
+                Icons.local_florist,
+                color: _gold,
+                size: 23,
+              ),
             ),
-            const Expanded(child: Divider(color: _gold, thickness: 1.3)),
+            const Expanded(
+              child: Divider(color: _gold, thickness: 1.3),
+            ),
           ],
         ),
         const SizedBox(height: 10),
@@ -336,7 +365,6 @@ class _BiodataDetailPageState extends State<BiodataDetailPage> {
   Widget _infoGroup(List<Widget> rows) {
     final visible = rows.where((row) => row is! SizedBox).toList();
     if (visible.isEmpty) return const SizedBox.shrink();
-
     return Column(children: visible);
   }
 
@@ -381,13 +409,19 @@ class _BiodataDetailPageState extends State<BiodataDetailPage> {
 
             _sectionTitle('ব্যক্তিগত পরিচিতি'),
             _infoGroup([
-              _infoRow(Icons.calendar_month, 'বয়স',
-                  age == null ? '' : '$age বছর'),
+              _infoRow(
+                Icons.calendar_month,
+                'বয়স',
+                age == null ? '' : '$age বছর',
+              ),
               _infoRow(Icons.height, 'উচ্চতা', value('height')),
               _infoRow(Icons.school, 'শিক্ষা', value('education')),
               _infoRow(Icons.work, 'পেশা', value('profession')),
-              _infoRow(Icons.favorite, 'বৈবাহিক অবস্থা',
-                  value('maritalStatus')),
+              _infoRow(
+                Icons.favorite,
+                'বৈবাহিক অবস্থা',
+                value('maritalStatus'),
+              ),
               _infoRow(Icons.home, 'ঠিকানা', address),
               _infoRow(Icons.palette, 'গায়ের রং', value('complexion')),
             ]),
@@ -405,19 +439,37 @@ class _BiodataDetailPageState extends State<BiodataDetailPage> {
               _sectionTitle('পারিবারিক পরিচিতি'),
               _infoGroup([
                 _infoRow(Icons.person, 'পিতার নাম', value('fatherName')),
-                _infoRow(Icons.work_outline, 'পিতার পেশা',
-                    value('fatherProfession')),
-                _infoRow(Icons.person_outline, 'মাতার নাম',
-                    value('motherName')),
-                _infoRow(Icons.work_outline, 'মাতার পেশা',
-                    value('motherProfession')),
+                _infoRow(
+                  Icons.work_outline,
+                  'পিতার পেশা',
+                  value('fatherProfession'),
+                ),
+                _infoRow(
+                  Icons.person_outline,
+                  'মাতার নাম',
+                  value('motherName'),
+                ),
+                _infoRow(
+                  Icons.work_outline,
+                  'মাতার পেশা',
+                  value('motherProfession'),
+                ),
                 _infoRow(Icons.people, 'ভাই-বোন', value('siblingsCount')),
-                _infoRow(Icons.format_list_numbered, 'পরিবারে অবস্থান',
-                    value('birthOrder')),
-                _infoRow(Icons.family_restroom, 'পরিবারের ধরন',
-                    value('familyType')),
-                _infoRow(Icons.account_balance, 'আর্থিক অবস্থা',
-                    value('familyFinancialCondition')),
+                _infoRow(
+                  Icons.format_list_numbered,
+                  'পরিবারে অবস্থান',
+                  value('birthOrder'),
+                ),
+                _infoRow(
+                  Icons.family_restroom,
+                  'পরিবারের ধরন',
+                  value('familyType'),
+                ),
+                _infoRow(
+                  Icons.account_balance,
+                  'আর্থিক অবস্থা',
+                  value('familyFinancialCondition'),
+                ),
               ]),
             ],
 
@@ -428,10 +480,16 @@ class _BiodataDetailPageState extends State<BiodataDetailPage> {
             ].any((v) => v.isNotEmpty)) ...[
               _sectionTitle('পেশাগত পরিচিতি'),
               _infoGroup([
-                _infoRow(Icons.business_center, 'কাজের ধরন',
-                    value('jobType')),
-                _infoRow(Icons.apartment, 'প্রতিষ্ঠান',
-                    value('institution')),
+                _infoRow(
+                  Icons.business_center,
+                  'কাজের ধরন',
+                  value('jobType'),
+                ),
+                _infoRow(
+                  Icons.apartment,
+                  'প্রতিষ্ঠান',
+                  value('institution'),
+                ),
                 _infoRow(Icons.badge, 'পদবি', value('designation')),
               ]),
             ],
@@ -534,108 +592,6 @@ class _BiodataDetailPageState extends State<BiodataDetailPage> {
   }
 }
 
-class _FaceFreeAvatar extends StatelessWidget {
-  final bool isMale;
-
-  const _FaceFreeAvatar({required this.isMale});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: const Color(0xFFE8F0E5),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Positioned(
-            bottom: -10,
-            child: Container(
-              width: 120,
-              height: 85,
-              decoration: BoxDecoration(
-                color: isMale ? _cream : _deepGreen,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(65),
-                ),
-              ),
-            ),
-          ),
-          if (isMale) ...[
-            Positioned(
-              top: 28,
-              child: Container(
-                width: 77,
-                height: 90,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF087B56),
-                  borderRadius: BorderRadius.circular(35),
-                ),
-              ),
-            ),
-            Positioned(
-              top: 25,
-              child: Container(
-                width: 58,
-                height: 19,
-                decoration: BoxDecoration(
-                  color: _cream,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: _gold, width: 2),
-                ),
-              ),
-            ),
-          ] else ...[
-            Positioned(
-              top: 15,
-              child: Container(
-                width: 122,
-                height: 145,
-                decoration: BoxDecoration(
-                  color: _deepGreen,
-                  borderRadius: BorderRadius.circular(65),
-                ),
-              ),
-            ),
-            Positioned(
-              top: 55,
-              child: Container(
-                width: 73,
-                height: 77,
-                decoration: BoxDecoration(
-                  color: _green,
-                  borderRadius: BorderRadius.circular(28),
-                  border: Border.all(color: _gold, width: 1.5),
-                ),
-              ),
-            ),
-            Positioned(
-              top: 108,
-              child: Container(
-                width: 78,
-                height: 28,
-                decoration: BoxDecoration(
-                  color: _deepGreen,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-          ],
-          Positioned(
-            bottom: 10,
-            child: Container(
-              width: 70,
-              height: 5,
-              decoration: BoxDecoration(
-                color: _gold,
-                borderRadius: BorderRadius.circular(5),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _PosterDecorationPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
@@ -669,7 +625,6 @@ class _PosterDecorationPainter extends CustomPainter {
       border,
     );
 
-    // Decorative corner patterns
     for (final side in [0.0, size.width]) {
       for (final top in [0.0, size.height]) {
         final x = side == 0 ? 13.0 : size.width - 13;
@@ -681,7 +636,6 @@ class _PosterDecorationPainter extends CustomPainter {
       }
     }
 
-    // Hanging lanterns near the upper sides
     _drawLantern(canvas, const Offset(15, 85), fillGold, border);
     _drawLantern(
       canvas,
@@ -690,7 +644,6 @@ class _PosterDecorationPainter extends CustomPainter {
       border,
     );
 
-    // Small mosque silhouettes at the bottom sides
     _drawMosque(canvas, Offset(0, size.height - 42), fillGreen);
     _drawMosque(
       canvas,
@@ -698,7 +651,6 @@ class _PosterDecorationPainter extends CustomPainter {
       fillGreen,
     );
 
-    // Side foliage ornaments
     _drawLeaves(canvas, Offset(5, size.height - 95), true);
     _drawLeaves(
       canvas,
@@ -706,7 +658,6 @@ class _PosterDecorationPainter extends CustomPainter {
       false,
     );
 
-    // Fine inner frame
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTWH(
@@ -758,6 +709,7 @@ class _PosterDecorationPainter extends CustomPainter {
       Offset(center.dx + 5, center.dy - 7),
       line,
     );
+
     canvas.drawLine(
       Offset(center.dx - 5, center.dy + 7),
       Offset(center.dx + 5, center.dy + 7),
@@ -784,6 +736,7 @@ class _PosterDecorationPainter extends CustomPainter {
       34,
       25,
     );
+
     canvas.drawRect(body, domePaint);
 
     canvas.drawArc(
