@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -193,8 +194,8 @@ class _ContactChatPageState extends State<ContactChatPage> {
                   itemCount: messages.length,
                   itemBuilder: (context, index) {
                     final data = messages[index].data();
-                    final mine = data['senderUid'] == ContactChatService
-                        .adminUid; // sender ownership is styled below
+                    final mine = data['senderUid'] ==
+                        FirebaseAuth.instance.currentUser?.uid;
                     final isImage = data['type'] == 'image';
                     return Align(
                       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
