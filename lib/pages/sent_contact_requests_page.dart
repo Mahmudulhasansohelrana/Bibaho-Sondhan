@@ -4,6 +4,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../services/direct_contact_service.dart';
+import 'direct_contact_page.dart';
+
 
 class SentContactRequestsPage extends StatelessWidget {
   const SentContactRequestsPage({super.key});
@@ -502,6 +505,41 @@ class SentContactRequestsPage extends StatelessWidget {
                               : Colors.orange,
                         ),
                       ),
+
+                      if (!cancelled &&
+                          !rejected &&
+                          contactVerified &&
+                          recipientConsented &&
+                          consentVerified) ...[
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton.icon(
+                            onPressed: () async {
+                              try {
+                                await DirectContactService().createRequest(
+                                  contactRequestId: doc.id,
+                                );
+                                if (!context.mounted) return;
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const DirectContactPage(),
+                                  ),
+                                );
+                              } catch (e) {
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text('সরাসরি যোগাযোগের আবেদন করা যায়নি: $e')),
+                                  );
+                                }
+                              }
+                            },
+                            icon: const Icon(Icons.chat),
+                            label: const Text('সরাসরি যোগাযোগের আবেদন করুন'),
+                          ),
+                        ),
+                      ],
 
                       if (canSubmitPayment) ...[
                         const SizedBox(height: 12),
