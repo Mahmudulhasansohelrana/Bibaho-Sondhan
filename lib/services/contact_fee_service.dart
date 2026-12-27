@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class ContactFeeService {
@@ -11,73 +10,114 @@ class ContactFeeService {
     'বেকার': 100,
   };
 
-  Future<int> getFee(String profession) async {
+  static const Map<String, int> defaultConsentFees = {
+    'চাকরিজীবী': 0,
+    'ব্যবসায়ী': 0,
+    'শিক্ষার্থী': 0,
+    'বেকার': 0,
+  };
+
+  static const List<String> categories = [
+    'চাকরিজীবী',
+    'ব্যবসায়ী',
+    'শিক্ষার্থী',
+    'বেকার',
+  ];
+
+  Future<Map<String, dynamic>> _readSettings() async {
     final doc = await _db
         .collection('settings')
         .doc('contact_fees')
         .get();
 
-    final data = doc.data();
-    final fees = data?['fees'];
-
-    if (fees is Map) {
-      final value = fees[profession];
-      if (value is num) {
-        return value.toInt();
-      }
-    }
-
-    return defaultFees[profession] ?? 100;
+    return doc.data() ?? {};
   }
 
-  Future<Map<String, int>> getAllFees() async {
-    final doc = await _db
-        .collection('settings')
-        .doc('contact_fees')
-        .get();
-
-    final data = doc.data();
-    final fees = data?['fees'];
-
+  Map<String, int> _readFeeMap(
+    dynamic source,
+    Map<String, int> fallback,
+  ) {
     final result = <String, int>{};
 
-    for (final profession in defaultFees.keys) {
-      final value = fees is Map ? fees[profession] : null;
+    for (final category in categories) {
+      final value = source is Map ? source[category] : null;
 
-      if (value is num) {
-        result[profession] = value.toInt();
-      } else {
-        result[profession] = defaultFees[profession]!;
-      }
+      result[category] = value is num
+          ? value.toInt()
+          : fallback[category] ?? 0;
     }
 
     return result;
   }
 
+  Future<Map<String, int>> getContactFees() async {
+    final data = await _readSettings();
+
+    // পুরোনো fees ফিল্ডের মানও সংরক্ষিত থাকবে।
+    return _readFeeMap(
+      data['contactFees'] ?? data['fees'],
+      defaultFees,
+    );
+  }
+
+  Future<Map<String, int>> getConsentFees() async {
+    final data = await _readSettings();
+
+    return _readFeeMap(
+      data['consentFees'],
+      defaultConsentFees,
+    );
+  }
+
+  Future<int> getFee(String profession) async {
+    final fees = await getContactFees();
+    return fees[profession] ?? 0;
+  }
+
+  Future<int> getConsentFee(String profession) async {
+    final fees = await getConsentFees();
+    return fees[profession] ?? 0;
+  }
+
+  Future<Map<String, int>> getAllFees() {
+    return getContactFees();
+  }
+
   Future<void> updateFees(Map<String, int> fees) async {
-    const requiredCategories = [
-      'চাকরিজীবী',
-      'ব্যবসায়ী',
-      'শিক্ষার্থী',
-      'বেকার',
-    ];
-
-    if (fees.length != requiredCategories.length ||
-        !requiredCategories.every(fees.containsKey)) {
-      throw ArgumentError('চারটি ক্যাটাগরির ফি দিতে হবে।');
-    }
-
-    for (final category in requiredCategories) {
-      final value = fees[category]!;
-
-      if (value < 0) {
-        throw ArgumentError('ফি শূন্য বা তার বেশি হতে হবে।');
-      }
-    }
+    _validateFees(fees);
 
     await _db.collection('settings').doc('contact_fees').set({
       'fees': fees,
+      'contactFees': fees,
       'updatedAt': FieldValue.serverTimestamp(),
-    });
+    }, SetOptions(merge: true));
+  }
+
+  Future<void> updateBothFees({
+    required Map<String, int> contactFees,
+    required Map<String, int> consentFees,
+  }) async {
+    _validateFees(contactFees);
+    _validateFees(consentFees);
+
+    await _db.collection('settings').doc('contact_fees').set({
+      'fees': contactFees,
+      'contactFees': contactFees,
+      'consentFees': consentFees,
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+  }
+
+  void _validateFees(Map<String, int> fees) {
+    if (fees.length != categories.length ||
+        !categories.every(fees.containsKey)) {
+      throw ArgumentError('চারটি ক্যাটাগরির হাদীয়া দিতে হবে।');
+    }
+
+    for (final category in categories) {
+      if (fees[category] == null || fees[category]! < 0) {
+        throw ArgumentError('হাদীয়া শূন্য বা তার বেশি হতে হবে।');
+      }
+    }
   }
 }
