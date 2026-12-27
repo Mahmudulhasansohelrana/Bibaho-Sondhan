@@ -69,6 +69,12 @@ class ContactFeeService {
     );
   }
 
+  Future<int> getDirectContactFee() async {
+    final data = await _readSettings();
+    final value = data['directContactFee'];
+    return value is num && value >= 0 ? value.toInt() : 0;
+  }
+
   Future<int> getFee(String profession) async {
     final fees = await getContactFees();
     return fees[profession] ?? 0;
@@ -96,14 +102,19 @@ class ContactFeeService {
   Future<void> updateBothFees({
     required Map<String, int> contactFees,
     required Map<String, int> consentFees,
+    required int directContactFee,
   }) async {
     _validateFees(contactFees);
     _validateFees(consentFees);
+    if (directContactFee < 0) {
+      throw ArgumentError('সরাসরি যোগাযোগের হাদীয়া শূন্য বা তার বেশি হতে হবে.');
+    }
 
     await _db.collection('settings').doc('contact_fees').set({
       'fees': contactFees,
       'contactFees': contactFees,
       'consentFees': consentFees,
+      'directContactFee': directContactFee,
       'updatedAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
   }
