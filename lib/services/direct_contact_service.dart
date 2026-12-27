@@ -222,11 +222,17 @@ class DirectContactService {
     }
 
     final pair = [requesterUid, targetUid]..sort();
-    // প্রতিটি যোগাযোগ আবেদনের জন্য আলাদা চ্যাট; একই দুই সদস্যের
-    // একাধিক আবেদন যেন একই ব্যক্তিগত চ্যাটে মিশে না যায়।
+    // প্রতিটি যোগাযোগ আবেদনের জন্য আলাদা ব্যক্তিগত চ্যাট।
     final chatId = requestId;
     final chatRef = _db.collection('direct_chats').doc(chatId);
 
+    if (data['status'] == 'active' && data['directChatId'] == chatId) {
+      return chatId;
+    }
+
+    // ইচ্ছাকৃতভাবে direct_chats ডকুমেন্ট read করা হচ্ছে না।
+    // Firestore Rules-এ অ্যাডমিনের direct chat read নিষিদ্ধ থাকবে;
+    // অ্যাডমিন শুধু payment request যাচাই করে chat document তৈরি করতে পারবেন.
     await _db.runTransaction((transaction) async {
       final latestRequest = await transaction.get(ref);
       final latestData = latestRequest.data();
@@ -236,23 +242,17 @@ class DirectContactService {
         throw Exception('উভয় পক্ষের পেমেন্ট যাচাই সম্পন্ন হয়নি।');
       }
 
-      final chat = await transaction.get(chatRef);
-      if (!chat.exists) {
-        transaction.set(chatRef, {
-          'participants': pair,
-          'requesterUid': requesterUid,
-          'targetUid': targetUid,
-          'contactRequestId': latestData?['contactRequestId'],
-          'directContactRequestId': requestId,
-          'status': 'active',
-          'adminCanReadMessages': false,
-          'createdAt': FieldValue.serverTimestamp(),
-          'updatedAt': FieldValue.serverTimestamp(),
-        });
-      } else if (chat.data()?['status'] != 'active' ||
-          chat.data()?['adminCanReadMessages'] != false) {
-        throw Exception('এই ব্যক্তিগত চ্যাটটি নিরাপদ অবস্থায় নেই।');
-      }
+      transaction.set(chatRef, {
+        'participants': pair,
+        'requesterUid': requesterUid,
+        'targetUid': targetUid,
+        'contactRequestId': latestData?['contactRequestId'],
+        'directContactRequestId': requestId,
+        'status': 'active',
+        'adminCanReadMessages': false,
+        'createdAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
 
       transaction.update(ref, {
         'status': 'active',
