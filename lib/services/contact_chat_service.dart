@@ -21,13 +21,21 @@ class ContactChatService {
     return user.uid;
   }
 
+  void _validateType(String type) {
+    if (type != 'direct' && type != 'mediation') {
+      throw ArgumentError('অজানা চ্যাটের ধরন।');
+    }
+  }
+
   CollectionReference<Map<String, dynamic>> _messages(
     String type,
     String chatId,
-  ) =>
-      _db.collection(type == 'direct' ? 'direct_chats' : 'mediation_chats')
-          .doc(chatId)
-          .collection('messages');
+  ) {
+    _validateType(type);
+    return _db.collection(type == 'direct' ? 'direct_chats' : 'mediation_chats')
+        .doc(chatId)
+        .collection('messages');
+  }
 
   Future<String> createMediationChat({
     required String contactRequestId,
@@ -77,11 +85,13 @@ class ContactChatService {
     required String chatId,
     required String text,
   }) async {
+    _validateType(type);
     final message = text.trim();
     if (message.isEmpty || message.length > 2000) {
       throw Exception('মেসেজ ১ থেকে ২০০০ অক্ষরের মধ্যে লিখুন।');
     }
 
+    _validateType(type);
     final uid = _uid;
     final chatRef = _db
         .collection(type == 'direct' ? 'direct_chats' : 'mediation_chats')
@@ -107,8 +117,10 @@ class ContactChatService {
       'text': message,
       'createdAt': FieldValue.serverTimestamp(),
     });
+    // সরাসরি ব্যক্তিগত চ্যাটের মূল ডকুমেন্টে মেসেজের লেখা রাখা যাবে না;
+    // এতে অ্যাডমিনের metadata access থেকেও কথোপকথন প্রকাশ পাবে না।
     await chatRef.update({
-      'lastMessage': message,
+      if (type == 'mediation') 'lastMessage': message,
       'lastSenderUid': uid,
       'updatedAt': FieldValue.serverTimestamp(),
     });
@@ -171,7 +183,7 @@ class ContactChatService {
       'createdAt': FieldValue.serverTimestamp(),
     });
     await chatRef.update({
-      'lastMessage': 'ছবি পাঠানো হয়েছে',
+      if (type == 'mediation') 'lastMessage': 'ছবি পাঠানো হয়েছে',
       'lastSenderUid': uid,
       'updatedAt': FieldValue.serverTimestamp(),
     });
@@ -185,6 +197,8 @@ class ContactChatService {
   Stream<QuerySnapshot<Map<String, dynamic>>> watchMessages({
     required String type,
     required String chatId,
-  }) =>
-      _messages(type, chatId).orderBy('createdAt').snapshots();
+  }) {
+    _validateType(type);
+    return _messages(type, chatId).orderBy('createdAt').snapshots();
+  }
 }
