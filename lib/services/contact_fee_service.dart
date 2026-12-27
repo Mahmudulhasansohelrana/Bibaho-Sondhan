@@ -69,10 +69,23 @@ class ContactFeeService {
     );
   }
 
-  Future<int> getDirectContactFee() async {
+  /// সরাসরি যোগাযোগের হাদীয়া আবেদনকারীর নিজের পেশা অনুযায়ী।
+  Future<Map<String, int>> getDirectContactFees() async {
     final data = await _readSettings();
-    final value = data['directContactFee'];
-    return value is num && value >= 0 ? value.toInt() : 0;
+    return _readFeeMap(data['directContactFees'], const {
+      'চাকরিজীবী': 0,
+      'ব্যবসায়ী': 0,
+      'শিক্ষার্থী': 0,
+      'বেকার': 0,
+    });
+  }
+
+  Future<int> getDirectContactFee([String profession = '']) async {
+    final fees = await getDirectContactFees();
+    if (profession.isNotEmpty) return fees[profession] ?? 0;
+    final data = await _readSettings();
+    final legacy = data['directContactFee'];
+    return legacy is num && legacy >= 0 ? legacy.toInt() : 0;
   }
 
   Future<int> getFee(String profession) async {
@@ -103,18 +116,23 @@ class ContactFeeService {
     required Map<String, int> contactFees,
     required Map<String, int> consentFees,
     required int directContactFee,
+    Map<String, int>? directContactFees,
   }) async {
     _validateFees(contactFees);
     _validateFees(consentFees);
     if (directContactFee < 0) {
       throw ArgumentError('সরাসরি যোগাযোগের হাদীয়া শূন্য বা তার বেশি হতে হবে.');
     }
+    if (directContactFees != null) _validateFees(directContactFees);
 
     await _db.collection('settings').doc('contact_fees').set({
       'fees': contactFees,
       'contactFees': contactFees,
       'consentFees': consentFees,
-      'directContactFee': directContactFee,
+      if (directContactFees != null) 'directContactFees': directContactFees,
+      'directContactFee': directContactFees == null
+          ? directContactFee
+          : FieldValue.delete(),
       'updatedAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
   }
