@@ -14,7 +14,10 @@ class DirectContactService {
   Future<int> getDirectContactFee() async {
     final doc = await _db.collection('settings').doc('contact_fees').get();
     final value = doc.data()?['directContactFee'];
-    return value is num ? value.toInt() : 0;
+    if (value is! num || value < 0) {
+      throw Exception('অ্যাডমিন এখনো চূড়ান্ত যোগাযোগের হাদীয়া নির্ধারণ করেননি।');
+    }
+    return value.toInt();
   }
 
   /// আগের যোগাযোগ আবেদনে উভয়ের সম্মতি ও প্রাথমিক পেমেন্ট যাচাই
@@ -219,24 +222,36 @@ class DirectContactService {
     }
 
     final pair = [requesterUid, targetUid]..sort();
-    final chatId = pair.join('_');
+    // প্রতিটি যোগাযোগ আবেদনের জন্য আলাদা চ্যাট; একই দুই সদস্যের
+    // একাধিক আবেদন যেন একই ব্যক্তিগত চ্যাটে মিশে না যায়।
+    final chatId = requestId;
     final chatRef = _db.collection('direct_chats').doc(chatId);
 
     await _db.runTransaction((transaction) async {
+      final latestRequest = await transaction.get(ref);
+      final latestData = latestRequest.data();
+      if (!latestRequest.exists ||
+          latestData?['requesterPaymentStatus'] != 'verified' ||
+          latestData?['targetPaymentStatus'] != 'verified') {
+        throw Exception('উভয় পক্ষের পেমেন্ট যাচাই সম্পন্ন হয়নি।');
+      }
+
       final chat = await transaction.get(chatRef);
       if (!chat.exists) {
         transaction.set(chatRef, {
           'participants': pair,
           'requesterUid': requesterUid,
           'targetUid': targetUid,
-          'contactRequestId': data['contactRequestId'],
+          'contactRequestId': latestData?['contactRequestId'],
           'directContactRequestId': requestId,
           'status': 'active',
+          'adminCanReadMessages': false,
           'createdAt': FieldValue.serverTimestamp(),
           'updatedAt': FieldValue.serverTimestamp(),
         });
-      } else if (chat.data()?['status'] != 'active') {
-        throw Exception('এই চ্যাটটি সক্রিয় করা যাচ্ছে না।');
+      } else if (chat.data()?['status'] != 'active' ||
+          chat.data()?['adminCanReadMessages'] != false) {
+        throw Exception('এই ব্যক্তিগত চ্যাটটি নিরাপদ অবস্থায় নেই।');
       }
 
       transaction.update(ref, {
