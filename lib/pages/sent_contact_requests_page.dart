@@ -38,7 +38,7 @@ class SentContactRequestsPage extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'আপনার যোগাযোগের হাদীয়া: $fee টাকা',
+                        'প্রাপকের পেশা অনুযায়ী যোগাযোগের হাদীয়া: $fee টাকা',
                         style: const TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.bold,
@@ -479,10 +479,10 @@ class SentContactRequestsPage extends StatelessWidget {
                       const Divider(),
 
                       const Text(
-                        'আপনার যোগাযোগের হাদীয়া',
+                        'প্রাপকের পেশা অনুযায়ী যোগাযোগের হাদীয়া',
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      Text('পেশা: ${data['requesterProfession'] ?? 'উল্লেখ নেই'}'),
+                      Text('প্রাপকের পেশা: ${data['targetProfession'] ?? 'উল্লেখ নেই'}'),
                       Text('পরিমাণ: $contactFee টাকা'),
                       Text(
                         'পেমেন্ট অবস্থা: ${_paymentText(
