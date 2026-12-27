@@ -1,3 +1,5 @@
+import 'pages/support_chat_page.dart';
+import 'pages/feedback_page.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
