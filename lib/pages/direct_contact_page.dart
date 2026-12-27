@@ -159,7 +159,7 @@ class DirectContactPage extends StatelessWidget {
                     padding: EdgeInsets.all(24),
                     child: Text(
                       'এখনো কোনো সরাসরি যোগাযোগের আবেদন নেই।\n'
-                      'আগের যোগাযোগ আবেদনে উভয় পক্ষের সম্মতি ও হাদীয়ার শর্ত পূরণ হলে আবেদন করা যাবে।',
+                      'বায়োডাটার যোগাযোগ মাধ্যম থেকে সরাসরি যোগাযোগের আবেদন পাঠানো যাবে।',
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -173,15 +173,11 @@ class DirectContactPage extends StatelessWidget {
                   final doc = docs[index];
                   final data = doc.data();
                   final isRequester = data['requesterUid'] == user.uid;
-                  final myStatus = data[isRequester
-                      ? 'requesterPaymentStatus'
-                      : 'targetPaymentStatus'];
-                  final myMethod = data[isRequester
-                      ? 'requesterPaymentMethod'
-                      : 'targetPaymentMethod'];
-                  final myTrx = data[isRequester
-                      ? 'requesterPaymentTrxId'
-                      : 'targetPaymentTrxId'];
+                  final myStatus = data['paymentStatus'];
+                  final myMethod = data['paymentMethod'];
+                  final myTrx = data['paymentTrxId'];
+                  final consent = data['recipientConsent'] == true;
+                  final rejected = data['recipientRejected'] == true;
                   final fee = data['fee'] is num ? (data['fee'] as num).toInt() : 0;
                   final active = data['status'] == 'active' &&
                       (data['directChatId'] ?? doc.id) != null;
@@ -201,12 +197,14 @@ class DirectContactPage extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                           Text('হাদীয়া: $fee টাকা'),
-                          Text('আপনার পেমেন্ট: ${_paymentLabel(myStatus)}'),
-                          if (myMethod != null) Text('মাধ্যম: $myMethod'),
-                          if (myTrx != null) Text('TrxID: $myTrx'),
-                          Text('অন্য পক্ষের পেমেন্ট: ${_paymentLabel(
-                            data[isRequester ? 'targetPaymentStatus' : 'requesterPaymentStatus'],
-                          )}'),
+                          if (isRequester) ...[
+                            Text('আপনার পেমেন্ট: ${_paymentLabel(myStatus)}'),
+                            if (myMethod != null) Text('মাধ্যম: $myMethod'),
+                            if (myTrx != null) Text('TrxID: $myTrx'),
+                          ] else ...[
+                            Text('আবেদনকারীর পেমেন্ট: ${_paymentLabel(myStatus)}'),
+                            Text('আপনার সম্মতি: ${rejected ? 'প্রত্যাখ্যান করেছেন' : consent ? 'সম্মতি দিয়েছেন' : 'অপেক্ষমাণ'}'),
+                          ],
                           const SizedBox(height: 10),
                           if (active)
                             SizedBox(
@@ -227,7 +225,56 @@ class DirectContactPage extends StatelessWidget {
                                 label: const Text('সরাসরি চ্যাট খুলুন'),
                               ),
                             )
-                          else if (fee > 0 && myStatus != 'verified' &&
+                          else if (!isRequester && !consent && !rejected)
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: OutlinedButton(
+                                    onPressed: () async {
+                                      try {
+                                        await DirectContactService().giveConsent(
+                                          requestId: doc.id,
+                                          consent: false,
+                                        );
+                                      } catch (e) {
+                                        if (context.mounted) {
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            SnackBar(content: Text('প্রত্যাখ্যান করা যায়নি: $e')),
+                                          );
+                                        }
+                                      }
+                                    },
+                                    child: const Text('প্রত্যাখ্যান'),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: FilledButton(
+                                    onPressed: () async {
+                                      try {
+                                        await DirectContactService().giveConsent(
+                                          requestId: doc.id,
+                                          consent: true,
+                                        );
+                                        if (context.mounted) {
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            const SnackBar(content: Text('সম্মতি দেওয়া হয়েছে।')),
+                                          );
+                                        }
+                                      } catch (e) {
+                                        if (context.mounted) {
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            SnackBar(content: Text('সম্মতি দেওয়া যায়নি: $e')),
+                                          );
+                                        }
+                                      }
+                                    },
+                                    child: const Text('সম্মতি দিন'),
+                                  ),
+                                ),
+                              ],
+                            )
+                          else if (isRequester && fee > 0 && myStatus != 'verified' &&
                               (myTrx == null || myTrx.toString().isEmpty))
                             SizedBox(
                               width: double.infinity,
@@ -237,10 +284,14 @@ class DirectContactPage extends StatelessWidget {
                                 label: const Text('নিজের হাদীয়া জমা দিন'),
                               ),
                             )
-                          else if (fee == 0)
-                            const Text('হাদীয়ার পরিমাণ শূন্য; অ্যাডমিনের অনুমোদনের অপেক্ষায়।')
-                          else
-                            const Text('অ্যাডমিনের পেমেন্ট যাচাইয়ের অপেক্ষায়।'),
+                          else if (isRequester && myStatus == 'verified' && !consent)
+                            const Text('প্রাপকের সম্মতির অপেক্ষায়।')
+                          else if (isRequester && myStatus == 'payment_submitted')
+                            const Text('অ্যাডমিনের পেমেন্ট যাচাইয়ের অপেক্ষায়।')
+                          else if (!isRequester && rejected)
+                            const Text('আপনি এই আবেদন প্রত্যাখ্যান করেছেন।')
+                          else if (!isRequester && consent)
+                            const Text('আপনার সম্মতি নথিভুক্ত হয়েছে; আবেদনকারীর পেমেন্ট যাচাই ও অ্যাডমিনের অনুমোদনের অপেক্ষায়।'),
                         ],
                       ),
                     ),
