@@ -18,6 +18,7 @@ dependencies:
   bd_locations: ^0.2.0
   http: ^1.2.2
   image_picker: ^1.1.2
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -28,6 +29,8 @@ flutter:
   uses-material-design: true
   assets:
     - app_logo.jpg
+    - assets/bibaho_groom_avatar_final.png
+    - assets/bibaho_bride_avatar_final.png
 
 flutter_launcher_icons:
   android: true
