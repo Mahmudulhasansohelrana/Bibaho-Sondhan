@@ -147,6 +147,36 @@ class ContactChatService {
         .collection('blocked').doc(otherUid).delete();
   }
 
+  Future<void> deleteConversationForMe({
+    required String type,
+    required String chatId,
+  }) async {
+    if (type != 'direct') {
+      throw Exception('এই অপশন শুধু সরাসরি যোগাযোগের চ্যাটে প্রযোজ্য।');
+    }
+    final uid = _uid;
+    final ref = _db.collection('direct_chats').doc(chatId);
+    final chat = await ref.get();
+    final data = chat.data();
+    if (!chat.exists ||
+        (data?['requesterUid'] != uid && data?['targetUid'] != uid)) {
+      throw Exception('এই কথোপকথন মুছে ফেলার অনুমতি নেই।');
+    }
+    await ref.update({
+      'deletedFor.$uid': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  Future<bool> isParticipantBlocked({
+    required String type,
+    required String chatId,
+  }) async {
+    if (type != 'direct') return false;
+    final otherUid = await otherParticipantUid(type: type, chatId: chatId);
+    return isBlockedBetween(otherUid: otherUid);
+  }
+
   Future<void> _ensureNotBlocked(String otherUid) async {
     if (await isBlockedBetween(otherUid: otherUid)) {
       throw Exception('আপনাদের একজন অন্যজনকে ব্লক করেছেন। মেসেজ পাঠানো বন্ধ।');
@@ -279,8 +309,32 @@ class ContactChatService {
   Stream<QuerySnapshot<Map<String, dynamic>>> watchMessages({
     required String type,
     required String chatId,
-  }) {
+  }) async* {
     _validateType(type);
-    return _messages(type, chatId).orderBy('createdAt').snapshots();
+    final uid = _uid;
+    final chatRef = _db
+        .collection(type == 'direct' ? 'direct_chats' : 'mediation_chats')
+        .doc(chatId);
+    final chat = await chatRef.get();
+    if (!chat.exists) throw Exception('চ্যাটটি পাওয়া যায়নি।');
+
+    Query<Map<String, dynamic>> query = _messages(type, chatId);
+    if (type == 'direct') {
+      final data = chat.data()!;
+      if (data['requesterUid'] != uid && data['targetUid'] != uid) {
+        throw Exception('এই চ্যাট দেখার অনুমতি নেই।');
+      }
+      final deletedFor = data['deletedFor'];
+      final cutoff = deletedFor is Map ? deletedFor[uid] : null;
+      if (cutoff is Timestamp) {
+        query = query.where('createdAt', isGreaterThan: cutoff);
+      }
+    } else {
+      final participants = List<String>.from(chat.data()?['participants'] ?? []);
+      if (!participants.contains(uid)) {
+        throw Exception('এই চ্যাট দেখার অনুমতি নেই।');
+      }
+    }
+    yield* query.orderBy('createdAt').snapshots();
   }
 }
