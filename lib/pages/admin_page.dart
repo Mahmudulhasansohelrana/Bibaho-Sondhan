@@ -1,6 +1,8 @@
 
 import 'dart:async';
+import 'dart:convert';
 
+import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -21,11 +23,208 @@ class _AdminPageState extends State<AdminPage> {
       _biodataSubscription;
 
   bool _firstSnapshotReceived = false;
+  late Future<int> _downloadStatsFuture;
 
   @override
   void initState() {
     super.initState();
+    _downloadStatsFuture = _loadTotalApkDownloads();
     _listenForNewBiodata();
+  }
+
+  Future<int> _loadTotalApkDownloads() async {
+    final response = await http.get(
+      Uri.parse(
+        'https://api.github.com/repos/Mahmudulhasansohelrana/Bibaho-Sondhan/releases?per_page=100',
+      ),
+      headers: const {'Accept': 'application/vnd.github+json'},
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception('ডাউনলোডের তথ্য পাওয়া যায়নি (${response.statusCode})');
+    }
+
+    final releases = jsonDecode(response.body) as List<dynamic>;
+    var total = 0;
+
+    for (final release in releases) {
+      if (release is! Map<String, dynamic>) continue;
+      final assets = release['assets'];
+      if (assets is! List) continue;
+
+      for (final asset in assets) {
+        if (asset is Map<String, dynamic> &&
+            asset['name']?.toString().toLowerCase().endsWith('.apk') == true) {
+          total += (asset['download_count'] as num?)?.toInt() ?? 0;
+        }
+      }
+    }
+
+    return total;
+  }
+
+  Widget downloadStatsSection() {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 14),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: FutureBuilder<int>(
+          future: _downloadStatsFuture,
+          builder: (context, snapshot) {
+            return Row(
+              children: [
+                const CircleAvatar(
+                  backgroundColor: Color(0xFFE5F3EB),
+                  child: Icon(Icons.download_rounded, color: Color(0xFF087B56)),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'অ্যাপ ডাউনলোড পরিসংখ্যান',
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                      ),
+                      const SizedBox(height: 4),
+                      if (snapshot.connectionState == ConnectionState.waiting)
+                        const Text('তথ্য লোড হচ্ছে...')
+                      else if (snapshot.hasError)
+                        const Text(
+                          'ডাউনলোডের তথ্য পাওয়া যায়নি। আবার চেষ্টা করুন।',
+                          style: TextStyle(color: Colors.red, fontSize: 12),
+                        )
+                      else
+                        Text(
+                          'মোট APK ডাউনলোড: ${snapshot.data ?? 0}',
+                          style: const TextStyle(
+                            color: Color(0xFF087B56),
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      const Text(
+                        'GitHub Releases-এর সব APK সংস্করণের মোট ডাউনলোড',
+                        style: TextStyle(fontSize: 10, color: Colors.black54),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'রিফ্রেশ',
+                  onPressed: () {
+                    setState(() {
+                      _downloadStatsFuture = _loadTotalApkDownloads();
+                    });
+                  },
+                  icon: const Icon(Icons.refresh, color: Color(0xFF087B56)),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Future<void> revokeBiodataApproval(
+    BuildContext context,
+    String uid,
+    String name,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('বায়োডাটার অনুমোদন বাতিল'),
+        content: Text('আপনি কি $name-এর বায়োডাটার অনুমোদন বাতিল করতে চান? বাতিল হলে এটি আর অনুসন্ধানে দেখা যাবে না।'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('ফিরে যান'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            child: const Text('অনুমোদন বাতিল করুন'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    try {
+      await FirebaseFirestore.instance.collection('biodata').doc(uid).update({
+        'status': 'rejected',
+        'approvalRevokedAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('বায়োডাটার অনুমোদন বাতিল হয়েছে।')),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('অনুমোদন বাতিল করা যায়নি: $e')),
+      );
+    }
+  }
+
+  Widget approvedBiodataSection(BuildContext context) {
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: FirebaseFirestore.instance
+          .collection('biodata')
+          .where('status', isEqualTo: 'approved')
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return const Text('অনুমোদিত বায়োডাটা লোড করা যায়নি।');
+        }
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        final docs = snapshot.data!.docs;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 18),
+            const Divider(),
+            const Text(
+              'অনুমোদিত বায়োডাটা',
+              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
+            ),
+            if (docs.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(12),
+                child: Text('এখনো কোনো অনুমোদিত বায়োডাটা নেই।'),
+              ),
+            ...docs.map((doc) {
+              final data = doc.data();
+              final name = data['name']?.toString() ?? 'নাম নেই';
+              return Card(
+                margin: const EdgeInsets.only(top: 8),
+                child: ListTile(
+                  title: Text(name),
+                  subtitle: Text(
+                    '${data['gender'] ?? ''} • ${data['district'] ?? 'জেলা উল্লেখ নেই'}',
+                  ),
+                  trailing: IconButton(
+                    tooltip: 'অনুমোদন বাতিল',
+                    color: Colors.red,
+                    icon: const Icon(Icons.cancel_outlined),
+                    onPressed: () =>
+                        revokeBiodataApproval(context, doc.id, name),
+                  ),
+                ),
+              );
+            }),
+          ],
+        );
+      },
+    );
   }
 
   void _listenForNewBiodata() {
@@ -422,8 +621,10 @@ class _AdminPageState extends State<AdminPage> {
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
+          downloadStatsSection(),
           const ContactFeeSettingsSection(),
           biodataSection(context),
+          approvedBiodataSection(context),
           paymentSection(context),
           reportSection(context),
           const AccountDeletionRequestsSection(),
