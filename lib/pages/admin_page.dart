@@ -1123,10 +1123,8 @@ class ContactFeeSettingsSection extends StatefulWidget {
 class _ContactFeeSettingsSectionState
     extends State<ContactFeeSettingsSection> {
   final ContactFeeService _service = ContactFeeService();
-
-  final Map<String, TextEditingController> _contactControllers = {};
-  final Map<String, TextEditingController> _consentControllers = {};
-  final TextEditingController _directContactController = TextEditingController();
+  final Map<String, TextEditingController> _mediationControllers = {};
+  final Map<String, TextEditingController> _directControllers = {};
 
   static const List<String> categories = [
     'চাকরিজীবী',
@@ -1147,24 +1145,18 @@ class _ContactFeeSettingsSectionState
 
   Future<void> loadFees() async {
     try {
-      final contactFees = await _service.getContactFees();
-      final consentFees = await _service.getConsentFees();
-      final directContactFee = await _service.getDirectContactFee();
-
+      final mediationFees = await _service.getContactFees();
+      final directFees = await _service.getDirectContactFees();
       if (!mounted) return;
 
-      _directContactController.text = directContactFee.toString();
-
       for (final category in categories) {
-        _contactControllers[category] = TextEditingController(
-          text: (contactFees[category] ?? 0).toString(),
+        _mediationControllers[category] = TextEditingController(
+          text: (mediationFees[category] ?? 0).toString(),
         );
-
-        _consentControllers[category] = TextEditingController(
-          text: (consentFees[category] ?? 0).toString(),
+        _directControllers[category] = TextEditingController(
+          text: (directFees[category] ?? 0).toString(),
         );
       }
-
       setState(() => loading = false);
     } catch (e) {
       if (!mounted) return;
@@ -1176,35 +1168,25 @@ class _ContactFeeSettingsSectionState
   }
 
   Future<void> saveFees() async {
-    final contactFees = <String, int>{};
-    final consentFees = <String, int>{};
-    final directContactFee = int.tryParse(_directContactController.text.trim());
-    if (directContactFee == null || directContactFee < 0) {
-      setState(() => error = 'সরাসরি যোগাযোগের হাদীয়া শূন্য বা তার বেশি পূর্ণসংখ্যা হতে হবে।');
-      return;
-    }
+    final mediationFees = <String, int>{};
+    final directFees = <String, int>{};
 
     for (final category in categories) {
-      final contact = int.tryParse(
-        _contactControllers[category]!.text.trim(),
+      final mediation = int.tryParse(
+        _mediationControllers[category]!.text.trim(),
       );
-
-      final consent = int.tryParse(
-        _consentControllers[category]!.text.trim(),
+      final direct = int.tryParse(
+        _directControllers[category]!.text.trim(),
       );
-
-      if (contact == null ||
-          contact < 0 ||
-          consent == null ||
-          consent < 0) {
+      if (mediation == null || mediation < 0 ||
+          direct == null || direct < 0) {
         setState(() {
           error = 'প্রতিটি হাদীয়া শূন্য বা তার বেশি পূর্ণসংখ্যায় লিখুন।';
         });
         return;
       }
-
-      contactFees[category] = contact;
-      consentFees[category] = consent;
+      mediationFees[category] = mediation;
+      directFees[category] = direct;
     }
 
     setState(() {
@@ -1214,39 +1196,37 @@ class _ContactFeeSettingsSectionState
 
     try {
       await _service.updateBothFees(
-        contactFees: contactFees,
-        consentFees: consentFees,
-        directContactFee: directContactFee,
+        contactFees: mediationFees,
+        consentFees: const {
+          'চাকরিজীবী': 0,
+          'ব্যবসায়ী': 0,
+          'শিক্ষার্থী': 0,
+          'বেকার': 0,
+        },
+        directContactFee: 0,
+        directContactFees: directFees,
       );
 
       if (!mounted) return;
-
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('দুই ধরনের হাদীয়া সফলভাবে সংরক্ষণ হয়েছে।'),
-        ),
+        const SnackBar(content: Text('দুই যোগাযোগ মাধ্যমের হাদীয়া সংরক্ষণ হয়েছে।')),
       );
     } catch (e) {
       if (!mounted) return;
-      setState(() {
-        error = 'হাদীয়া সংরক্ষণ করা যায়নি: $e';
-      });
+      setState(() => error = 'হাদীয়া সংরক্ষণ করা যায়নি: $e');
     } finally {
-      if (mounted) {
-        setState(() => saving = false);
-      }
+      if (mounted) setState(() => saving = false);
     }
   }
 
   @override
   void dispose() {
-    for (final controller in _contactControllers.values) {
+    for (final controller in _mediationControllers.values) {
       controller.dispose();
     }
-    for (final controller in _consentControllers.values) {
+    for (final controller in _directControllers.values) {
       controller.dispose();
     }
-    _directContactController.dispose();
     super.dispose();
   }
 
@@ -1277,70 +1257,37 @@ class _ContactFeeSettingsSectionState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'যোগাযোগ ও সম্মতির হাদীয়া নির্ধারণ',
-              style: TextStyle(
-                fontSize: 19,
-                fontWeight: FontWeight.bold,
-              ),
+              'যোগাযোগ মাধ্যমের হাদীয়া নির্ধারণ',
+              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 6),
             const Text(
-              'প্রতিটি পেশার জন্য যোগাযোগের আবেদন এবং সম্মতির হাদীয়া '
-              'আলাদাভাবে নির্ধারণ করুন।',
+              'শুধু আবেদনকারী হাদীয়া দেবেন। প্রাপকের সম্মতির জন্য কোনো পেমেন্ট নেই। '
+              'মধ্যস্থতার ক্ষেত্রে প্রাপকের পেশা এবং সরাসরি যোগাযোগে আবেদনকারীর পেশা অনুযায়ী পরিমাণ নির্ধারিত হবে।',
             ),
             if (loading)
               const Center(child: CircularProgressIndicator())
-            else if (_contactControllers.isEmpty)
+            else if (_mediationControllers.isEmpty)
               Text(error ?? 'হাদীয়ার তথ্য পাওয়া যায়নি।')
             else ...[
               const SizedBox(height: 12),
               const Text(
-                'আবেদনকারীর যোগাযোগের হাদীয়া',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF087B56),
-                ),
+                'মধ্যস্থতাকারীর মাধ্যমে যোগাযোগ — প্রাপকের পেশা অনুযায়ী',
+                style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF087B56)),
               ),
               for (final category in categories)
-                feeInput(
-                  category,
-                  _contactControllers[category]!,
-                  'যোগাযোগ',
-                ),
+                feeInput(category, _mediationControllers[category]!, 'মধ্যস্থতা'),
               const Divider(height: 28),
               const Text(
-                'সরাসরি যোগাযোগের হাদীয়া (প্রতি সদস্য)',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF087B56),
-                ),
-              ),
-              feeInput(
-                'সকল সদস্য',
-                _directContactController,
-                'সরাসরি যোগাযোগ',
-              ),
-              const Divider(height: 28),
-              const Text(
-                'প্রাপকের সম্মতির হাদীয়া',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF087B56),
-                ),
+                'সরাসরি যোগাযোগ — আবেদনকারীর নিজের পেশা অনুযায়ী',
+                style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF087B56)),
               ),
               for (final category in categories)
-                feeInput(
-                  category,
-                  _consentControllers[category]!,
-                  'সম্মতি',
-                ),
+                feeInput(category, _directControllers[category]!, 'সরাসরি যোগাযোগ'),
               if (error != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    error!,
-                    style: const TextStyle(color: Colors.red),
-                  ),
+                  child: Text(error!, style: const TextStyle(color: Colors.red)),
                 ),
               const SizedBox(height: 12),
               SizedBox(
@@ -1354,11 +1301,7 @@ class _ContactFeeSettingsSectionState
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.save),
-                  label: Text(
-                    saving
-                        ? 'সংরক্ষণ হচ্ছে...'
-                        : 'দুই হাদীয়া সংরক্ষণ করুন',
-                  ),
+                  label: Text(saving ? 'সংরক্ষণ হচ্ছে...' : 'হাদীয়ার তালিকা সংরক্ষণ করুন'),
                 ),
               ),
             ],
