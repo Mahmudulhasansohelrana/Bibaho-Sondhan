@@ -1126,6 +1126,7 @@ class _ContactFeeSettingsSectionState
 
   final Map<String, TextEditingController> _contactControllers = {};
   final Map<String, TextEditingController> _consentControllers = {};
+  final TextEditingController _directContactController = TextEditingController();
 
   static const List<String> categories = [
     'চাকরিজীবী',
@@ -1148,8 +1149,11 @@ class _ContactFeeSettingsSectionState
     try {
       final contactFees = await _service.getContactFees();
       final consentFees = await _service.getConsentFees();
+      final directContactFee = await _service.getDirectContactFee();
 
       if (!mounted) return;
+
+      _directContactController.text = directContactFee.toString();
 
       for (final category in categories) {
         _contactControllers[category] = TextEditingController(
@@ -1174,6 +1178,11 @@ class _ContactFeeSettingsSectionState
   Future<void> saveFees() async {
     final contactFees = <String, int>{};
     final consentFees = <String, int>{};
+    final directContactFee = int.tryParse(_directContactController.text.trim());
+    if (directContactFee == null || directContactFee < 0) {
+      setState(() => error = 'সরাসরি যোগাযোগের হাদীয়া শূন্য বা তার বেশি পূর্ণসংখ্যা হতে হবে।');
+      return;
+    }
 
     for (final category in categories) {
       final contact = int.tryParse(
@@ -1207,6 +1216,7 @@ class _ContactFeeSettingsSectionState
       await _service.updateBothFees(
         contactFees: contactFees,
         consentFees: consentFees,
+        directContactFee: directContactFee,
       );
 
       if (!mounted) return;
@@ -1236,6 +1246,7 @@ class _ContactFeeSettingsSectionState
     for (final controller in _consentControllers.values) {
       controller.dispose();
     }
+    _directContactController.dispose();
     super.dispose();
   }
 
@@ -1296,6 +1307,19 @@ class _ContactFeeSettingsSectionState
                   _contactControllers[category]!,
                   'যোগাযোগ',
                 ),
+              const Divider(height: 28),
+              const Text(
+                'সরাসরি যোগাযোগের হাদীয়া (প্রতি সদস্য)',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF087B56),
+                ),
+              ),
+              feeInput(
+                'সকল সদস্য',
+                _directContactController,
+                'সরাসরি যোগাযোগ',
+              ),
               const Divider(height: 28),
               const Text(
                 'প্রাপকের সম্মতির হাদীয়া',
