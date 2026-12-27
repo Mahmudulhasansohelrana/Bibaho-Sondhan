@@ -131,6 +131,7 @@ class ContactChatService {
     required String chatId,
     required XFile image,
   }) async {
+    _validateType(type);
     final uid = _uid;
     final chatRef = _db
         .collection(type == 'direct' ? 'direct_chats' : 'mediation_chats')
