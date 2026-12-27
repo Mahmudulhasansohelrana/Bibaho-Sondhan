@@ -4,8 +4,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../services/direct_contact_service.dart';
-import 'direct_contact_page.dart';
 
 class ContactRequestsPage extends StatelessWidget {
   const ContactRequestsPage({super.key});
@@ -336,18 +334,11 @@ class ContactRequestsPage extends StatelessWidget {
                       ? (data['fee'] as num).toInt()
                       : 0);
 
-              final consentFee = data['consentFee'] is num
-                  ? (data['consentFee'] as num).toInt()
-                  : 0;
 
               final consentGiven =
                   data['recipientConsent'] == true;
               final rejected =
                   data['recipientRejected'] == true;
-              final consentPaymentStatus =
-                  data['consentPaymentStatus'] ?? 'pending';
-              final consentTrx =
-                  data['consentPaymentTrxId'];
 
               return Card(
                 child: Padding(
@@ -366,7 +357,7 @@ class ContactRequestsPage extends StatelessWidget {
                       ),
                       const SizedBox(height: 10),
                       Text('আবেদনকারীর হাদীয়া: $contactFee টাকা'),
-                      Text('আপনার সম্মতির হাদীয়া: $consentFee টাকা'),
+                      const Text('প্রাপকের সম্মতির জন্য কোনো পেমেন্ট নেই।'),
                       const SizedBox(height: 8),
                       Container(
                         padding: const EdgeInsets.all(10),
@@ -430,74 +421,14 @@ class ContactRequestsPage extends StatelessWidget {
                           ],
                         ),
                       ],
-                      if (!rejected && consentFee > 0) ...[
+                      if (!rejected && consentGiven) ...[
                         const SizedBox(height: 8),
-                        Text(
-                          consentPaymentStatus == 'verified'
-                              ? 'সম্মতির হাদীয়া: অ্যাডমিন যাচাই করেছেন'
-                              : consentTrx != null
-                                  ? 'সম্মতির হাদীয়া: যাচাইয়ের অপেক্ষায়'
-                                  : 'সম্মতির হাদীয়া এখনো জমা হয়নি',
-                        ),
-                        if (consentPaymentStatus != 'verified' &&
-                            consentTrx == null)
-                          SizedBox(
-                            width: double.infinity,
-                            child: FilledButton.icon(
-                              onPressed: () =>
-                                  _submitConsentPayment(
-                                context,
-                                doc.id,
-                                consentFee,
-                              ),
-                              icon: const Icon(Icons.payment),
-                              label: const Text(
-                                'সম্মতির হাদীয়া পেমেন্ট',
-                              ),
-                            ),
-                          ),
-                      ],
-                      if (!rejected && consentFee == 0)
                         const Text(
-                          'সম্মতির জন্য কোনো হাদীয়া নির্ধারিত নেই।',
+                          'আপনার সম্মতি বিনামূল্যে নথিভুক্ত হয়েছে।',
                           style: TextStyle(color: Colors.green),
                         ),
-                      if (!rejected &&
-                          consentGiven &&
-                          (contactFee == 0 || data['paymentStatus'] == 'verified') &&
-                          (consentFee == 0 || consentPaymentStatus == 'verified')) ...[
-                        const SizedBox(height: 10),
-                        SizedBox(
-                          width: double.infinity,
-                          child: FilledButton.icon(
-                            onPressed: () async {
-                              try {
-                                await DirectContactService().createRequest(
-                                  contactRequestId: doc.id,
-                                );
-                                if (!context.mounted) return;
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => const DirectContactPage(),
-                                  ),
-                                );
-                              } catch (e) {
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(content: Text('সরাসরি যোগাযোগের আবেদন করা যায়নি: $e')),
-                                  );
-                                }
-                              }
-                            },
-                            icon: const Icon(Icons.chat),
-                            label: const Text('সরাসরি যোগাযোগের আবেদন করুন'),
-                          ),
-                        ),
                       ],
-                      if (consentGiven &&
-                          (consentFee == 0 ||
-                              consentPaymentStatus == 'verified'))
+                      if (consentGiven)
                         const Padding(
                           padding: EdgeInsets.only(top: 8),
                           child: Text(
