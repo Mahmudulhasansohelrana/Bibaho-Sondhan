@@ -9,7 +9,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:bd_locations/bd_locations.dart';
 import 'package:image_picker/image_picker.dart';
-
+import 'package:share_plus/share_plus.dart';
 import 'services/biodata_service.dart';
 import 'services/cloudinary_service.dart';
 import 'services/private_contact_service.dart';
