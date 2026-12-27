@@ -68,28 +68,17 @@ class DirectContactService {
       throw Exception('আগের যোগাযোগের প্রয়োজনীয় পেমেন্ট যাচাই হয়নি।');
     }
 
-    final existing = await _db
-        .collection('direct_contact_requests')
-        .where('contactRequestId', isEqualTo: contactRequestId)
-        .where('status', whereIn: [
-          'awaiting_payment',
-          'payment_submitted',
-          'ready_to_activate',
-          'active',
-        ])
-        .limit(1)
-        .get();
-
-    if (existing.docs.isNotEmpty) {
-      return existing.docs.first.id;
-    }
+    // একটি মূল যোগাযোগ আবেদনের জন্য একটি মাত্র সরাসরি যোগাযোগের আবেদন।
+    final ref = _requestRef(contactRequestId);
+    final existing = await ref.get();
+    if (existing.exists) return ref.id;
 
     final fee = await getDirectContactFee();
     final now = FieldValue.serverTimestamp();
-    final ref = _db.collection('direct_contact_requests').doc();
-
     await ref.set({
       'contactRequestId': contactRequestId,
+      'requesterName': data['requesterName']?.toString() ?? '',
+      'targetName': data['targetName']?.toString() ?? '',
       'requesterUid': requesterUid,
       'targetUid': targetUid,
       'fee': fee,
@@ -141,6 +130,7 @@ class DirectContactService {
 
     final prefix = isRequester ? 'requester' : 'target';
     await ref.update({
+      statusKey: 'payment_submitted',
       '${prefix}PaymentMethod': method,
       '${prefix}PaymentTrxId': cleanTrx,
       '${prefix}PaymentSubmittedAt': FieldValue.serverTimestamp(),
