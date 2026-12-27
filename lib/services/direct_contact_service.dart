@@ -1,102 +1,99 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
-/// চূড়ান্ত যোগাযোগের আলাদা পেমেন্ট ও সরাসরি চ্যাট চালুর সেবা।
+/// সরাসরি যোগাযোগের আবেদন, একক আবেদনকারীর পেমেন্ট ও চ্যাট সক্রিয়করণ।
 class DirectContactService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
   static const String adminUid = 'EHNdVKDFHIWyTvMgZ1AGAzz5OAn2';
 
-  DocumentReference<Map<String, dynamic>> _requestRef(String id) =>
-      _db.collection('direct_contact_requests').doc(id);
+  CollectionReference<Map<String, dynamic>> get _requests =>
+      _db.collection('direct_contact_requests');
 
-  Future<int> getDirectContactFee() async {
-    final doc = await _db.collection('settings').doc('contact_fees').get();
-    final value = doc.data()?['directContactFee'];
-    if (value is! num || value < 0) {
-      throw Exception('অ্যাডমিন এখনো চূড়ান্ত যোগাযোগের হাদীয়া নির্ধারণ করেননি।');
-    }
-    return value.toInt();
+  String _category(String profession) {
+    final value = profession.toLowerCase();
+    if (value.contains('চাকরি')) return 'চাকরিজীবী';
+    if (value.contains('ব্যবসা')) return 'ব্যবসায়ী';
+    if (value.contains('শিক্ষার্থী')) return 'শিক্ষার্থী';
+    return 'বেকার';
   }
 
-  /// আগের যোগাযোগ আবেদনে উভয়ের সম্মতি ও প্রাথমিক পেমেন্ট যাচাই
-  /// সম্পন্ন হলেই চূড়ান্ত যোগাযোগের আবেদন তৈরি হবে।
-  Future<String> createRequest({
-    required String contactRequestId,
-  }) async {
+  Future<String> createRequest({required String targetUid}) async {
     final user = _auth.currentUser;
     if (user == null) throw Exception('প্রথমে লগইন করুন।');
+    if (user.uid == targetUid) throw Exception('নিজের বায়োডাটায় আবেদন করা যাবে না।');
 
-    final source = await _db
-        .collection('contact_requests')
-        .doc(contactRequestId)
-        .get();
-
-    if (!source.exists) throw Exception('যোগাযোগের আবেদন পাওয়া যায়নি।');
-
-    final data = source.data()!;
-    final requesterUid = data['requesterUid']?.toString() ?? '';
-    final targetUid = data['targetUid']?.toString() ?? '';
-
-    if (user.uid != requesterUid && user.uid != targetUid) {
-      throw Exception('এই যোগাযোগ আবেদনের সদস্য আপনি নন।');
+    final requesterDoc = await _db.collection('biodata').doc(user.uid).get();
+    final targetDoc = await _db.collection('biodata').doc(targetUid).get();
+    if (!requesterDoc.exists) throw Exception('আপনার বায়োডাটা পাওয়া যায়নি।');
+    if (!targetDoc.exists || targetDoc.data()?['status'] != 'approved') {
+      throw Exception('অনুমোদিত বায়োডাটা পাওয়া যায়নি।');
     }
 
-    if (requesterUid.isEmpty || targetUid.isEmpty ||
-        requesterUid == targetUid) {
-      throw Exception('যোগাযোগ আবেদনের তথ্য সঠিক নয়।');
+    final requester = requesterDoc.data()!;
+    final target = targetDoc.data()!;
+    final requesterAge = requester['age'];
+    final targetAge = target['age'];
+    if (requesterAge is! int || requesterAge < 18 ||
+        targetAge is! int || targetAge < 18) {
+      throw Exception('যোগাযোগের সুবিধা শুধু ১৮ বছর বা তার বেশি বয়সীদের জন্য।');
     }
 
-    if (data['status'] == 'cancelled' ||
-        data['status'] == 'rejected' ||
-        data['recipientRejected'] == true ||
-        data['recipientConsent'] != true) {
-      throw Exception('উভয় পক্ষের সম্মতি এখনো সম্পন্ন হয়নি।');
+    final requesterProfession = (requester['profession'] ?? '').toString().trim();
+    final targetProfession = (target['profession'] ?? '').toString().trim();
+    if (requesterProfession.isEmpty) throw Exception('আপনার বায়োডাটায় পেশা উল্লেখ করুন।');
+    if (targetProfession.isEmpty) throw Exception('প্রাপকের বায়োডাটায় পেশা উল্লেখ নেই।');
+
+    final blockedByMe = await _db.collection('users').doc(user.uid)
+        .collection('blocked').doc(targetUid).get();
+    final blockedByTarget = await _db.collection('users').doc(targetUid)
+        .collection('blocked').doc(user.uid).get();
+    if (blockedByMe.exists || blockedByTarget.exists) {
+      throw Exception('এই সদস্যের সঙ্গে যোগাযোগ করা যাচ্ছে না।');
     }
 
-    final contactFeeValue = data['contactFee'] ?? data['fee'] ?? 0;
-    final consentFeeValue = data['consentFee'] ?? 0;
-    final contactFee =
-        contactFeeValue is num ? contactFeeValue.toInt() : 0;
-    final consentFee =
-        consentFeeValue is num ? consentFeeValue.toInt() : 0;
-
-    if ((contactFee > 0 && data['paymentStatus'] != 'verified') ||
-        (consentFee > 0 &&
-            data['consentPaymentStatus'] != 'verified')) {
-      throw Exception('আগের যোগাযোগের প্রয়োজনীয় পেমেন্ট যাচাই হয়নি।');
+    final existing = await _requests
+        .where('requesterUid', isEqualTo: user.uid)
+        .where('targetUid', isEqualTo: targetUid)
+        .where('status', whereIn: ['awaiting_payment', 'payment_submitted', 'awaiting_consent', 'ready_to_activate', 'active'])
+        .limit(1).get();
+    if (existing.docs.isNotEmpty) {
+      throw Exception('এই সদস্যের কাছে আপনার একটি চলমান সরাসরি যোগাযোগের আবেদন আছে।');
     }
 
-    // একটি মূল যোগাযোগ আবেদনের জন্য একটি মাত্র সরাসরি যোগাযোগের আবেদন।
-    final ref = _requestRef(contactRequestId);
-    final existing = await ref.get();
-    if (existing.exists) return ref.id;
+    final requesterCategory = _category(requesterProfession);
+    final fees = await _db.collection('settings').doc('contact_fees').get();
+    final feeMap = fees.data()?['directContactFees'];
+    final rawFee = feeMap is Map ? feeMap[requesterCategory] : null;
+    if (rawFee is! num || rawFee < 0) {
+      throw Exception('অ্যাডমিন এখনো এই পেশার সরাসরি যোগাযোগের হাদীয়া নির্ধারণ করেননি।');
+    }
+    final fee = rawFee.toInt();
 
-    final fee = await getDirectContactFee();
-    final now = FieldValue.serverTimestamp();
+    final ref = _requests.doc();
     await ref.set({
-      'contactRequestId': contactRequestId,
-      'requesterName': data['requesterName']?.toString() ?? '',
-      'targetName': data['targetName']?.toString() ?? '',
-      'requesterUid': requesterUid,
+      'requesterUid': user.uid,
       'targetUid': targetUid,
+      'requesterName': requester['name'] ?? '',
+      'targetName': target['name'] ?? '',
+      'requesterProfession': requesterProfession,
+      'requesterCategory': requesterCategory,
+      'targetProfession': targetProfession,
+      'targetCategory': _category(targetProfession),
       'fee': fee,
-      'requesterPaymentStatus': fee == 0 ? 'verified' : 'pending',
-      'targetPaymentStatus': fee == 0 ? 'verified' : 'pending',
-      'requesterPaymentMethod': fee == 0 ? 'free' : null,
-      'targetPaymentMethod': fee == 0 ? 'free' : null,
-      'requesterPaymentTrxId': null,
-      'targetPaymentTrxId': null,
-      'status': fee == 0 ? 'ready_to_activate' : 'awaiting_payment',
-      'createdAt': now,
-      'updatedAt': now,
+      'paymentStatus': fee == 0 ? 'verified' : 'pending',
+      'paymentMethod': fee == 0 ? 'free' : null,
+      'paymentTrxId': null,
+      'recipientConsent': false,
+      'recipientRejected': false,
+      'status': fee == 0 ? 'awaiting_consent' : 'awaiting_payment',
+      'createdAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
     });
-
     return ref.id;
   }
 
-  /// উভয় সদস্য কেবল নিজের চূড়ান্ত যোগাযোগের পেমেন্ট জমা দিতে পারবেন।
   Future<void> submitPayment({
     required String requestId,
     required String method,
@@ -104,146 +101,115 @@ class DirectContactService {
   }) async {
     final user = _auth.currentUser;
     if (user == null) throw Exception('প্রথমে লগইন করুন।');
-
     final cleanTrx = trxId.trim();
     if (cleanTrx.isEmpty) throw Exception('TrxID লিখুন।');
 
-    final ref = _requestRef(requestId);
+    final ref = _requests.doc(requestId);
     final doc = await ref.get();
-    if (!doc.exists) throw Exception('চূড়ান্ত যোগাযোগের আবেদন পাওয়া যায়নি।');
-
+    if (!doc.exists) throw Exception('সরাসরি যোগাযোগের আবেদন পাওয়া যায়নি।');
     final data = doc.data()!;
-    final isRequester = data['requesterUid'] == user.uid;
-    final isTarget = data['targetUid'] == user.uid;
-    if (!isRequester && !isTarget) {
-      throw Exception('এই পেমেন্ট আবেদনের সদস্য আপনি নন।');
+    if (data['requesterUid'] != user.uid) {
+      throw Exception('শুধু আবেদনকারী নিজের পেমেন্ট জমা দিতে পারবেন।');
     }
-    if (data['status'] == 'active') {
-      throw Exception('সরাসরি যোগাযোগ ইতোমধ্যে চালু হয়েছে।');
-    }
-
-    final statusKey =
-        isRequester ? 'requesterPaymentStatus' : 'targetPaymentStatus';
-    if (data[statusKey] == 'verified') {
+    if (data['paymentStatus'] == 'verified') {
       throw Exception('আপনার পেমেন্ট ইতোমধ্যে যাচাই হয়েছে।');
     }
-
-    final prefix = isRequester ? 'requester' : 'target';
     await ref.update({
-      statusKey: 'payment_submitted',
-      '${prefix}PaymentMethod': method,
-      '${prefix}PaymentTrxId': cleanTrx,
-      '${prefix}PaymentSubmittedAt': FieldValue.serverTimestamp(),
-      'status': 'payment_submitted',
+      'paymentStatus': 'payment_submitted',
+      'paymentMethod': method,
+      'paymentTrxId': cleanTrx,
+      'paymentSubmittedAt': FieldValue.serverTimestamp(),
+      'status': data['recipientConsent'] == true
+          ? 'payment_submitted'
+          : 'awaiting_consent',
       'updatedAt': FieldValue.serverTimestamp(),
     });
   }
 
-  /// অ্যাডমিন উভয় পক্ষের পেমেন্ট আলাদাভাবে যাচাই করবেন।
-  Future<void> verifyPayment({
+  Future<void> giveConsent({
     required String requestId,
-    required String memberUid,
+    required bool consent,
   }) async {
+    final user = _auth.currentUser;
+    if (user == null) throw Exception('প্রথমে লগইন করুন।');
+    final ref = _requests.doc(requestId);
+    final doc = await ref.get();
+    if (!doc.exists) throw Exception('আবেদন পাওয়া যায়নি।');
+    final data = doc.data()!;
+    if (data['targetUid'] != user.uid) {
+      throw Exception('শুধু প্রাপক সম্মতি দিতে পারবেন।');
+    }
+    if (data['status'] == 'active') throw Exception('সরাসরি যোগাযোগ ইতোমধ্যে চালু হয়েছে।');
+    await ref.update({
+      'recipientConsent': consent,
+      'recipientRejected': !consent,
+      'recipientConsentAt': consent ? FieldValue.serverTimestamp() : null,
+      'recipientRejectedAt': consent ? null : FieldValue.serverTimestamp(),
+      'status': consent
+          ? (data['paymentStatus'] == 'verified' ? 'ready_to_activate' : 'awaiting_payment')
+          : 'rejected',
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  Future<void> verifyPayment({required String requestId}) async {
     final user = _auth.currentUser;
     if (user == null || user.uid != adminUid) {
       throw Exception('শুধু অ্যাডমিন পেমেন্ট যাচাই করতে পারবেন।');
     }
-
-    final ref = _requestRef(requestId);
+    final ref = _requests.doc(requestId);
     final doc = await ref.get();
-    if (!doc.exists) throw Exception('চূড়ান্ত যোগাযোগের আবেদন পাওয়া যায়নি।');
-
+    if (!doc.exists) throw Exception('আবেদন পাওয়া যায়নি।');
     final data = doc.data()!;
-    final isRequester = data['requesterUid'] == memberUid;
-    final isTarget = data['targetUid'] == memberUid;
-    if (!isRequester && !isTarget) {
-      throw Exception('সদস্যের তথ্য এই আবেদনে নেই।');
+    if ((data['paymentTrxId'] ?? '').toString().trim().isEmpty &&
+        (data['fee'] ?? 0) > 0) {
+      throw Exception('পেমেন্ট TrxID পাওয়া যায়নি।');
     }
-
-    final prefix = isRequester ? 'requester' : 'target';
-    final statusKey = '${prefix}PaymentStatus';
-    final trxKey = '${prefix}PaymentTrxId';
-    final trx = data[trxKey]?.toString().trim() ?? '';
-    if (trx.isEmpty) throw Exception('সদস্যের TrxID পাওয়া যায়নি।');
-
+    final consent = data['recipientConsent'] == true;
     await ref.update({
-      statusKey: 'verified',
-      '${prefix}PaymentVerifiedAt': FieldValue.serverTimestamp(),
+      'paymentStatus': 'verified',
+      'paymentVerifiedAt': FieldValue.serverTimestamp(),
+      'status': consent ? 'ready_to_activate' : 'awaiting_consent',
       'updatedAt': FieldValue.serverTimestamp(),
     });
-
-    final latest = await ref.get();
-    final latestData = latest.data()!;
-    final requesterPaid =
-        latestData['requesterPaymentStatus'] == 'verified';
-    final targetPaid = latestData['targetPaymentStatus'] == 'verified';
-
-    if (requesterPaid && targetPaid) {
-      await ref.update({
-        'status': 'ready_to_activate',
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
-    }
   }
 
-  /// উভয় পেমেন্ট যাচাইয়ের পর অ্যাডমিন সরাসরি চ্যাট চালু করবেন।
-  Future<String> activateDirectChat({
-    required String requestId,
-  }) async {
+  Future<String> activateDirectChat({required String requestId}) async {
     final user = _auth.currentUser;
     if (user == null || user.uid != adminUid) {
       throw Exception('শুধু অ্যাডমিন সরাসরি যোগাযোগ চালু করতে পারবেন।');
     }
-
-    final ref = _requestRef(requestId);
+    final ref = _requests.doc(requestId);
     final doc = await ref.get();
-    if (!doc.exists) throw Exception('চূড়ান্ত যোগাযোগের আবেদন পাওয়া যায়নি।');
-
+    if (!doc.exists) throw Exception('আবেদন পাওয়া যায়নি।');
     final data = doc.data()!;
-    if (data['requesterPaymentStatus'] != 'verified' ||
-        data['targetPaymentStatus'] != 'verified') {
-      throw Exception('উভয় পক্ষের পেমেন্ট যাচাই সম্পন্ন হয়নি।');
+    if (data['paymentStatus'] != 'verified' || data['recipientConsent'] != true ||
+        data['recipientRejected'] == true) {
+      throw Exception('আবেদনকারীর পেমেন্ট যাচাই ও প্রাপকের সম্মতি—দুটিই প্রয়োজন।');
     }
-
-    final requesterUid = data['requesterUid']?.toString() ?? '';
-    final targetUid = data['targetUid']?.toString() ?? '';
-    if (requesterUid.isEmpty || targetUid.isEmpty) {
-      throw Exception('সদস্যদের তথ্য পাওয়া যায়নি।');
-    }
-
-    final pair = [requesterUid, targetUid]..sort();
-    // প্রতিটি যোগাযোগ আবেদনের জন্য আলাদা ব্যক্তিগত চ্যাট।
+    final requesterUid = data['requesterUid'].toString();
+    final targetUid = data['targetUid'].toString();
+    final participants = [requesterUid, targetUid]..sort();
     final chatId = requestId;
     final chatRef = _db.collection('direct_chats').doc(chatId);
 
-    if (data['status'] == 'active' && data['directChatId'] == chatId) {
-      return chatId;
-    }
-
-    // ইচ্ছাকৃতভাবে direct_chats ডকুমেন্ট read করা হচ্ছে না।
-    // Firestore Rules-এ অ্যাডমিনের direct chat read নিষিদ্ধ থাকবে;
-    // অ্যাডমিন শুধু payment request যাচাই করে chat document তৈরি করতে পারবেন.
     await _db.runTransaction((transaction) async {
-      final latestRequest = await transaction.get(ref);
-      final latestData = latestRequest.data();
-      if (!latestRequest.exists ||
-          latestData?['requesterPaymentStatus'] != 'verified' ||
-          latestData?['targetPaymentStatus'] != 'verified') {
-        throw Exception('উভয় পক্ষের পেমেন্ট যাচাই সম্পন্ন হয়নি।');
+      final latest = await transaction.get(ref);
+      final latestData = latest.data();
+      if (!latest.exists || latestData?['paymentStatus'] != 'verified' ||
+          latestData?['recipientConsent'] != true) {
+        throw Exception('পেমেন্ট বা সম্মতির অবস্থা পরিবর্তিত হয়েছে।');
       }
-
       transaction.set(chatRef, {
-        'participants': pair,
+        'participants': participants,
         'requesterUid': requesterUid,
         'targetUid': targetUid,
-        'contactRequestId': latestData?['contactRequestId'],
         'directContactRequestId': requestId,
         'status': 'active',
         'adminCanReadMessages': false,
         'createdAt': FieldValue.serverTimestamp(),
         'updatedAt': FieldValue.serverTimestamp(),
       });
-
       transaction.update(ref, {
         'status': 'active',
         'directChatId': chatId,
@@ -251,7 +217,6 @@ class DirectContactService {
         'updatedAt': FieldValue.serverTimestamp(),
       });
     });
-
     return chatId;
   }
 }
