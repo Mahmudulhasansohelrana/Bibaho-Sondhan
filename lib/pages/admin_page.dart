@@ -8,6 +8,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../services/contact_fee_service.dart';
+import 'direct_contact_admin_section.dart';
 
 class AdminPage extends StatefulWidget {
   const AdminPage({super.key});
@@ -949,6 +950,7 @@ Text('প্রাপকের পেশা অনুযায়ী যোগা�
           biodataSection(context),
           approvedBiodataSection(context),
           paymentSection(context),
+          const DirectContactAdminSection(),
           reportSection(context),
           const AccountDeletionRequestsSection(),
         ],
