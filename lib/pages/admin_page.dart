@@ -279,6 +279,50 @@ class _AdminPageState extends State<AdminPage> {
     });
   }
 
+  Future<void> rejectPendingBiodata(
+    BuildContext context,
+    String uid,
+    String name,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('বায়োডাটা বাতিল করুন'),
+        content: Text('আপনি কি $name-এর অনুমোদনের আবেদন বাতিল করতে চান?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('ফিরে যান'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            child: const Text('বাতিল করুন'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    try {
+      await FirebaseFirestore.instance.collection('biodata').doc(uid).update({
+        'status': 'rejected',
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('বায়োডাটার আবেদন বাতিল করা হয়েছে।')),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('বাতিল করা যায়নি: $e')),
+      );
+    }
+  }
+
   Future<void> verifyPayment(String requestId) async {
     await FirebaseFirestore.instance
         .collection('contact_requests')
@@ -395,32 +439,54 @@ class _AdminPageState extends State<AdminPage> {
                     info('পছন্দের বিবরণ', data['preferredPartner']),
                     Padding(
                       padding: const EdgeInsets.all(12),
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: FilledButton.icon(
-                          onPressed: () async {
-                            try {
-                              await approveBiodata(doc.id);
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('বায়োডাটা অনুমোদিত হয়েছে।'),
-                                  ),
-                                );
-                              }
-                            } catch (e) {
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text('সমস্যা: $e')),
-                                );
-                              }
-                            }
-                          },
-                          icon: const Icon(Icons.check_circle),
-                          label: const Text('বায়োডাটা অনুমোদন করুন'),
-                        ),
+                      child: Column(
+                        children: [
+                          SizedBox(
+                            width: double.infinity,
+                            child: FilledButton.icon(
+                              onPressed: () async {
+                                try {
+                                  await approveBiodata(doc.id);
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text('বায়োডাটা অনুমোদিত হয়েছে।'),
+                                      ),
+                                    );
+                                  }
+                                } catch (e) {
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(content: Text('সমস্যা: $e')),
+                                    );
+                                  }
+                                }
+                              },
+                              icon: const Icon(Icons.check_circle),
+                              label: const Text('বায়োডাটা অনুমোদন করুন'),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton.icon(
+                              onPressed: () => rejectPendingBiodata(
+                                context,
+                                doc.id,
+                                data['name']?.toString() ?? 'এই বায়োডাটা',
+                              ),
+                              icon: const Icon(Icons.cancel_outlined),
+                              label: const Text('বায়োডাটা বাতিল করুন'),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: Colors.red,
+                                side: const BorderSide(color: Colors.red),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
+
                   ],
                 ),
               );
