@@ -213,8 +213,10 @@ class ContactChatService {
     if (type == 'direct' && uid == adminUid) {
       throw Exception('সরাসরি ব্যক্তিগত চ্যাটে অ্যাডমিন প্রবেশ করতে পারবেন না।');
     }
+    final requesterUid = data?['requesterUid']?.toString() ?? '';
+    final targetUid = data?['targetUid']?.toString() ?? '';
     final otherUid = type == 'direct'
-        ? (data?['requesterUid'] == uid ? data?['targetUid'] : data?['requesterUid'])?.toString() ?? ''
+        ? (requesterUid == uid ? targetUid : requesterUid)
         : participants.firstWhere((p) => p != uid && p != adminUid, orElse: () => '');
     if (type == 'direct') await _ensureNotBlocked(otherUid);
 
@@ -254,8 +256,10 @@ class ContactChatService {
         (type == 'direct' && uid == adminUid)) {
       throw Exception('এই চ্যাটে ছবি পাঠানোর অনুমতি নেই।');
     }
+    final requesterUid = data?['requesterUid']?.toString() ?? '';
+    final targetUid = data?['targetUid']?.toString() ?? '';
     final otherUid = type == 'direct'
-        ? (data?['requesterUid'] == uid ? data?['targetUid'] : data?['requesterUid'])?.toString() ?? ''
+        ? (requesterUid == uid ? targetUid : requesterUid)
         : participants.firstWhere((p) => p != uid && p != adminUid, orElse: () => '');
     if (type == 'direct') await _ensureNotBlocked(otherUid);
 
