@@ -141,7 +141,7 @@ class DirectContactService {
       '${prefix}PaymentMethod': method,
       '${prefix}PaymentTrxId': cleanTrx,
       '${prefix}PaymentSubmittedAt': FieldValue.serverTimestamp(),
-      status: 'payment_submitted',
+      'status': 'payment_submitted',
       'updatedAt': FieldValue.serverTimestamp(),
     });
   }
