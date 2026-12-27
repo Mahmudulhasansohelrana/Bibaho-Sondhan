@@ -4,6 +4,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../services/direct_contact_service.dart';
+import 'direct_contact_page.dart';
+
 class ContactRequestsPage extends StatelessWidget {
   const ContactRequestsPage({super.key});
 
@@ -459,6 +462,39 @@ class ContactRequestsPage extends StatelessWidget {
                           'সম্মতির জন্য কোনো হাদীয়া নির্ধারিত নেই।',
                           style: TextStyle(color: Colors.green),
                         ),
+                      if (!rejected &&
+                          consentGiven &&
+                          (contactFee == 0 || data['paymentStatus'] == 'verified') &&
+                          (consentFee == 0 || consentPaymentStatus == 'verified')) ...[
+                        const SizedBox(height: 10),
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton.icon(
+                            onPressed: () async {
+                              try {
+                                await DirectContactService().createRequest(
+                                  contactRequestId: doc.id,
+                                );
+                                if (!context.mounted) return;
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const DirectContactPage(),
+                                  ),
+                                );
+                              } catch (e) {
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text('সরাসরি যোগাযোগের আবেদন করা যায়নি: $e')),
+                                  );
+                                }
+                              }
+                            },
+                            icon: const Icon(Icons.chat),
+                            label: const Text('সরাসরি যোগাযোগের আবেদন করুন'),
+                          ),
+                        ),
+                      ],
                       if (consentGiven &&
                           (consentFee == 0 ||
                               consentPaymentStatus == 'verified'))
