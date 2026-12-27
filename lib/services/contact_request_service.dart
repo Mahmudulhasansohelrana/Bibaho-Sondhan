@@ -1,3 +1,4 @@
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -81,18 +82,22 @@ class ContactRequestService {
       throw Exception('আপনার বায়োডাটায় পেশা উল্লেখ করুন।');
     }
 
+    if (targetProfession.trim().isEmpty) {
+      throw Exception('প্রাপকের বায়োডাটায় পেশা উল্লেখ নেই।');
+    }
+
     final requesterCategory = _feeCategory(requesterProfession);
-
-    // আবেদনকারীর নিজের পেশা অনুযায়ী যোগাযোগের হাদীয়া।
-    final contactFee =
-        await _feeService.getFee(requesterCategory);
-
-    // প্রাপকের নিজের পেশা অনুযায়ী সম্মতির হাদীয়া।
     final recipientCategory = _feeCategory(targetProfession);
+
+    // যোগাযোগ আবেদন ফি প্রাপকের পেশা অনুযায়ী নির্ধারিত হবে।
+    // এই ফি প্রেরক পরিশোধ করবেন।
+    final contactFee =
+        await _feeService.getFee(recipientCategory);
+
+    // প্রাপকের সম্মতির হাদীয়া প্রাপকের পেশা অনুযায়ী।
     final consentFee =
         await _feeService.getConsentFee(recipientCategory);
 
-    // প্রতিটি আবেদনের জন্য আলাদা ID।
     final requestRef =
         _db.collection('contact_requests').doc();
 
