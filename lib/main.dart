@@ -1085,6 +1085,29 @@ class _ProfilePageState extends State<ProfilePage> {
                 icon: const Icon(Icons.feedback_outlined),
                 label: const Text('মতামত / অভিযোগ'),
               ),
+                Future<void> _shareApp() async {
+    const appLink =
+        'https://github.com/Mahmudulhasansohelrana/Bibaho-Sondhan/releases/latest/download/app-release.apk';
+
+    const shareText =
+        'বিবাহ সন্ধান — হালাল পন্থায় নতুন সম্পর্কের সন্ধানে।\n'
+        'বাল্যবিবাহকে না বলি, যৌতুককে না বলি।\n\n'
+        'অ্যাপটি ডাউনলোড করুন:\n$appLink';
+
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          text: shareText,
+          subject: 'বিবাহ সন্ধান অ্যাপ',
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('শেয়ার করা যায়নি: $e')),
+      );
+    }
+  }
               if (user.uid == adminUid) ...[
                 const SizedBox(height: 16),
                 FilledButton.icon(
