@@ -364,6 +364,29 @@ class ContactRequestsPage extends StatelessWidget {
                       const SizedBox(height: 10),
                       Text('আবেদনকারীর হাদীয়া: $contactFee টাকা'),
                       Text('আপনার সম্মতির হাদীয়া: $consentFee টাকা'),
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFF7E5),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0xFFEAD7A5)),
+                        ),
+                        child: const Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(Icons.volunteer_activism,
+                                color: Color(0xFF98702A), size: 20),
+                            SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'হাদীয়ার একটি অংশ দরিদ্র ও অসহায় মানুষের কল্যাণে ব্যয় করা হবে, ইনশাআল্লাহ।',
+                                style: TextStyle(fontSize: 11, height: 1.45),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                       const Divider(),
                       Text(
                         rejected
