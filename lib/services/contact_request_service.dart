@@ -1,6 +1,6 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+
 import 'contact_fee_service.dart';
 
 class ContactRequestService {
@@ -34,12 +34,15 @@ class ContactRequestService {
     final myProfile =
         await _db.collection('biodata').doc(user.uid).get();
 
-    final myAge = myProfile.data()?['age'];
+    if (!myProfile.exists) {
+      throw Exception('আপনার বায়োডাটা পাওয়া যায়নি।');
+    }
+
+    final myData = myProfile.data()!;
+    final myAge = myData['age'];
 
     if (myAge is! int || myAge < 18) {
-      throw Exception(
-        'যোগাযোগের সুবিধা শুধু ১৮ বছর বা তার বেশি বয়সীদের জন্য।',
-      );
+      throw Exception('যোগাযোগের সুবিধা শুধু ১৮ বছর বা তার বেশি বয়সীদের জন্য।');
     }
 
     final myBlock = await _db
@@ -50,9 +53,7 @@ class ContactRequestService {
         .get();
 
     if (myBlock.exists) {
-      throw Exception(
-        'এই সদস্যের সঙ্গে যোগাযোগের অনুরোধ পাঠানো যাচ্ছে না।',
-      );
+      throw Exception('এই সদস্যের সঙ্গে যোগাযোগের অনুরোধ পাঠানো যাচ্ছে না।');
     }
 
     final targetDoc =
@@ -67,52 +68,61 @@ class ContactRequestService {
     final targetAge = targetData['age'];
 
     if (targetAge is! int || targetAge < 18) {
-      throw Exception(
-        '১৮ বছরের কম বয়সী সদস্যের সঙ্গে যোগাযোগের অনুরোধ করা যাবে না।',
-      );
+      throw Exception('১৮ বছরের কম বয়সী সদস্যের সঙ্গে যোগাযোগ করা যাবে না।');
     }
 
-    final profession =
+    final requesterProfession =
+        (myData['profession'] ?? '').toString();
+
+    final targetProfession =
         (targetData['profession'] ?? '').toString();
 
-    final fee = await _feeService.getFee(
-      _feeCategory(profession),
-    );
-
-    final requestId = '${targetUid}_${user.uid}';
-
-    final requestRef =
-        _db.collection('contact_requests').doc(requestId);
-
-    final oldRequest = await requestRef.get();
-
-    if (oldRequest.exists) {
-      final oldStatus = oldRequest.data()?['status'];
-
-      if (oldStatus != 'cancelled') {
-        throw Exception(
-          'এই বায়োডাটায় আগে থেকেই একটি সক্রিয় অনুরোধ রয়েছে।',
-        );
-      }
+    if (requesterProfession.trim().isEmpty) {
+      throw Exception('আপনার বায়োডাটায় পেশা উল্লেখ করুন।');
     }
+
+    final requesterCategory = _feeCategory(requesterProfession);
+
+    // আবেদনকারীর নিজের পেশা অনুযায়ী যোগাযোগের হাদীয়া।
+    final contactFee =
+        await _feeService.getFee(requesterCategory);
+
+    // প্রাপকের নিজের পেশা অনুযায়ী সম্মতির হাদীয়া।
+    final recipientCategory = _feeCategory(targetProfession);
+    final consentFee =
+        await _feeService.getConsentFee(recipientCategory);
+
+    // প্রতিটি আবেদনের জন্য আলাদা ID।
+    final requestRef =
+        _db.collection('contact_requests').doc();
 
     await requestRef.set({
       'requesterUid': user.uid,
       'targetUid': targetUid,
       'targetName': targetData['name'] ?? '',
-      'profession': profession,
-      'fee': fee,
 
-      // শূন্য ফি হলে সরাসরি যাচাইকৃত হিসেবে গণ্য হবে।
-      'paymentStatus': fee == 0 ? 'verified' : 'pending',
+      'requesterProfession': requesterProfession,
+      'requesterCategory': requesterCategory,
+      'targetProfession': targetProfession,
+      'recipientCategory': recipientCategory,
 
-      'paymentMethod': fee == 0 ? 'free' : null,
+      'fee': contactFee,
+      'contactFee': contactFee,
+      'consentFee': consentFee,
+
+      'paymentStatus':
+          contactFee == 0 ? 'verified' : 'pending',
+      'paymentMethod': contactFee == 0 ? 'free' : null,
       'paymentTrxId': null,
 
-      'recipientConsent': false,
+      'consentPaymentStatus':
+          consentFee == 0 ? 'verified' : 'pending',
+      'consentPaymentMethod':
+          consentFee == 0 ? 'free' : null,
+      'consentPaymentTrxId': null,
 
-      // শূন্য ফি হলেও প্রাপকের সম্মতি প্রয়োজন।
-      'status': fee == 0
+      'recipientConsent': false,
+      'status': contactFee == 0
           ? 'awaiting_recipient'
           : 'awaiting_payment',
 
