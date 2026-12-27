@@ -1037,6 +1037,32 @@ class _ProfilePageState extends State<ProfilePage> {
                 icon: const Icon(Icons.block),
                 label: const Text('ব্লক করা সদস্য'),
               ),
+                            const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const SupportChatPage(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.support_agent),
+                label: const Text('এডমিনের সাথে চ্যাট'),
+              ),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const FeedbackPage(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.feedback_outlined),
+                label: const Text('মতামত / অভিযোগ'),
+              ),
               if (user.uid == adminUid) ...[
                 const SizedBox(height: 16),
                 FilledButton.icon(
