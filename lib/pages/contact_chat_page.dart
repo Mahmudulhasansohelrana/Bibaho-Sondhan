@@ -152,7 +152,7 @@ class _ContactChatPageState extends State<ContactChatPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isDirect ? 'চূড়ান্ত যোগাযোগ' : 'এডমিনের মধ্যস্থতায় চ্যাট'),
+        title: Text(_isDirect ? 'সরাসরি যোগাযোগ' : 'অ্যাডমিনের মধ্যস্থতায় চ্যাট'),
       ),
       body: Column(
         children: [
