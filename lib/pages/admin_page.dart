@@ -669,9 +669,12 @@ class _AdminPageState extends State<AdminPage> {
                         'UID: ${data['requesterUid'] ?? 'উল্লেখ নেই'}',
                       ),
                       Text(
-                        'পেশা: ${data['requesterProfession'] ?? 'উল্লেখ নেই'}',
-                      ),
-                      Text('যোগাযোগের হাদীয়া: $contactFee টাকা'),
+  'প্রেরকের পেশা: ${data['requesterProfession'] ?? 'উল্লেখ নেই'}',
+),
+Text(
+  'হাদীয়া নির্ধারণের ক্যাটাগরি: ${data['recipientCategory'] ?? 'উল্লেখ নেই'}',
+),
+Text('প্রাপকের পেশা অনুযায়ী যোগাযোগের হাদীয়া: $contactFee টাকা'),
                       Text(
                         'পেমেন্ট মাধ্যম: ${data['paymentMethod'] ?? 'নেই'}',
                       ),
