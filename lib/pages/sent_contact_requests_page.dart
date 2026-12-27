@@ -4,7 +4,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../services/private_contact_service.dart';
 
 class SentContactRequestsPage extends StatelessWidget {
   const SentContactRequestsPage({super.key});
@@ -281,53 +280,6 @@ class SentContactRequestsPage extends StatelessWidget {
     }
   }
 
-  Future<void> _showPhone(
-    BuildContext context,
-    String targetUid,
-  ) async {
-    try {
-      final phone = await PrivateContactService()
-          .getConsentedPhone(targetUid: targetUid);
-
-      if (!context.mounted) return;
-
-      if (phone == null || phone.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('ফোন নম্বর পাওয়া যায়নি।'),
-          ),
-        );
-        return;
-      }
-
-      showDialog(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: const Text('যোগাযোগের নম্বর'),
-          content: SelectableText(
-            phone,
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('বন্ধ করুন'),
-            ),
-          ],
-        ),
-      );
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('নম্বর দেখা যায়নি: $e')),
-        );
-      }
-    }
-  }
-
   String _paymentText(
     int fee,
     dynamic paymentStatus,
@@ -438,12 +390,6 @@ class SentContactRequestsPage extends StatelessWidget {
 
               final cancelled = status == 'cancelled';
 
-              final canShowPhone = !cancelled &&
-                  !rejected &&
-                  contactVerified &&
-                  consentVerified &&
-                  recipientConsented;
-
               final paymentAlreadySubmitted =
                   data['paymentTrxId'] != null &&
                   data['paymentTrxId'].toString().isNotEmpty;
@@ -551,11 +497,9 @@ class SentContactRequestsPage extends StatelessWidget {
                         'সর্বশেষ অবস্থা: ${_statusText(data)}',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: canShowPhone
-                              ? Colors.green
-                              : cancelled || rejected
-                                  ? Colors.red
-                                  : Colors.orange,
+                          color: cancelled || rejected
+                              ? Colors.red
+                              : Colors.orange,
                         ),
                       ),
 
@@ -573,21 +517,6 @@ class SentContactRequestsPage extends StatelessWidget {
                             label: const Text(
                               'যোগাযোগের হাদীয়া পেমেন্ট করুন',
                             ),
-                          ),
-                        ),
-                      ],
-
-                      if (canShowPhone) ...[
-                        const SizedBox(height: 12),
-                        SizedBox(
-                          width: double.infinity,
-                          child: FilledButton.icon(
-                            onPressed: () => _showPhone(
-                              context,
-                              data['targetUid'].toString(),
-                            ),
-                            icon: const Icon(Icons.phone),
-                            label: const Text('ফোন নম্বর দেখুন'),
                           ),
                         ),
                       ],
