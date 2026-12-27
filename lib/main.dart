@@ -231,7 +231,8 @@ class HomePage extends StatelessWidget {
                 width: 34,
                 height: 34,
                 decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(11)),
-                child: const Icon(Icons.favorite, color: green, size: 21),
+                clipBehavior: Clip.antiAlias,
+                child: Image.asset('app_logo.jpg', fit: BoxFit.cover),
               ),
               const SizedBox(width: 9),
               const Text('বিবাহ সন্ধান', style: TextStyle(fontWeight: FontWeight.bold)),
@@ -320,6 +321,73 @@ class HomePage extends StatelessWidget {
                         ],
                       ),
                     ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0xFFE1EEE6)),
+              ),
+              child: Row(
+                children: [
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'সুন্দর আগামীর শুরু',
+                          style: TextStyle(
+                            color: Color(0xFF174B38),
+                            fontWeight: FontWeight.bold,
+                            fontSize: 17,
+                          ),
+                        ),
+                        SizedBox(height: 6),
+                        Text(
+                          'বিশ্বস্তভাবে পাত্র-পাত্রী খুঁজুন। আপনার পছন্দের বায়োডাটা দেখুন এবং হালাল পথে এগিয়ে চলুন।',
+                          style: TextStyle(
+                            color: Colors.black54,
+                            fontSize: 11,
+                            height: 1.55,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    width: 142,
+                    height: 122,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Positioned(
+                          left: 0,
+                          bottom: 0,
+                          child: Image.asset(
+                            'assets/bibaho_groom_avatar_final.png',
+                            width: 82,
+                            height: 116,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                        Positioned(
+                          right: 0,
+                          bottom: 0,
+                          child: Image.asset(
+                            'assets/bibaho_bride_avatar_final.png',
+                            width: 82,
+                            height: 116,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
