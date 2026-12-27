@@ -26,8 +26,76 @@ class _ContactChatPageState extends State<ContactChatPage> {
   final TextEditingController _controller = TextEditingController();
   final ImagePicker _picker = ImagePicker();
   bool _sending = false;
+  bool _blocked = false;
+  bool _checkingBlock = true;
 
   bool get _isDirect => widget.type == 'direct';
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshBlockStatus();
+  }
+
+  Future<void> _refreshBlockStatus() async {
+    if (!_isDirect) {
+      if (mounted) setState(() { _blocked = false; _checkingBlock = false; });
+      return;
+    }
+    try {
+      final blocked = await _service.isParticipantBlocked(type: widget.type, chatId: widget.chatId);
+      if (mounted) setState(() { _blocked = blocked; _checkingBlock = false; });
+    } catch (_) {
+      if (mounted) setState(() => _checkingBlock = false);
+    }
+  }
+
+  Future<void> _handleChatAction(String action) async {
+    if (action == 'block') {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('সদস্যকে ব্লক করবেন?'),
+          content: const Text('ব্লক করলে আপনাদের মধ্যে নতুন মেসেজ ও ছবি আদান-প্রদান বন্ধ থাকবে। পরে ব্লক তালিকা থেকে আনব্লক করা যাবে।'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('না')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('ব্লক করুন')),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+      try {
+        final otherUid = await _service.otherParticipantUid(type: widget.type, chatId: widget.chatId);
+        await _service.blockParticipant(otherUid: otherUid);
+        if (!mounted) return;
+        setState(() => _blocked = true);
+        _showError('সদস্যকে ব্লক করা হয়েছে।');
+      } catch (e) {
+        _showError('ব্লক করা যায়নি: $e');
+      }
+    } else if (action == 'delete') {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('নিজের চ্যাট মুছে ফেলবেন?'),
+          content: const Text('কথোপকথনটি শুধু আপনার চ্যাট থেকে আড়াল হবে। অন্য সদস্যের চ্যাট বা বার্তা মুছে যাবে না।'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('বাতিল')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('আমার চ্যাট মুছুন')),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+      try {
+        await _service.deleteConversationForMe(type: widget.type, chatId: widget.chatId);
+        if (!mounted) return;
+        setState(() {});
+        _showError('আপনার চ্যাট থেকে পুরোনো কথোপকথন মুছে দেওয়া হয়েছে।');
+      } catch (e) {
+        _showError('চ্যাট মুছতে সমস্যা হয়েছে: $e');
+      }
+    }
+  }
 
   Future<void> _sendText() async {
     if (_sending) return;
@@ -153,6 +221,31 @@ class _ContactChatPageState extends State<ContactChatPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(_isDirect ? 'সরাসরি যোগাযোগ' : 'অ্যাডমিনের মধ্যস্থতায় চ্যাট'),
+        actions: [
+          if (_isDirect)
+            PopupMenuButton<String>(
+              onSelected: _handleChatAction,
+              itemBuilder: (context) => [
+                PopupMenuItem(
+                  value: 'block',
+                  enabled: !_blocked,
+                  child: Row(children: [
+                    const Icon(Icons.block, color: Colors.red),
+                    const SizedBox(width: 8),
+                    Text(_blocked ? 'ইতোমধ্যে ব্লক করা' : 'সদস্যকে ব্লক করুন'),
+                  ]),
+                ),
+                const PopupMenuItem(
+                  value: 'delete',
+                  child: Row(children: [
+                    Icon(Icons.delete_outline),
+                    SizedBox(width: 8),
+                    Text('নিজের চ্যাট মুছুন'),
+                  ]),
+                ),
+              ],
+            ),
+        ],
       ),
       body: Column(
         children: [
@@ -229,7 +322,21 @@ class _ContactChatPageState extends State<ContactChatPage> {
               },
             ),
           ),
+          if (_isDirect && _blocked)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              color: const Color(0xFFFFE8E8),
+              child: const Text(
+                'আপনাদের একজন অন্যজনকে ব্লক করেছেন। নতুন মেসেজ ও ছবি পাঠানো বন্ধ।',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600),
+              ),
+            ),
+          if (_checkingBlock && _isDirect)
+            const LinearProgressIndicator(minHeight: 2),
           if (_sending) const LinearProgressIndicator(minHeight: 2),
+          if (!_blocked)
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
