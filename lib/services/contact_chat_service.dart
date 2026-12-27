@@ -80,6 +80,79 @@ class ContactChatService {
     return chatId;
   }
 
+  Future<String> otherParticipantUid({
+    required String type,
+    required String chatId,
+  }) async {
+    _validateType(type);
+    final uid = _uid;
+    final chat = await _db
+        .collection(type == 'direct' ? 'direct_chats' : 'mediation_chats')
+        .doc(chatId)
+        .get();
+    if (!chat.exists || chat.data()?['status'] != 'active') {
+      throw Exception('এই চ্যাটটি সক্রিয় নয়।');
+    }
+    final data = chat.data()!;
+    if (type == 'direct') {
+      final requester = data['requesterUid']?.toString() ?? '';
+      final target = data['targetUid']?.toString() ?? '';
+      if (uid != requester && uid != target) {
+        throw Exception('এই চ্যাটে আপনার প্রবেশের অনুমতি নেই।');
+      }
+      return uid == requester ? target : requester;
+    }
+    final participants = List<String>.from(data['participants'] ?? []);
+    if (!participants.contains(uid)) {
+      throw Exception('এই চ্যাটে আপনার প্রবেশের অনুমতি নেই।');
+    }
+    return participants.firstWhere(
+      (participant) => participant != uid && participant != adminUid,
+      orElse: () => '',
+    );
+  }
+
+  Future<bool> isBlockedBetween({
+    required String otherUid,
+  }) async {
+    final uid = _uid;
+    if (otherUid.isEmpty || otherUid == adminUid) return false;
+    final ownBlock = await _db.collection('users').doc(uid)
+        .collection('blocked').doc(otherUid).get();
+    final theirBlock = await _db.collection('users').doc(otherUid)
+        .collection('blocked').doc(uid).get();
+    return ownBlock.exists || theirBlock.exists;
+  }
+
+  Future<void> blockParticipant({
+    required String otherUid,
+  }) async {
+    final uid = _uid;
+    if (otherUid.isEmpty || otherUid == uid || otherUid == adminUid) {
+      throw Exception('এই সদস্যকে ব্লক করা যাবে না।');
+    }
+    await _db.collection('users').doc(uid)
+        .collection('blocked').doc(otherUid).set({
+      'blockedUid': otherUid,
+      'source': 'direct_chat',
+      'createdAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  Future<void> unblockParticipant({
+    required String otherUid,
+  }) async {
+    final uid = _uid;
+    await _db.collection('users').doc(uid)
+        .collection('blocked').doc(otherUid).delete();
+  }
+
+  Future<void> _ensureNotBlocked(String otherUid) async {
+    if (await isBlockedBetween(otherUid: otherUid)) {
+      throw Exception('আপনাদের একজন অন্যজনকে ব্লক করেছেন। মেসেজ পাঠানো বন্ধ।');
+    }
+  }
+
   Future<void> sendText({
     required String type,
     required String chatId,
@@ -110,6 +183,10 @@ class ContactChatService {
     if (type == 'direct' && uid == adminUid) {
       throw Exception('সরাসরি ব্যক্তিগত চ্যাটে অ্যাডমিন প্রবেশ করতে পারবেন না।');
     }
+    final otherUid = type == 'direct'
+        ? (data?['requesterUid'] == uid ? data?['targetUid'] : data?['requesterUid'])?.toString() ?? ''
+        : participants.firstWhere((p) => p != uid && p != adminUid, orElse: () => '');
+    if (type == 'direct') await _ensureNotBlocked(otherUid);
 
     await _messages(type, chatId).add({
       'senderUid': uid,
@@ -147,6 +224,10 @@ class ContactChatService {
         (type == 'direct' && uid == adminUid)) {
       throw Exception('এই চ্যাটে ছবি পাঠানোর অনুমতি নেই।');
     }
+    final otherUid = type == 'direct'
+        ? (data?['requesterUid'] == uid ? data?['targetUid'] : data?['requesterUid'])?.toString() ?? ''
+        : participants.firstWhere((p) => p != uid && p != adminUid, orElse: () => '');
+    if (type == 'direct') await _ensureNotBlocked(otherUid);
 
     final bytes = await image.readAsBytes();
     if (bytes.isEmpty || bytes.length > maxImageBytes) {
