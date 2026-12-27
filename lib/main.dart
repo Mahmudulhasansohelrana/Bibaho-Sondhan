@@ -22,6 +22,7 @@ import 'pages/favorites_page.dart';
 import 'pages/my_biodata_page.dart';
 import 'pages/contact_requests_page.dart';
 import 'pages/sent_contact_requests_page.dart';
+import 'pages/direct_contact_page.dart';
 import 'pages/blocked_users_page.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -1191,6 +1192,19 @@ class _ProfilePageState extends State<ProfilePage> {
                 },
                 icon: const Icon(Icons.send),
                 label: const Text('আমার পাঠানো অনুরোধ'),
+              ),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const DirectContactPage(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.chat),
+                label: const Text('সরাসরি যোগাযোগ'),
               ),
               const SizedBox(height: 12),
               FilledButton.icon(
