@@ -120,8 +120,8 @@ class ContactRequestService {
       'paymentMethod': contactFee == 0 ? 'free' : null,
       'paymentTrxId': null,
 
-      'consentPaymentStatus': 'not_required',
-      'consentPaymentMethod': 'not_required',
+      'consentPaymentStatus': 'verified',
+      'consentPaymentMethod': 'free',
       'consentPaymentTrxId': null,
 
       'recipientConsent': false,
