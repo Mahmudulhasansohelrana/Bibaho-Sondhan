@@ -9,15 +9,12 @@ class DirectContactAdminSection extends StatelessWidget {
 
   static const String adminUid = 'EHNdVKDFHIWyTvMgZ1AGAzz5OAn2';
 
-  Future<void> _verify(BuildContext context, String requestId, String uid) async {
+  Future<void> _verify(BuildContext context, String requestId) async {
     try {
-      await DirectContactService().verifyPayment(
-        requestId: requestId,
-        memberUid: uid,
-      );
+      await DirectContactService().verifyPayment(requestId: requestId);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('পেমেন্ট যাচাই সম্পন্ন হয়েছে।')),
+          const SnackBar(content: Text('আবেদনকারীর পেমেন্ট যাচাই সম্পন্ন হয়েছে।')),
         );
       }
     } catch (e) {
@@ -46,18 +43,10 @@ class DirectContactAdminSection extends StatelessWidget {
     }
   }
 
-  String _status(dynamic value) {
-    if (value == 'verified') return 'যাচাই সম্পন্ন';
-    if (value == 'payment_submitted') return 'যাচাই অপেক্ষমাণ';
-    return 'পেমেন্ট বাকি';
-  }
-
   @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
-    if (user == null || user.uid != adminUid) {
-      return const SizedBox.shrink();
-    }
+    if (user == null || user.uid != adminUid) return const SizedBox.shrink();
 
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       stream: FirebaseFirestore.instance
@@ -92,13 +81,10 @@ class DirectContactAdminSection extends StatelessWidget {
               ),
             ...docs.map((doc) {
               final data = doc.data();
-              final requesterStatus = data['requesterPaymentStatus'];
-              final targetStatus = data['targetPaymentStatus'];
-              final requesterTrx = data['requesterPaymentTrxId']?.toString() ?? '';
-              final targetTrx = data['targetPaymentTrxId']?.toString() ?? '';
+              final paymentStatus = data['paymentStatus'];
+              final trx = data['paymentTrxId']?.toString() ?? '';
               final fee = data['fee'] is num ? (data['fee'] as num).toInt() : 0;
-              final bothVerified = requesterStatus == 'verified' &&
-                  targetStatus == 'verified';
+              final consent = data['recipientConsent'] == true;
               final active = data['status'] == 'active';
 
               return Card(
@@ -110,47 +96,32 @@ class DirectContactAdminSection extends StatelessWidget {
                     children: [
                       Text('আবেদন আইডি: ${doc.id}',
                           style: const TextStyle(fontWeight: FontWeight.bold)),
-                      Text('হাদীয়া: $fee টাকা (প্রতি সদস্য)'),
-                      const Divider(),
                       Text('আবেদনকারী: ${data['requesterName'] ?? 'তথ্য নেই'}'),
-                      Text('UID: ${data['requesterUid'] ?? ''}'),
-                      Text('পেমেন্ট: ${_status(requesterStatus)}'),
-                      Text('মাধ্যম: ${data['requesterPaymentMethod'] ?? 'নেই'}'),
-                      SelectableText('TrxID: ${requesterTrx.isEmpty ? 'নেই' : requesterTrx}'),
-                      if (requesterStatus == 'payment_submitted' && requesterTrx.isNotEmpty)
+                      Text('আবেদনকারীর UID: ${data['requesterUid'] ?? ''}'),
+                      Text('আবেদনকারীর পেশা: ${data['requesterCategory'] ?? ''}'),
+                      Text('হাদীয়া: $fee টাকা'),
+                      Text('পেমেন্ট অবস্থা: ${paymentStatus == 'verified' ? 'যাচাই সম্পন্ন' : paymentStatus == 'payment_submitted' ? 'যাচাই অপেক্ষমাণ' : fee == 0 ? 'বিনামূল্যে' : 'পেমেন্ট বাকি'}'),
+                      Text('পেমেন্ট মাধ্যম: ${data['paymentMethod'] ?? 'নেই'}'),
+                      SelectableText('TrxID: ${trx.isEmpty ? 'নেই' : trx}'),
+                      if (paymentStatus == 'payment_submitted' && trx.isNotEmpty)
                         SizedBox(
                           width: double.infinity,
                           child: OutlinedButton.icon(
-                            onPressed: () => _verify(
-                              context, doc.id, data['requesterUid'].toString(),
-                            ),
+                            onPressed: () => _verify(context, doc.id),
                             icon: const Icon(Icons.verified),
                             label: const Text('আবেদনকারীর পেমেন্ট যাচাই করুন'),
                           ),
                         ),
                       const Divider(),
                       Text('প্রাপক: ${data['targetName'] ?? 'তথ্য নেই'}'),
-                      Text('UID: ${data['targetUid'] ?? ''}'),
-                      Text('পেমেন্ট: ${_status(targetStatus)}'),
-                      Text('মাধ্যম: ${data['targetPaymentMethod'] ?? 'নেই'}'),
-                      SelectableText('TrxID: ${targetTrx.isEmpty ? 'নেই' : targetTrx}'),
-                      if (targetStatus == 'payment_submitted' && targetTrx.isNotEmpty)
-                        SizedBox(
-                          width: double.infinity,
-                          child: OutlinedButton.icon(
-                            onPressed: () => _verify(
-                              context, doc.id, data['targetUid'].toString(),
-                            ),
-                            icon: const Icon(Icons.verified_user),
-                            label: const Text('প্রাপকের পেমেন্ট যাচাই করুন'),
-                          ),
-                        ),
+                      Text('প্রাপকের UID: ${data['targetUid'] ?? ''}'),
+                      Text('প্রাপকের সম্মতি: ${data['recipientRejected'] == true ? 'প্রত্যাখ্যান' : consent ? 'সম্মতি দিয়েছেন' : 'অপেক্ষমাণ'}'),
                       const Divider(),
                       Text('আবেদনের অবস্থা: ${data['status'] ?? 'তথ্য নেই'}'),
                       if (active)
                         const Text('সরাসরি যোগাযোগ চালু আছে।',
                             style: TextStyle(color: Colors.green, fontWeight: FontWeight.bold))
-                      else if (bothVerified)
+                      else if (consent && paymentStatus == 'verified')
                         SizedBox(
                           width: double.infinity,
                           child: FilledButton.icon(
@@ -160,7 +131,7 @@ class DirectContactAdminSection extends StatelessWidget {
                           ),
                         )
                       else
-                        const Text('উভয় পক্ষের পেমেন্ট যাচাই হলে চালু করা যাবে।'),
+                        const Text('আবেদনকারীর পেমেন্ট যাচাই ও প্রাপকের সম্মতি সম্পন্ন হলে চালু করা যাবে।'),
                     ],
                   ),
                 ),
