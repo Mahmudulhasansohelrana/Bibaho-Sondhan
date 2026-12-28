@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'pages/support_chat_page.dart';
 import 'pages/feedback_page.dart';
 import 'pages/activities_page.dart';
@@ -231,8 +230,6 @@ class HomePage extends StatelessWidget {
   final ValueChanged<int>? onNavigate;
   const HomePage({super.key, this.onNavigate});
 
-  static const String _coupleImage = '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';
-
   Future<void> _showNotificationToken(BuildContext context) async {
     try {
       final token = await NotificationService.getToken();
@@ -352,11 +349,30 @@ class HomePage extends StatelessWidget {
             top: 73,
             width: width * .55,
             height: 207,
-            child: Image.memory(
-              base64Decode(_coupleImage),
-              fit: BoxFit.contain,
+            child: Stack(
               alignment: Alignment.bottomRight,
-              gaplessPlayback: true,
+              children: [
+                Positioned(
+                  left: 0,
+                  bottom: 0,
+                  width: width * .36,
+                  height: width * .36,
+                  child: Image.asset(
+                    'assets/bibaho_groom_avatar_final.png',
+                    fit: BoxFit.contain,
+                  ),
+                ),
+                Positioned(
+                  right: 0,
+                  bottom: 0,
+                  width: width * .36,
+                  height: width * .36,
+                  child: Image.asset(
+                    'assets/bibaho_bride_avatar_final.png',
+                    fit: BoxFit.contain,
+                  ),
+                ),
+              ],
             ),
           ),
           Positioned(
