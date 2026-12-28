@@ -45,14 +45,10 @@ class DirectContactService {
     if (requesterProfession.isEmpty) throw Exception('আপনার বায়োডাটায় পেশা উল্লেখ করুন।');
     if (targetProfession.isEmpty) throw Exception('প্রাপকের বায়োডাটায় পেশা উল্লেখ নেই।');
 
-    final blockedByMe = await _db.collection('users').doc(user.uid)
-        .collection('blocked').doc(targetUid).get();
-    final blockedByTarget = await _db.collection('users').doc(targetUid)
-        .collection('blocked').doc(user.uid).get();
-    if (blockedByMe.exists || blockedByTarget.exists) {
-      throw Exception('এই সদস্যের সঙ্গে যোগাযোগ করা যাচ্ছে না।');
-    }
-
+    // ব্লক-নিয়ম Firestore Security Rules-এর notBlocked() দিয়ে
+    // উভয় দিক থেকে যাচাই হয়। অন্য সদস্যের private blocked তালিকা
+    // ক্লায়েন্ট থেকে পড়ার চেষ্টা করলে permission-denied হয়।
+    
     final existing = await _requests
         .where('requesterUid', isEqualTo: user.uid)
         .where('targetUid', isEqualTo: targetUid)
