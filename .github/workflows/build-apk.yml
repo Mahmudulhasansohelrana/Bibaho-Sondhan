@@ -15,44 +15,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Create combined couple illustration
+      - name: Restore approved couple illustration
         run: |
-          sudo apt-get update
-          sudo apt-get install -y python3-pil
           python3 - <<'PY'
-          from PIL import Image, ImageDraw
+          import base64
           from pathlib import Path
 
-          groom_path = Path("assets/bibaho_groom_avatar_final.png")
-          bride_path = Path("assets/bibaho_bride_avatar_final.png")
-          output_path = Path("assets/bibaho_couple_illustration.png")
-
-          if not groom_path.is_file() or not bride_path.is_file():
-              raise SystemExit("Couple source illustrations are missing")
-
-          def prepare(path):
-              image = Image.open(path).convert("RGBA")
-              side = min(image.size)
-              left = (image.width - side) // 2
-              top = (image.height - side) // 2
-              image = image.crop((left, top, left + side, top + side))
-              image = image.resize((600, 600), Image.Resampling.LANCZOS)
-
-              scale = 3
-              mask_large = Image.new("L", (600 * scale, 600 * scale), 0)
-              draw = ImageDraw.Draw(mask_large)
-              draw.ellipse((1, 1, 600 * scale - 2, 600 * scale - 2), fill=255)
-              mask = mask_large.resize((600, 600), Image.Resampling.LANCZOS)
-              image.putalpha(mask)
-              return image
-
-          groom = prepare(groom_path)
-          bride = prepare(bride_path)
-          canvas = Image.new("RGBA", (1020, 620), (0, 0, 0, 0))
-          canvas.alpha_composite(groom, (0, 10))
-          canvas.alpha_composite(bride, (420, 10))
-          canvas.save(output_path, "PNG", optimize=True)
-          print(f"Created {output_path} ({output_path.stat().st_size} bytes)")
+          source = Path("assets/bibaho_couple_illustration.jpg.b64")
+          output = Path("assets/bibaho_couple_illustration.jpg")
+          if not source.is_file():
+              raise SystemExit("Approved couple illustration source is missing")
+          data = base64.b64decode(source.read_text().strip(), validate=True)
+          if not data.startswith(b"\\xff\\xd8\\xff"):
+              raise SystemExit("Approved illustration is not a valid JPEG")
+          output.write_bytes(data)
+          print(f"Restored {output} ({len(data)} bytes)")
           PY
 
       - name: Setup Java
