@@ -1150,7 +1150,7 @@ class _HomeTemplateSettingsSectionState extends State<HomeTemplateSettingsSectio
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.image_outlined),
-                label: Text(_uploading ? 'আপলোড হচ্ছে...' : 'গ্যালারি থেকে টেমপ্লেট আপলোড করুন'),
+                label: Text(_uploading ? 'আপলোড হচ্ছে...' : 'ফাইল থেকে টেমপ্লেট আপলোড করুন'),
               ),
             ),
           ],
