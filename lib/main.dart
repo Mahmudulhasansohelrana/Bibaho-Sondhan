@@ -23,6 +23,7 @@ import 'pages/my_biodata_page.dart';
 import 'pages/contact_requests_page.dart';
 import 'pages/sent_contact_requests_page.dart';
 import 'pages/direct_contact_page.dart';
+import 'pages/payment_menu_page.dart';
 import 'pages/blocked_users_page.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -110,6 +111,23 @@ class _MainShellState extends State<MainShell> {
   int index = 0;
 
   @override
+  void initState() {
+    super.initState();
+    PaymentMenuPage.selectedRequest.addListener(_handlePaymentNavigation);
+  }
+
+  void _handlePaymentNavigation() {
+    if (!mounted) return;
+    setState(() => index = 5);
+  }
+
+  @override
+  void dispose() {
+    PaymentMenuPage.selectedRequest.removeListener(_handlePaymentNavigation);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final pages = [
       const HomePage(),
@@ -117,6 +135,7 @@ class _MainShellState extends State<MainShell> {
       const BiodataFormPage(),
       const FavoritesPage(),
       const ProfilePage(),
+      const PaymentMenuPage(),
     ];
 
     return WillPopScope(
@@ -154,6 +173,10 @@ class _MainShellState extends State<MainShell> {
             NavigationDestination(
               icon: Icon(Icons.person_outline),
               label: 'প্রোফাইল',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.payment),
+              label: 'পেমেন্ট',
             ),
           ],
         ),
