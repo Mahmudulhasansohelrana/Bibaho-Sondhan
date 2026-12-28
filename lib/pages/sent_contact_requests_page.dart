@@ -173,6 +173,7 @@ class SentContactRequestsPage extends StatelessWidget {
         }
 
         await ref.update({
+          'paymentStatus': 'payment_submitted',
           'paymentMethod': method,
           'paymentTrxId': trxController.text.trim(),
           'paymentSubmittedAt': FieldValue.serverTimestamp(),
