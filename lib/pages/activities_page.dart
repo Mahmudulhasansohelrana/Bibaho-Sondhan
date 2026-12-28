@@ -8,18 +8,43 @@ class ActivitiesSection extends StatelessWidget {
   const ActivitiesSection({super.key});
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Expanded(child: _activity(context, Icons.menu_book_rounded, 'ইসলামিক\nপরামর্শ', const _InfoPage(kind: 0))),
-      _divider(),
-      Expanded(child: _activity(context, Icons.groups_rounded, 'সচেতনতা\nমূলক বার্তা', const _InfoPage(kind: 1))),
-      _divider(),
-      Expanded(child: _activity(context, Icons.support_agent_rounded, 'সহায়তা\nকেন্দ্র', null)),
-      _divider(),
-      Expanded(child: _activity(context, Icons.balance_rounded, 'নিয়ম ও\nশর্তাবলী', const _InfoPage(kind: 2))),
-    ],
-  );
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final activities = <Widget>[
+          _activity(context, Icons.menu_book_rounded, 'ইসলামিক\nপরামর্শ', const _InfoPage(kind: 0), compact: true),
+          _activity(context, Icons.groups_rounded, 'সচেতনতামূলক\nবার্তা', const _InfoPage(kind: 1), compact: true),
+          _activity(context, Icons.support_agent_rounded, 'সহায়তা\nকেন্দ্র', null, compact: true),
+          _activity(context, Icons.balance_rounded, 'নিয়ম ও\nশর্তাবলী', const _InfoPage(kind: 2), compact: true),
+        ];
+
+        if (constraints.maxWidth < 440) {
+          return GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 7,
+            crossAxisSpacing: 7,
+            childAspectRatio: 1.75,
+            children: activities,
+          );
+        }
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: _activity(context, Icons.menu_book_rounded, 'ইসলামিক\\nপরামর্শ', const _InfoPage(kind: 0))),
+            _divider(),
+            Expanded(child: _activity(context, Icons.groups_rounded, 'সচেতনতামূলক\\nবার্তা', const _InfoPage(kind: 1))),
+            _divider(),
+            Expanded(child: _activity(context, Icons.support_agent_rounded, 'সহায়তা\\nকেন্দ্র', null)),
+            _divider(),
+            Expanded(child: _activity(context, Icons.balance_rounded, 'নিয়ম ও\\nশর্তাবলী', const _InfoPage(kind: 2))),
+          ],
+        );
+      },
+    );
+  }
 
   Widget _divider() => Container(
     width: 1.2,
@@ -28,10 +53,18 @@ class ActivitiesSection extends StatelessWidget {
     color: const Color(0xFF39B96C),
   );
 
-  Widget _activity(BuildContext context, IconData icon, String title, Widget? page) =>
+  Widget _activity(
+    BuildContext context,
+    IconData icon,
+    String title,
+    Widget? page, {
+    bool compact = false,
+  }) =>
     Material(
-      color: Colors.white,
+      color: compact ? const Color(0xFFF4FBF6) : Colors.white,
+      borderRadius: BorderRadius.circular(compact ? 13 : 0),
       child: InkWell(
+        borderRadius: BorderRadius.circular(compact ? 13 : 0),
         onTap: () {
           if (page != null) {
             Navigator.push(context, MaterialPageRoute(builder: (_) => page));
@@ -81,20 +114,30 @@ class ActivitiesSection extends StatelessWidget {
             );
           }
         },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 5),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(compact ? 13 : 0),
+            border: compact
+                ? Border.all(color: const Color(0xFFD5EBDD))
+                : null,
+          ),
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 7 : 1,
+            vertical: compact ? 8 : 5,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, color: _green, size: 39),
-              const SizedBox(height: 7),
+              Icon(icon, color: _green, size: compact ? 31 : 39),
+              SizedBox(height: compact ? 4 : 7),
               Text(
                 title,
                 textAlign: TextAlign.center,
                 maxLines: 2,
-                style: const TextStyle(
-                  color: Color(0xFF171717),
-                  fontSize: 12,
+                style: TextStyle(
+                  color: const Color(0xFF171717),
+                  fontSize: compact ? 11 : 12,
                   height: 1.15,
                   fontWeight: FontWeight.w800,
                 ),
