@@ -413,6 +413,14 @@ class HomePage extends StatelessWidget {
               ),
               // Tap areas follow the approved full-screen template layout.
               hotspot(
+                left: 0.83, top: 0.055, widthFactor: 0.08, heightFactor: 0.055,
+                onTap: () => _showNotificationToken(context),
+              ),
+              hotspot(
+                left: 0.93, top: 0.055, widthFactor: 0.06, heightFactor: 0.055,
+                onTap: () => _shareApp(context),
+              ),
+              hotspot(
                 left: 0.04, top: 0.36, widthFactor: 0.45, heightFactor: 0.105,
                 onTap: () => Navigator.of(context).push(MaterialPageRoute(
                   builder: (_) => const FirebaseSearchPage(initialGender: 'পাত্র'),
