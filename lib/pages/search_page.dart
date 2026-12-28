@@ -340,7 +340,7 @@ class _FirebaseSearchPageState extends State<FirebaseSearchPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('পাত্র-পাত্রীর অনুসন্ধান'),
+        title: Text(gender == 'পাত্র' ? 'পাত্র খুঁজুন' : 'পাত্রী খুঁজুন'),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
