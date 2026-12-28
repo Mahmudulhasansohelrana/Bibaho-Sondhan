@@ -6,6 +6,9 @@ import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../services/cloudinary_service.dart';
 
 import '../services/contact_fee_service.dart';
 import 'direct_contact_admin_section.dart';
@@ -855,6 +858,7 @@ Text('প্রাপকের পেশা অনুযায়ী যোগা�
         padding: const EdgeInsets.all(12),
         children: [
           downloadStatsSection(),
+          const HomeTemplateSettingsSection(),
           const ContactFeeSettingsSection(),
           biodataSection(context),
           approvedBiodataSection(context),
@@ -1017,6 +1021,133 @@ class AccountDeletionRequestsSection extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+class HomeTemplateSettingsSection extends StatefulWidget {
+  const HomeTemplateSettingsSection({super.key});
+
+  @override
+  State<HomeTemplateSettingsSection> createState() => _HomeTemplateSettingsSectionState();
+}
+
+class _HomeTemplateSettingsSectionState extends State<HomeTemplateSettingsSection> {
+  final ImagePicker _picker = ImagePicker();
+  final CloudinaryService _cloudinary = CloudinaryService();
+  bool _uploading = false;
+
+  Future<void> _chooseAndUpload() async {
+    try {
+      final picked = await _picker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 88,
+      );
+      if (picked == null || !mounted) return;
+
+      final size = await picked.length();
+      if (size > 5 * 1024 * 1024) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('টেমপ্লেট ছবির আকার ৫ MB-এর বেশি।')),
+        );
+        return;
+      }
+
+      setState(() => _uploading = true);
+      final imageUrl = await _cloudinary.uploadHomeTemplateImage(picked.path);
+      await FirebaseFirestore.instance
+          .collection('settings')
+          .doc('homepage_template')
+          .set({
+        'imageUrl': imageUrl,
+        'updatedAt': FieldValue.serverTimestamp(),
+        'updatedBy': FirebaseAuth.instance.currentUser!.uid,
+      });
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('হোমপেজের টেমপ্লেট আপলোড ও সংরক্ষণ হয়েছে।')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('টেমপ্লেট আপলোড করা যায়নি: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _uploading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 14),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'হোমপেজের ডিজাইন টেমপ্লেট',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 5),
+            const Text(
+              'গ্যালারি থেকে JPG, PNG অথবা WebP ছবি নির্বাচন করুন। সর্বোচ্চ ৫ MB। নতুন টেমপ্লেট সংরক্ষিত হলে সদস্যদের হোমপেজে দেখানো হবে।',
+              style: TextStyle(fontSize: 12, color: Colors.black54),
+            ),
+            const SizedBox(height: 12),
+            StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+              stream: FirebaseFirestore.instance
+                  .collection('settings')
+                  .doc('homepage_template')
+                  .snapshots(),
+              builder: (context, snapshot) {
+                final url = snapshot.data?.data()?['imageUrl']?.toString();
+                if (url == null || url.isEmpty) {
+                  return Container(
+                    height: 90,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF1F7F2),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Text('এখনো কোনো হোমপেজ টেমপ্লেট আপলোড করা হয়নি।'),
+                  );
+                }
+                return ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.network(
+                    url,
+                    height: 180,
+                    width: double.infinity,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => const Padding(
+                      padding: EdgeInsets.all(12),
+                      child: Text('বর্তমান টেমপ্লেট প্রিভিউ লোড করা যায়নি।'),
+                    ),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: _uploading ? null : _chooseAndUpload,
+                icon: _uploading
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.image_outlined),
+                label: Text(_uploading ? 'আপলোড হচ্ছে...' : 'গ্যালারি থেকে টেমপ্লেট আপলোড করুন'),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
