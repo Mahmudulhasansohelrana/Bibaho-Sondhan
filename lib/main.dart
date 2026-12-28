@@ -538,10 +538,10 @@ class HomePage extends StatelessWidget {
         ),
         const SizedBox(height: 13),
 
-        // Hadith banner styled after the approved reference
+        // Hadith banner: complete narration about marriage and fasting
         Container(
-          height: 82,
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+          constraints: const BoxConstraints(minHeight: 112),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
               colors: [Color(0xFFFFEFCB), Color(0xFFFFF9E8), Color(0xFFFFEFCB)],
@@ -551,7 +551,7 @@ class HomePage extends StatelessWidget {
           ),
           child: Row(
             children: [
-              const Icon(Icons.menu_book_rounded, color: Color(0xFF98702A), size: 42),
+              const Icon(Icons.menu_book_rounded, color: Color(0xFF98702A), size: 36),
               const SizedBox(width: 5),
               Expanded(
                 child: Column(
@@ -563,20 +563,28 @@ class HomePage extends StatelessWidget {
                       child: const Text('হাদিস শরিফ',
                         style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
                     ),
-                    const SizedBox(height: 4),
-                    const Text('“নিকাহই আমার সুন্নাত; যে আমার সুন্নাতকে অনুসরণ করবে, সে আমার অন্তর্ভুক্ত।”',
+                    const SizedBox(height: 5),
+                    const Text(
+                      '“হে যুবসমাজ! তোমাদের মধ্যে যে বিবাহের সামর্থ্য রাখে, সে যেন বিবাহ করে। কেননা এটি দৃষ্টিকে সংযত রাখে এবং লজ্জাস্থানকে হেফাজত করে। আর যে সামর্থ্য রাখে না, সে যেন রোজা রাখে; কারণ রোজা তার জন্য ঢালস্বরূপ।”',
                       textAlign: TextAlign.center,
-                      maxLines: 2,
-                      style: TextStyle(color: Color(0xFF174B38), fontSize: 10, height: 1.15, fontWeight: FontWeight.w900)),
-                    const SizedBox(height: 2),
-                    const Text('(সহিহ বুখারি: ৫০৬৬, সহিহ মুসলিম: ১৪০০)',
+                      style: TextStyle(
+                        color: Color(0xFF174B38),
+                        fontSize: 10,
+                        height: 1.25,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    const Text(
+                      '(সহিহ বুখারি: ৫০৬৬; সহিহ মুসলিম: ১৪০০)',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Color(0xFF59451F), fontSize: 8, fontWeight: FontWeight.w700)),
+                      style: TextStyle(color: Color(0xFF59451F), fontSize: 8, fontWeight: FontWeight.w700),
+                    ),
                   ],
                 ),
               ),
               const SizedBox(width: 4),
-              const Icon(Icons.lightbulb_outline, color: Color(0xFF98702A), size: 27),
+              const Icon(Icons.lightbulb_outline, color: Color(0xFF98702A), size: 24),
             ],
           ),
         ),
