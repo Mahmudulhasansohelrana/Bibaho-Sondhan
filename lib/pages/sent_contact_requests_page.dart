@@ -259,9 +259,9 @@ class SentContactRequestsPage extends StatelessWidget {
         throw Exception('এই আবেদনটি এখন আর বাতিল করা যাবে না।');
       }
 
+      // Firestore Rules allow the requester to change only status and updatedAt.
       await ref.update({
         'status': 'cancelled',
-        'cancelledAt': FieldValue.serverTimestamp(),
         'updatedAt': FieldValue.serverTimestamp(),
       });
 
