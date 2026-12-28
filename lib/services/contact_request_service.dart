@@ -16,7 +16,7 @@ class ContactRequestService {
     return 'বেকার';
   }
 
-  Future<void> sendRequest({required String targetUid}) async {
+  Future<String> sendRequest({required String targetUid}) async {
     final user = _auth.currentUser;
     if (user == null) throw Exception('প্রথমে লগইন করুন।');
     if (user.uid == targetUid) {
@@ -81,6 +81,44 @@ class ContactRequestService {
       'recipientConsent': false,
       'status': contactFee == 0 ? 'awaiting_recipient' : 'awaiting_payment',
       'createdAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+    return requestId;
+  }
+
+  Future<void> submitPayment({
+    required String requestId,
+    required String method,
+    required String trxId,
+  }) async {
+    final user = _auth.currentUser;
+    if (user == null) throw Exception('প্রথমে লগইন করুন।');
+    final cleanTrx = trxId.trim();
+    if (cleanTrx.isEmpty) throw Exception('TrxID লিখুন।');
+
+    final ref = _db.collection('contact_requests').doc(requestId);
+    final doc = await ref.get();
+    if (!doc.exists) throw Exception('যোগাযোগের আবেদন পাওয়া যায়নি।');
+    final data = doc.data()!;
+    if (data['requesterUid'] != user.uid) {
+      throw Exception('শুধু আবেদনকারী নিজের পেমেন্ট জমা দিতে পারবেন।');
+    }
+    if (data['status'] == 'cancelled' || data['status'] == 'rejected') {
+      throw Exception('এই আবেদনটির পেমেন্ট জমা দেওয়া যাবে না।');
+    }
+    if (data['paymentStatus'] == 'verified' ||
+        (data['paymentTrxId'] ?? '').toString().isNotEmpty) {
+      throw Exception('এই পেমেন্টের তথ্য ইতোমধ্যে জমা হয়েছে।');
+    }
+    final fee = data['fee'] is num ? (data['fee'] as num).toInt() : 0;
+    if (fee <= 0) throw Exception('এই আবেদনে পেমেন্ট প্রয়োজন নেই।');
+
+    await ref.update({
+      'paymentStatus': 'payment_submitted',
+      'paymentMethod': method,
+      'paymentTrxId': cleanTrx,
+      'paymentSubmittedAt': FieldValue.serverTimestamp(),
+      'status': 'payment_submitted',
       'updatedAt': FieldValue.serverTimestamp(),
     });
   }
