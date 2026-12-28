@@ -228,6 +228,18 @@ class HomePage extends StatelessWidget {
     }
   }
 
+  Future<void> _shareApp(BuildContext context) async {
+    const message = 'বিবাহ সন্ধান — হালাল পন্থায় নতুন সম্পর্কের সন্ধানে।\nhttps://tinyurl.com/4rau5xju';
+    try {
+      await SharePlus.instance.share(ShareParams(text: message));
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('শেয়ার করা যায়নি: $e')),
+      );
+    }
+  }
+
   Widget _sectionTitle(String title, String subtitle) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 11),
@@ -264,20 +276,20 @@ class HomePage extends StatelessWidget {
             ),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 13),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 17),
             child: Row(
               children: [
-                Icon(icon, color: Colors.white, size: 29),
+                Icon(icon, color: Colors.white, size: 36),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
+                        style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 3),
                       Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white, fontSize: 10, height: 1.2)),
+                        style: const TextStyle(color: Colors.white, fontSize: 11, height: 1.2)),
                     ],
                   ),
                 ),
@@ -317,12 +329,13 @@ class HomePage extends StatelessWidget {
     backgroundColor: const Color(0xFFF7FAF7),
     appBar: AppBar(
       elevation: 0,
+      toolbarHeight: 82,
       titleSpacing: 12,
       title: Row(
         children: [
           Container(
-            width: 42,
-            height: 42,
+            width: 56,
+            height: 56,
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(13)),
             clipBehavior: Clip.antiAlias,
             child: Image.asset('app_logo.jpg', fit: BoxFit.cover),
@@ -333,10 +346,10 @@ class HomePage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('বিবাহ সন্ধান', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 19)),
+                Text('বিবাহ সন্ধান', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 25)), 
                 Text('হালাল পন্থায় নতুন সম্পর্কের সন্ধানে',
                   maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: Color(0xFFFFE77A), fontSize: 10, fontWeight: FontWeight.w600)),
+                  style: TextStyle(color: Color(0xFFFFE77A), fontSize: 12, fontWeight: FontWeight.w700)),
               ],
             ),
           ),
@@ -347,6 +360,19 @@ class HomePage extends StatelessWidget {
           tooltip: 'নোটিফিকেশন',
           icon: const Icon(Icons.notifications_none_rounded, size: 27),
           onPressed: () => _showNotificationToken(context),
+        ),
+        PopupMenuButton<String>(
+          tooltip: 'আরও অপশন',
+          onSelected: (value) {
+            if (value == 'share') _shareApp(context);
+          },
+          itemBuilder: (context) => const [
+            PopupMenuItem(value: 'share', child: Row(children: [
+              Icon(Icons.share_rounded, size: 20),
+              SizedBox(width: 10),
+              Text('অ্যাপ শেয়ার করুন'),
+            ])),
+          ],
         ),
       ],
     ),
@@ -366,7 +392,7 @@ class HomePage extends StatelessWidget {
           ),
           clipBehavior: Clip.antiAlias,
           child: SizedBox(
-            height: 190,
+            height: 235,
             child: Stack(
               children: [
                 Positioned(
@@ -374,7 +400,7 @@ class HomePage extends StatelessWidget {
                   child: Icon(Icons.mosque_rounded, size: 150, color: green.withOpacity(0.08)),
                 ),
                 Positioned(
-                  left: 5, bottom: 0, top: 4, width: 145,
+                  left: 5, bottom: 0, top: 4, width: 160,
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
@@ -399,24 +425,24 @@ class HomePage extends StatelessWidget {
                   ),
                 ),
                 Positioned(
-                  left: 150, right: 10, top: 24, bottom: 18,
+                  left: 150, right: 10, top: 16, bottom: 14,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const Text('আপনার', style: TextStyle(
-                        color: Color(0xFF087B56), fontSize: 25, fontWeight: FontWeight.w900)),
+                        color: Color(0xFF087B56), fontSize: 31, fontWeight: FontWeight.w900)),
                       const Text('জীবনসঙ্গী', textAlign: TextAlign.center,
-                        style: TextStyle(color: Color(0xFFD51F2A), fontSize: 27, height: 1.12, fontWeight: FontWeight.w900)),
+                        style: TextStyle(color: Color(0xFFD51F2A), fontSize: 34, height: 1.12, fontWeight: FontWeight.w900)),
                       const Text('খুঁজুন', style: TextStyle(
-                        color: Color(0xFF087B56), fontSize: 29, fontWeight: FontWeight.w900)),
+                        color: Color(0xFF087B56), fontSize: 36, fontWeight: FontWeight.w900)),
                       const SizedBox(height: 5),
                       Container(height: 4, width: 95, decoration: BoxDecoration(
                         color: const Color(0xFFE9BD3E), borderRadius: BorderRadius.circular(10))),
                       const SizedBox(height: 7),
                       const Text('বিশ্বাস • সম্মান • হালাল বন্ধন',
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Color(0xFF315B48))),
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF315B48))),
                     ],
                   ),
                 ),
@@ -489,28 +515,45 @@ class HomePage extends StatelessWidget {
         ),
         const SizedBox(height: 13),
 
-        // Hadith panel
+        // Hadith panel - horizontal decorative layout matching the approved reference
         Container(
-          padding: const EdgeInsets.fromLTRB(14, 13, 14, 12),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [Color(0xFFFFF4D8), Color(0xFFFFFBEF)]),
-            borderRadius: BorderRadius.circular(17),
-            border: Border.all(color: const Color(0xFFE5C56D), width: 1.3),
+            gradient: const LinearGradient(
+              colors: [Color(0xFFFFF4D8), Color(0xFFFFFBEF), Color(0xFFFFF0D0)],
+            ),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0xFFE5C56D), width: 1.6),
+            boxShadow: [
+              BoxShadow(color: const Color(0xFFE5C56D).withOpacity(0.14), blurRadius: 8),
+            ],
           ),
-          child: Column(
+          child: Row(
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 5),
-                decoration: BoxDecoration(color: green, borderRadius: BorderRadius.circular(20)),
-                child: const Text('হাদিস শরিফ', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+              const Icon(Icons.menu_book_rounded, color: Color(0xFF98702A), size: 48),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 5),
+                      decoration: BoxDecoration(color: green, borderRadius: BorderRadius.circular(20)),
+                      child: const Text('হাদিস শরিফ',
+                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
+                    ),
+                    const SizedBox(height: 7),
+                    const Text('“নিকাহই আমার সুন্নাত; যে আমার সুন্নাতকে অনুসরণ করবে, সে আমার অন্তর্ভুক্ত।”',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Color(0xFF174B38), fontSize: 14, height: 1.35, fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 4),
+                    const Text('(সহিহ বুখারি: ৫০৬৬, সহিহ মুসলিম: ১৪০০)',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Color(0xFF59451F), fontSize: 10, fontWeight: FontWeight.w700)),
+                  ],
+                ),
               ),
-              const SizedBox(height: 8),
-              const Text('“নিকাহই আমার সুন্নাত; যে আমার সুন্নাতকে অনুসরণ করবে, সে আমার অন্তর্ভুক্ত।”',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Color(0xFF174B38), fontSize: 15, height: 1.45, fontWeight: FontWeight.w900)),
-              const SizedBox(height: 5),
-              const Text('(সহিহ বুখারি: ৫০৬৬, সহিহ মুসলিম: ১৪০০)',
-                style: TextStyle(color: Color(0xFF59451F), fontSize: 10, fontWeight: FontWeight.w700)),
+              const SizedBox(width: 6),
+              const Icon(Icons.wb_twilight_rounded, color: Color(0xFF98702A), size: 34),
             ],
           ),
         ),
