@@ -147,8 +147,6 @@ jobs:
           print("Firebase Gradle plugin configured")
           PY
       - name: Install dependencies
-
-      - name: Install dependencies
         run: flutter pub get
 
       - name: Generate Android launcher icons
