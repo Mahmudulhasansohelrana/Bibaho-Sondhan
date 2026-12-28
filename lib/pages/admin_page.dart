@@ -371,29 +371,6 @@ class _AdminPageState extends State<AdminPage> {
     await ref.update(updates);
   }
 
-  // প্রাপকের সম্মতির হাদীয়া যাচাই
-  Future<void> verifyConsentPayment(String requestId) async {
-    final ref = FirebaseFirestore.instance
-        .collection('contact_requests')
-        .doc(requestId);
-
-    final doc = await ref.get();
-    if (!doc.exists) throw Exception('আবেদনটি পাওয়া যায়নি।');
-
-    final data = doc.data()!;
-    final trx = data['consentPaymentTrxId']?.toString().trim() ?? '';
-
-    if (trx.isEmpty) {
-      throw Exception('প্রাপকের TrxID পাওয়া যায়নি।');
-    }
-
-    await ref.update({
-      'consentPaymentStatus': 'verified',
-      'consentPaymentVerifiedAt': FieldValue.serverTimestamp(),
-      'updatedAt': FieldValue.serverTimestamp(),
-    });
-  }
-
   String _adminDate(dynamic value) {
     if (value is Timestamp) {
       final date = value.toDate();
@@ -619,27 +596,15 @@ class _AdminPageState extends State<AdminPage> {
 
               final contactFeeValue =
                   data['contactFee'] ?? data['fee'] ?? 0;
-              final consentFeeValue = data['consentFee'] ?? 0;
-
               final contactFee = contactFeeValue is num
                   ? contactFeeValue.toInt()
-                  : 0;
-              final consentFee = consentFeeValue is num
-                  ? consentFeeValue.toInt()
                   : 0;
 
               final requesterTrx =
                   data['paymentTrxId']?.toString() ?? '';
-              final recipientTrx =
-                  data['consentPaymentTrxId']?.toString() ?? '';
-
               final requesterPending = contactFee > 0 &&
                   requesterTrx.trim().isNotEmpty &&
                   data['paymentStatus'] != 'verified';
-
-              final recipientPending = consentFee > 0 &&
-                  recipientTrx.trim().isNotEmpty &&
-                  data['consentPaymentStatus'] != 'verified';
 
               final status = data['status']?.toString() ?? 'উল্লেখ নেই';
 
@@ -758,65 +723,9 @@ Text('প্রাপকের পেশা অনুযায়ী যোগা�
 
                       const Divider(),
                       const Text(
-                        'প্রাপকের সম্মতির হাদীয়া',
-                        style: TextStyle(fontWeight: FontWeight.bold),
+                        'প্রাপকের সম্মতি বিনামূল্যে। শুধু আবেদনকারীর হাদীয়ার পেমেন্ট যাচাই করা হবে।',
+                        style: TextStyle(color: Color(0xFF087B56)),
                       ),
-                      Text('পরিমাণ: $consentFee টাকা'),
-                      Text(
-                        'পেমেন্ট মাধ্যম: '
-                        '${data['consentPaymentMethod'] ?? 'নেই'}',
-                      ),
-                      SelectableText(
-                        'TrxID: ${recipientTrx.isEmpty ? 'নেই' : recipientTrx}',
-                      ),
-                      Text(
-                        'পেমেন্ট অবস্থা: ${_adminPaymentStatus(
-                          consentFee,
-                          data['consentPaymentStatus'],
-                          recipientTrx,
-                        )}',
-                      ),
-                      Text(
-                        'পেমেন্ট জমার সময়: '
-                        '${_adminDate(data['consentPaymentSubmittedAt'])}',
-                      ),
-                      Text(
-                        'যাচাইয়ের সময়: '
-                        '${_adminDate(data['consentPaymentVerifiedAt'])}',
-                      ),
-
-                      if (recipientPending) ...[
-                        const SizedBox(height: 8),
-                        SizedBox(
-                          width: double.infinity,
-                          child: FilledButton.icon(
-                            onPressed: () async {
-                              try {
-                                await verifyConsentPayment(doc.id);
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text(
-                                        'প্রাপকের হাদীয়া যাচাই সম্পন্ন।',
-                                      ),
-                                    ),
-                                  );
-                                }
-                              } catch (e) {
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(content: Text('সমস্যা: $e')),
-                                  );
-                                }
-                              }
-                            },
-                            icon: const Icon(Icons.verified_user),
-                            label: const Text(
-                              'প্রাপকের হাদীয়া যাচাই করুন',
-                            ),
-                          ),
-                        ),
-                      ],
 
                       const Divider(),
                       Text('আবেদনের অবস্থা: $status'),
