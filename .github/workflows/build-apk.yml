@@ -149,6 +149,26 @@ jobs:
 
       
 
+
+      - name: Configure AdMob application ID
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          meta = '    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3606737439492459~3320020528" />\\n'
+
+          if "com.google.android.gms.ads.APPLICATION_ID" not in s:
+              s, n = re.subn(r'(<application\\b[^>]*>)', r'\\1\\n' + meta, s, count=1)
+              if n != 1:
+                  raise SystemExit("Android application tag not found for AdMob")
+              p.write_text(s)
+
+          print("AdMob application ID configured")
+          PY
+
       - name: Install dependencies
         run: flutter pub get
 
