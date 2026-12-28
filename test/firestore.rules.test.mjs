@@ -195,3 +195,22 @@ test('member can create their own block record including source metadata', async
     createdAt: serverTimestamp(),
   }));
 });
+
+test('member can create an account deletion request with the required createdAt timestamp', async () => {
+  const db = env.authenticatedContext('member-delete').firestore();
+  await assertSucceeds(setDoc(doc(db, 'account_deletion_requests/member-delete'), {
+    userId: 'member-delete',
+    status: 'pending',
+    createdAt: serverTimestamp(),
+    requestedAt: serverTimestamp(),
+  }));
+});
+
+test('account deletion request without createdAt is denied', async () => {
+  const db = env.authenticatedContext('member-delete-missing').firestore();
+  await assertFails(setDoc(doc(db, 'account_deletion_requests/member-delete-missing'), {
+    userId: 'member-delete-missing',
+    status: 'pending',
+    requestedAt: serverTimestamp(),
+  }));
+});
