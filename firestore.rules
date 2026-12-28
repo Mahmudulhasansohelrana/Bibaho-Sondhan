@@ -317,10 +317,15 @@ service cloud.firestore {
 
     match /settings/{settingId} {
       allow read: if signedIn();
-      allow write: if admin()
+      allow create: if admin()
         && settingId == 'contact_fees'
-        && request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys()
-          .hasOnly(['fees','contactFees','consentFees','directContactFees','directContactFee','updatedAt']);
+        && request.resource.data.keys().hasOnly(['fees','contactFees','consentFees','directContactFees','directContactFee','updatedAt'])
+        && request.resource.data.updatedAt == request.time;
+      allow update: if admin()
+        && settingId == 'contact_fees'
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['fees','contactFees','consentFees','directContactFees','directContactFee','updatedAt'])
+        && request.resource.data.updatedAt == request.time;
     }
 
     match /users/{uid}/blocked/{targetUid} {
