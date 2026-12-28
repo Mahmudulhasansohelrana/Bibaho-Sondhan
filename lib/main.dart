@@ -345,34 +345,14 @@ class HomePage extends StatelessWidget {
             ),
           ),
           Positioned(
-            right: -2,
-            top: 88,
-            width: width * .60,
-            height: 222,
-            child: Stack(
+            right: 0,
+            bottom: 0,
+            width: width * .49,
+            height: 178,
+            child: Image.asset(
+              'assets/bibaho_couple_illustration.png',
+              fit: BoxFit.contain,
               alignment: Alignment.bottomRight,
-              children: [
-                Positioned(
-                  left: 0,
-                  bottom: 0,
-                  width: width * .31,
-                  height: width * .31,
-                  child: Image.asset(
-                    'assets/bibaho_groom_avatar_final.png',
-                    fit: BoxFit.contain,
-                  ),
-                ),
-                Positioned(
-                  right: 0,
-                  bottom: 0,
-                  width: width * .36,
-                  height: width * .36,
-                  child: Image.asset(
-                    'assets/bibaho_bride_avatar_final.png',
-                    fit: BoxFit.contain,
-                  ),
-                ),
-              ],
             ),
           ),
           Positioned(
@@ -440,7 +420,7 @@ class HomePage extends StatelessWidget {
           Positioned(
             left: 17,
             top: 137,
-            width: width * .52,
+            width: width * .50,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
