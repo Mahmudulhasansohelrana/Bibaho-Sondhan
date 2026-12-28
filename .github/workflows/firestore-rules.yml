@@ -1,11 +1,11 @@
-name: Firestore Rules Tests
+name: Firebase Security Rules Tests
 on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, fix/contact-security-and-payment-flow]
+    branches: [main, fix/contact-security-and-payment-flow, fix/private-chat-storage-rules]
 jobs:
-  firestore-rules:
+  firebase-rules:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
