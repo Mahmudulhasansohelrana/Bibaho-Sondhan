@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../services/contact_request_service.dart';
 import '../services/direct_contact_service.dart';
-import 'direct_contact_page.dart';
+import 'payment_menu_page.dart';
 
 const Color _green = Color(0xFF075B3C);
 const Color _deepGreen = Color(0xFF03452F);
@@ -80,16 +80,15 @@ class _BiodataDetailPageState extends State<BiodataDetailPage> {
     setState(() => _sending = true);
 
     try {
-      await ContactRequestService().sendRequest(
+      final requestId = await ContactRequestService().sendRequest(
         targetUid: widget.biodataId,
       );
 
       if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('আবেদন জমা হয়েছে। জাযাকুমুল্লাহ।'),
-        ),
+      PaymentMenuPage.openRequest(
+        context,
+        requestId: requestId,
+        requestType: PaymentMenuPage.mediation,
       );
     } catch (e) {
       if (!mounted) return;
@@ -128,14 +127,14 @@ class _BiodataDetailPageState extends State<BiodataDetailPage> {
 
     setState(() => _sending = true);
     try {
-      await DirectContactService().createRequest(targetUid: widget.biodataId);
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('সরাসরি যোগাযোগের আবেদন জমা হয়েছে।')),
+      final requestId = await DirectContactService().createRequest(
+        targetUid: widget.biodataId,
       );
-      Navigator.push(
+      if (!mounted) return;
+      PaymentMenuPage.openRequest(
         context,
-        MaterialPageRoute(builder: (_) => const DirectContactPage()),
+        requestId: requestId,
+        requestType: PaymentMenuPage.direct,
       );
     } catch (e) {
       if (!mounted) return;
