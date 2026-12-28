@@ -1,0 +1,71 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function adminUid() {
+      return 'EHNdVKDFHIWyTvMgZ1AGAzz5OAn2';
+    }
+
+    function directChat(chatId) {
+      return firestore.get(/databases/(default)/documents/direct_chats/$(chatId)).data;
+    }
+
+    function mediationChat(chatId) {
+      return firestore.get(/databases/(default)/documents/mediation_chats/$(chatId)).data;
+    }
+
+    function directParticipant(chatId) {
+      let chat = directChat(chatId);
+      return signedIn()
+        && request.auth.uid != adminUid()
+        && chat.status == 'active'
+        && request.auth.uid in chat.participants
+        && (request.auth.uid == chat.requesterUid
+          || request.auth.uid == chat.targetUid);
+    }
+
+    function directNotBlocked(chatId) {
+      let chat = directChat(chatId);
+      let otherUid = request.auth.uid == chat.requesterUid
+        ? chat.targetUid
+        : chat.requesterUid;
+      return !firestore.exists(/databases/(default)/documents/users/$(request.auth.uid)/blocked/$(otherUid))
+        && !firestore.exists(/databases/(default)/documents/users/$(otherUid)/blocked/$(request.auth.uid));
+    }
+
+    function mediationParticipant(chatId) {
+      let chat = mediationChat(chatId);
+      return signedIn()
+        && chat.status == 'active'
+        && request.auth.uid in chat.participants;
+    }
+
+    function validImage() {
+      return request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+
+    match /chat_media/direct/{chatId}/{senderUid}/{fileName} {
+      allow read: if directParticipant(chatId) && directNotBlocked(chatId);
+      allow create: if directParticipant(chatId)
+        && directNotBlocked(chatId)
+        && request.auth.uid == senderUid
+        && validImage();
+      allow update, delete: if false;
+    }
+
+    match /chat_media/mediation/{chatId}/{senderUid}/{fileName} {
+      allow read: if mediationParticipant(chatId);
+      allow create: if mediationParticipant(chatId)
+        && request.auth.uid == senderUid
+        && validImage();
+      allow update, delete: if false;
+    }
+
+    // All other Storage paths are denied by default.
+  }
+}
