@@ -431,9 +431,9 @@ class HomePage extends StatelessWidget {
                 ),
                 const Text(
                   'যৌতুক মুক্ত সমাজ গড়ুন',
-                  maxLines: 1,
+                  maxLines: 2,
                   style: TextStyle(color: Color(0xFFC9232B),
-                    fontSize: 19, fontWeight: FontWeight.w900),
+                    fontSize: 18, height: 1.1, fontWeight: FontWeight.w900),
                 ),
                 const SizedBox(height: 5),
                 Container(
