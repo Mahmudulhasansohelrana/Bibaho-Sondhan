@@ -62,6 +62,65 @@ class IslamicLibraryPage extends StatelessWidget {
     ),
   ];
 
+  static const List<_BookEntry> _books = [
+    _BookEntry('বিবাহ', 'মুফতি মুহাম্মদ তাকি উসমানী', 'বিবাহের বিধান, উদ্দেশ্য ও ইসলামী নির্দেশনা।'),
+    _BookEntry('বিয়ে: স্বপ্ন থেকে অষ্টপ্রহর', 'মির্জা ইয়াওয়ার বেগ', 'বিয়ে নির্বাচন থেকে দাম্পত্য জীবনের প্রস্তুতি।'),
+    _BookEntry('পরিবার ও পারিবারিক জীবন', 'মাওলানা আবদুর রহীম', 'ইসলামী পরিবার, দায়িত্ব ও পারিবারিক মূল্যবোধ।'),
+    _BookEntry('নববধূর উপহার', 'মুফতি রুহুল আমীন যশোরী', 'নববধূর জন্য বিবাহিত জীবনের উপদেশ।'),
+    _BookEntry('আদর্শ বিবাহ ও দাম্পত্য', 'শাইখ আবদুল হামিদ ফাইযী', 'বিবাহ ও দাম্পত্য জীবনের ইসলামী আদব।'),
+    _BookEntry('বিয়ে', 'রেহনুমা বিনতে আনিস', 'বিয়ে বিষয়ে পাঠ ও পরামর্শ।'),
+    _BookEntry('বিয়ের ইন্টারভিউ', 'আনোয়ার হোসাইন মজুমদার', 'বিয়ের আগে জীবনসঙ্গী নির্বাচন ও আলোচনা।'),
+    _BookEntry('বিয়ের উপহার', 'অধ্যাপক মুজিবুর রহমান', 'বিবাহিত জীবনের জন্য উপদেশমূলক আলোচনা।'),
+    _BookEntry('ইসলামে বিয়ে, তালাক ও যৌনবিধান', 'মাওলানা যফিরুদ্দিন', 'বিবাহ ও পারিবারিক বিধান বিষয়ে আলোচনা।'),
+    _BookEntry('আদাবুয যিফাফ (বিবাহের আদব)', 'শাইখ মুহাম্মদ নাসিরুদ্দীন আল-আলবানী', 'সুন্নাহর আলোকে বিবাহ ও দাম্পত্যের আদব।'),
+    _BookEntry('ইসলামে পারিবারিক জীবন', 'আব্দুশ শহীদ নাসিম', 'পরিবার গঠন ও পারিবারিক দায়িত্ব।'),
+    _BookEntry('বিয়ে নিয়ে কিছু কথা', 'শাইখ আলী তানতাবী', 'বিবাহ বিষয়ে সংক্ষিপ্ত দিকনির্দেশনা।'),
+    _BookEntry('লাভ ম্যারেজ', 'শাইখ আলী তানতাবী', 'ভালোবাসা ও বিবাহ বিষয়ে আলোচনা।'),
+    _BookEntry('লেট ম্যারেজ', 'শাইখ আলী তানতাবী', 'বিলম্বিত বিবাহ বিষয়ে আলোচনা।'),
+    _BookEntry('The Muslim Marriage Guide', 'Ruqaiyyah Waris Maqsood', 'বিবাহ, স্বামী-স্ত্রীর সম্পর্ক ও সুখী দাম্পত্যের নির্দেশনা।'),
+  ];
+
+  static const List<_BookEntry> _duaBooks = [
+    _BookEntry('হিসনুল মুসলিম (মুসলিমের দুর্গ)', 'সাঈদ ইবন আলী ইবন ওয়াহফ আল-কাহতানী', 'কুরআন ও সুন্নাহভিত্তিক দৈনন্দিন দোয়া ও যিকির।'),
+    _BookEntry('আল-আযকার', 'ইমাম ইয়াহইয়া ইবন শরফ আন-নববী', 'দোয়া, যিকির ও দৈনন্দিন আমলের সংকলন।'),
+    _BookEntry('আল-হিসনুল হাসীন', 'ইমাম ইবনুল জাযারী', 'বিভিন্ন মাসনূন দোয়া ও যিকিরের সংকলন।'),
+    _BookEntry('তুহফাতুল আখইয়ার', 'শাইখ আবদুল আজিজ ইবন বায', 'কুরআন ও সহিহ সুন্নাহ থেকে নির্বাচিত দোয়া ও যিকির।'),
+    _BookEntry('আমালুল ইয়াওমি ওয়াল লাইলাহ', 'ইমাম আন-নাসাঈ', 'দিন-রাতের আমল ও দোয়া সম্পর্কিত হাদিসের সংকলন।'),
+  ];
+
+  Widget _bookTile(_BookEntry book, int number) {
+    return Card(
+      margin: const EdgeInsets.only(top: 8),
+      elevation: 0,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(13),
+        side: const BorderSide(color: Color(0xFFD4EBDD)),
+      ),
+      child: ExpansionTile(
+        leading: CircleAvatar(
+          backgroundColor: const Color(0xFFE6F5EB),
+          child: Text('$number',
+              style: const TextStyle(
+                  color: _libraryGreen, fontWeight: FontWeight.w900)),
+        ),
+        title: Text(book.title,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900)),
+        subtitle: Text('লেখক/সংকলক: ${book.author}',
+            style: const TextStyle(fontSize: 11, height: 1.4)),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+        children: [
+          const Divider(),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(book.description,
+                style: const TextStyle(fontSize: 13, height: 1.5)),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _topicTile(_ReadingTopic topic) {
     return Card(
       margin: const EdgeInsets.only(top: 9),
@@ -183,6 +242,28 @@ class IslamicLibraryPage extends StatelessWidget {
           ..._topics.map(_topicTile),
           const SizedBox(height: 22),
           const Text(
+            'বিবাহ, দাম্পত্য ও পরিবার বিষয়ক ১৫টি বই',
+            style: TextStyle(
+              color: _libraryGreen,
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          ...List.generate(_books.length,
+              (index) => _bookTile(_books[index], index + 1)),
+          const SizedBox(height: 22),
+          const Text(
+            'দোয়া ও যিকিরের ৫টি বই',
+            style: TextStyle(
+              color: _libraryGreen,
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          ...List.generate(_duaBooks.length,
+              (index) => _bookTile(_duaBooks[index], index + 1)),
+          const SizedBox(height: 22),
+          const Text(
             'প্রতিদিনের ছোট ছোট আমল',
             style: TextStyle(
               color: _libraryGreen,
@@ -233,6 +314,14 @@ class IslamicLibraryPage extends StatelessWidget {
       ),
     );
   }
+}
+
+class _BookEntry {
+  final String title;
+  final String author;
+  final String description;
+
+  const _BookEntry(this.title, this.author, this.description);
 }
 
 class _ReadingTopic {
