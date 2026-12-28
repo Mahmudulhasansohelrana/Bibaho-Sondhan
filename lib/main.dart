@@ -133,59 +133,87 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
-    final pages = [
-      const HomePage(),
-      const FirebaseSearchPage(),
-      const BiodataFormPage(),
-      const FavoritesPage(),
-      const ProfilePage(),
-    ];
+    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      stream: FirebaseFirestore.instance
+          .collection('settings')
+          .doc('homepage_template')
+          .snapshots(),
+      builder: (context, templateSnapshot) {
+        final templateUrl =
+            templateSnapshot.data?.data()?['imageUrl']?.toString();
+        final hasTemplate = templateUrl != null && templateUrl.isNotEmpty;
 
-    return WillPopScope(
-      onWillPop: () async {
-        if (index != 0) {
-          setState(() => index = 0);
-          return false;
-        }
-        return true;
-      },
-      child: Scaffold(
-        body: pages[index],
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: index,
-          onDestinationSelected: (v) {
-            setState(() => index = v);
+        final pages = [
+          HomePage(
+            templateUrl: hasTemplate ? templateUrl : null,
+            onNavigate: (nextIndex) {
+              if (nextIndex >= 0 && nextIndex < 5) {
+                setState(() => index = nextIndex);
+              }
+            },
+          ),
+          const FirebaseSearchPage(),
+          const BiodataFormPage(),
+          const FavoritesPage(),
+          const ProfilePage(),
+        ];
+
+        return WillPopScope(
+          onWillPop: () async {
+            if (index != 0) {
+              setState(() => index = 0);
+              return false;
+            }
+            return true;
           },
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              label: 'হোম',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.search),
-              label: 'খুঁজুন',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.post_add),
-              label: 'বায়োডাটা',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.favorite_border),
-              label: 'পছন্দ',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.person_outline),
-              label: 'প্রোফাইল',
-            ),
-          ],
-        ),
-      ),
+          child: Scaffold(
+            body: pages[index],
+            bottomNavigationBar: index == 0 && hasTemplate
+                ? null
+                : NavigationBar(
+                    selectedIndex: index,
+                    onDestinationSelected: (v) {
+                      setState(() => index = v);
+                    },
+                    destinations: const [
+                      NavigationDestination(
+                        icon: Icon(Icons.home_outlined),
+                        label: 'হোম',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.search),
+                        label: 'খুঁজুন',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.post_add),
+                        label: 'বায়োডাটা',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.favorite_border),
+                        label: 'পছন্দ',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.person_outline),
+                        label: 'প্রোফাইল',
+                      ),
+                    ],
+                  ),
+          ),
+        );
+      },
     );
   }
 }
 
 class HomePage extends StatelessWidget {
-  const HomePage({super.key});
+  final String? templateUrl;
+  final ValueChanged<int>? onNavigate;
+
+  const HomePage({
+    super.key,
+    this.templateUrl,
+    this.onNavigate,
+  });
 
   Future<void> _showNotificationToken(BuildContext context) async {
     try {
@@ -336,6 +364,146 @@ class HomePage extends StatelessWidget {
     );
   }
 
+  Widget _uploadedTemplate(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    final imageHeight = width * (1280 / 1150);
+
+    Widget hotspot({
+      required double left,
+      required double top,
+      required double widthFactor,
+      required double heightFactor,
+      required VoidCallback onTap,
+    }) {
+      return Positioned(
+        left: width * left,
+        top: imageHeight * top,
+        width: width * widthFactor,
+        height: imageHeight * heightFactor,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            splashColor: green.withOpacity(0.12),
+            highlightColor: green.withOpacity(0.06),
+          ),
+        ),
+      );
+    }
+
+    return ListView(
+      padding: EdgeInsets.zero,
+      children: [
+        SizedBox(
+          width: width,
+          height: imageHeight,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.network(
+                templateUrl!,
+                width: width,
+                height: imageHeight,
+                fit: BoxFit.fill,
+                errorBuilder: (_, __, ___) => Container(
+                  color: const Color(0xFFF7FAF7),
+                  alignment: Alignment.center,
+                  child: const Text('হোমপেজ টেমপ্লেট লোড করা যায়নি।'),
+                ),
+              ),
+              // Tap areas follow the approved full-screen template layout.
+              hotspot(
+                left: 0.04, top: 0.36, widthFactor: 0.45, heightFactor: 0.105,
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => const FirebaseSearchPage(initialGender: 'পাত্র'),
+                )),
+              ),
+              hotspot(
+                left: 0.52, top: 0.36, widthFactor: 0.44, heightFactor: 0.105,
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => const FirebaseSearchPage(initialGender: 'পাত্রী'),
+                )),
+              ),
+              hotspot(
+                left: 0.04, top: 0.47, widthFactor: 0.92, heightFactor: 0.105,
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => const BiodataFormPage(),
+                )),
+              ),
+              hotspot(
+                left: 0.04, top: 0.58, widthFactor: 0.92, heightFactor: 0.12,
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => const ActivitiesInfoLandingPage(),
+                )),
+              ),
+              hotspot(
+                left: 0.04, top: 0.72, widthFactor: 0.21, heightFactor: 0.105,
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => const ActivitiesInfoLandingPage(),
+                )),
+              ),
+              hotspot(
+                left: 0.27, top: 0.72, widthFactor: 0.22, heightFactor: 0.105,
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => const FirebaseSearchPage(),
+                )),
+              ),
+              hotspot(
+                left: 0.51, top: 0.72, widthFactor: 0.22, heightFactor: 0.105,
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => const ActivitiesInfoLandingPage(),
+                )),
+              ),
+              hotspot(
+                left: 0.75, top: 0.72, widthFactor: 0.21, heightFactor: 0.105,
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => const SupportChatPage(),
+                )),
+              ),
+              // Five bottom navigation targets are part of the uploaded design.
+              hotspot(
+                left: 0.04, top: 0.91, widthFactor: 0.17, heightFactor: 0.085,
+                onTap: () => onNavigate?.call(0),
+              ),
+              hotspot(
+                left: 0.23, top: 0.91, widthFactor: 0.16, heightFactor: 0.085,
+                onTap: () => onNavigate?.call(1),
+              ),
+              hotspot(
+                left: 0.41, top: 0.91, widthFactor: 0.18, heightFactor: 0.085,
+                onTap: () => onNavigate?.call(2),
+              ),
+              hotspot(
+                left: 0.62, top: 0.91, widthFactor: 0.16, heightFactor: 0.085,
+                onTap: () => onNavigate?.call(3),
+              ),
+              hotspot(
+                left: 0.81, top: 0.91, widthFactor: 0.16, heightFactor: 0.085,
+                onTap: () => onNavigate?.call(4),
+              ),
+            ],
+          ),
+        ),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(12, 16, 12, 8),
+          child: Text(
+            'আমাদের কার্যক্রম',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
+              color: Color(0xFF174B38),
+            ),
+          ),
+        ),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 12),
+          child: ActivitiesSection(),
+        ),
+        const SizedBox(height: 18),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: const Color(0xFFF7FAF7),
@@ -388,7 +556,9 @@ class HomePage extends StatelessWidget {
         ),
       ],
     ),
-    body: ListView(
+    body: templateUrl != null && templateUrl!.isNotEmpty
+        ? _uploadedTemplate(context)
+        : ListView(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 22),
       children: [
         // Main promotional banner
