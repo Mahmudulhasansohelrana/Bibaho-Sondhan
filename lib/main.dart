@@ -572,6 +572,23 @@ class HomePage extends StatelessWidget {
         ),
         const SizedBox(height: 13),
 
+        // Our activities - restore the four agreed feature menus
+        const SizedBox(height: 18),
+        const Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            'আমাদের কার্যক্রম',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
+              color: Color(0xFF174B38),
+            ),
+          ),
+        ),
+        const SizedBox(height: 9),
+        const ActivitiesSection(),
+        const SizedBox(height: 13),
+
         // Humanitarian note
         Container(
           padding: const EdgeInsets.all(13),
