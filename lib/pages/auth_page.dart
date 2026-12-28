@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../services/auth_service.dart';
 
 class AuthPage extends StatefulWidget {
@@ -18,6 +19,25 @@ class _AuthPageState extends State<AuthPage> {
   bool _login = true;
   bool _loading = false;
   bool _hidePassword = true;
+
+  static const _savedEmailKey = 'saved_login_email';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedEmail();
+  }
+
+  Future<void> _loadSavedEmail() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final savedEmail = prefs.getString(_savedEmailKey);
+      if (!mounted || savedEmail == null || savedEmail.isEmpty) return;
+      _email.text = savedEmail;
+    } catch (_) {
+      // Email remembering is optional; login must remain available if storage fails.
+    }
+  }
 
   @override
   void dispose() {
@@ -55,6 +75,12 @@ class _AuthPageState extends State<AuthPage> {
           email: email,
           password: password,
         );
+        try {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString(_savedEmailKey, email);
+        } catch (_) {
+          // Do not block a successful Firebase login if local saving fails.
+        }
       } else {
         await _auth.register(
           email: email,
