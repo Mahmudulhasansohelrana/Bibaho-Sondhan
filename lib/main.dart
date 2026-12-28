@@ -301,24 +301,37 @@ class HomePage extends StatelessWidget {
     );
   }
 
-  Widget _infoCard(IconData icon, String title, String subtitle, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
-      decoration: BoxDecoration(
-        color: color,
+  Widget _infoCard(
+    IconData icon,
+    String title,
+    String subtitle,
+    Color color, {
+    VoidCallback? onTap,
+  }) {
+    return Material(
+      color: color,
+      borderRadius: BorderRadius.circular(15),
+      child: InkWell(
+        onTap: onTap,
         borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: Colors.white.withOpacity(0.8)),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: green, size: 23),
-          const SizedBox(height: 6),
-          Text(title, textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Color(0xFF173D31))),
-          const SizedBox(height: 3),
-          Text(subtitle, textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 8, height: 1.1, color: Colors.black87)),
-        ],
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: Colors.white.withOpacity(0.8)),
+          ),
+          child: Column(
+            children: [
+              Icon(icon, color: green, size: 23),
+              const SizedBox(height: 6),
+              Text(title, textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Color(0xFF173D31))),
+              const SizedBox(height: 3),
+              Text(subtitle, textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 8, height: 1.1, color: Colors.black87)),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -567,7 +580,15 @@ class HomePage extends StatelessWidget {
             const SizedBox(width: 7),
             Expanded(child: _infoCard(Icons.verified_rounded, 'অ্যাডমিনের', 'অনুমোদন সাপেক্ষে', const Color(0xFFE2F4FA))),
             const SizedBox(width: 7),
-            Expanded(child: _infoCard(Icons.account_balance_wallet_rounded, 'বিকাশ ও নগদ', 'পেমেন্ট সুবিধা', const Color(0xFFEDE7FA))),
+            Expanded(child: _infoCard(
+              Icons.volunteer_activism_rounded,
+              'মানবিক সেবা',
+              'সমাজকল্যাণ',
+              const Color(0xFFEDE7FA),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const ActivitiesInfoLandingPage()),
+              ),
+            )),
           ],
         ),
         const SizedBox(height: 13),
@@ -657,6 +678,23 @@ class HomePage extends StatelessWidget {
         ),
 
       ],
+    ),
+  );
+}
+
+class ActivitiesInfoLandingPage extends StatelessWidget {
+  const ActivitiesInfoLandingPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: const Text('আমাদের কার্যক্রম'),
+      backgroundColor: green,
+      foregroundColor: Colors.white,
+    ),
+    body: const SingleChildScrollView(
+      padding: EdgeInsets.all(14),
+      child: ActivitiesSection(),
     ),
   );
 }
