@@ -193,10 +193,7 @@ class _MainShellState extends State<MainShell> {
 class HomePage extends StatelessWidget {
   final ValueChanged<int>? onNavigate;
 
-  const HomePage({
-    super.key,
-    this.onNavigate,
-  });
+  const HomePage({super.key, this.onNavigate});
 
   Future<void> _showNotificationToken(BuildContext context) async {
     try {
@@ -205,11 +202,11 @@ class HomePage extends StatelessWidget {
       showDialog(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('নোটিফিকেশন টেস্ট'),
+          title: const Text('নোটিফিকেশন'),
           content: SelectableText(
             token == null || token.isEmpty
-                ? 'FCM টোকেন পাওয়া যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।'
-                : 'Firebase Console-এ পরীক্ষামূলক নোটিফিকেশন পাঠাতে এই টোকেন ব্যবহার করুন:\n\n$token',
+                ? 'নোটিফিকেশন টোকেন পাওয়া যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।'
+                : 'পরীক্ষামূলক নোটিফিকেশনের জন্য FCM টোকেন:\\n\\n$token',
           ),
           actions: [
             TextButton(
@@ -222,7 +219,7 @@ class HomePage extends StatelessWidget {
                   Clipboard.setData(ClipboardData(text: token));
                   Navigator.pop(dialogContext);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('FCM টোকেন কপি হয়েছে')),
+                    const SnackBar(content: Text('টোকেন কপি হয়েছে')),
                   );
                 },
                 child: const Text('টোকেন কপি'),
@@ -233,113 +230,58 @@ class HomePage extends StatelessWidget {
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('টোকেন পাওয়া যায়নি: $e')),
+        SnackBar(content: Text('নোটিফিকেশন তথ্য পাওয়া যায়নি: $e')),
       );
     }
   }
 
-  Future<void> _shareApp(BuildContext context) async {
-    const message = 'বিবাহ সন্ধান — হালাল পন্থায় নতুন সম্পর্কের সন্ধানে।\nhttps://tinyurl.com/4rau5xju';
-    try {
-      await SharePlus.instance.share(ShareParams(text: message));
-    } catch (e) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('শেয়ার করা যায়নি: $e')),
-      );
-    }
+  void _openTab(int index) {
+    onNavigate?.call(index);
   }
 
-  Widget _sectionTitle(String title, String subtitle) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 11),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: const TextStyle(
-            fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF174B38),
-          )),
-          const SizedBox(height: 3),
-          Text(subtitle, style: const TextStyle(fontSize: 11, color: Colors.black54)),
-        ],
-      ),
-    );
-  }
-
-  Widget _searchButton({
+  Widget _shortcut({
     required BuildContext context,
-    required String title,
-    required String subtitle,
-    required String gender,
-    required Color color,
     required IconData icon,
-  }) {
-    return Expanded(
-      child: Material(
-        color: color,
-        borderRadius: BorderRadius.circular(17),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(17),
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => FirebaseSearchPage(initialGender: gender),
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 10),
-            child: Row(
-              children: [
-                Icon(icon, color: Colors.white, size: 29),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(title, maxLines: 2, textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 3),
-                      Text(subtitle, maxLines: 2, textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.white, fontSize: 9, height: 1.15)),
-                    ],
-                  ),
-                ),
-                const Icon(Icons.chevron_right, color: Colors.white, size: 22),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _infoCard(
-    IconData icon,
-    String title,
-    String subtitle,
-    Color color, {
-    VoidCallback? onTap,
+    required String title,
+    required VoidCallback onTap,
   }) {
     return Material(
-      color: color,
-      borderRadius: BorderRadius.circular(15),
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(19),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(19),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
+          height: 92,
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: Colors.white.withOpacity(0.8)),
+            borderRadius: BorderRadius.circular(19),
+            border: Border.all(color: const Color(0xFF79D9A6), width: 1.5),
           ),
-          child: Column(
+          child: Row(
             children: [
-              Icon(icon, color: green, size: 23),
-              const SizedBox(height: 6),
-              Text(title, textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Color(0xFF173D31))),
-              const SizedBox(height: 3),
-              Text(subtitle, textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 8, height: 1.1, color: Colors.black87)),
+              Container(
+                width: 62,
+                height: 62,
+                decoration: const BoxDecoration(
+                  color: Color(0xFF078B49),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: Colors.white, size: 35),
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Color(0xFF171717),
+                    fontSize: 16,
+                    height: 1.2,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
             ],
           ),
         ),
@@ -348,359 +290,383 @@ class HomePage extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFFF7FAF7),
-    appBar: AppBar(
-      elevation: 0,
-      toolbarHeight: 76,
-      titleSpacing: 8,
-      title: Row(
-        children: [
-          Container(
-            width: 50,
-            height: 50,
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(13)),
-            clipBehavior: Clip.antiAlias,
-            child: Image.asset('app_logo.jpg', fit: BoxFit.cover),
-          ),
-          const SizedBox(width: 9),
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('বিবাহ সন্ধান', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 24)), 
-                Text('হালাল পন্থায় নতুন সম্পর্কের সন্ধানে',
-                  maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: Color(0xFFFFE77A), fontSize: 11, fontWeight: FontWeight.w700)),
-              ],
-            ),
-          ),
-        ],
-      ),
-      actions: [
-        IconButton(
-          tooltip: 'নোটিফিকেশন',
-          icon: const Icon(Icons.notifications_none_rounded, size: 27),
-          onPressed: () => _showNotificationToken(context),
-        ),
-        PopupMenuButton<String>(
-          tooltip: 'আরও অপশন',
-          onSelected: (value) {
-            if (value == 'share') _shareApp(context);
-          },
-          itemBuilder: (context) => const [
-            PopupMenuItem(value: 'share', child: Row(children: [
-              Icon(Icons.share_rounded, size: 20),
-              SizedBox(width: 10),
-              Text('অ্যাপ শেয়ার করুন'),
-            ])),
-          ],
-        ),
-      ],
-    ),
-    body: ListView(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 22),
-      children: [
-        // Main promotional banner
-        Container(
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFFFFF9E9), Color(0xFFE5F5E9)],
-              begin: Alignment.topLeft, end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFD8E9D9), width: 1.2),
-            boxShadow: [BoxShadow(color: green.withOpacity(0.09), blurRadius: 12, offset: const Offset(0, 5))],
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: SizedBox(
-            height: 105,
-            child: Stack(
-              children: [
-                Positioned(
-                  right: -18, top: -25,
-                  child: Icon(Icons.mosque_rounded, size: 150, color: green.withOpacity(0.08)),
-                ),
-                Positioned(
-                  left: 3, bottom: 0, top: 0, width: 145,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: Image.asset(
-                          'assets/bibaho_groom_avatar_final.png',
-                          fit: BoxFit.contain,
-                          alignment: Alignment.bottomCenter,
-                          errorBuilder: (_, __, ___) => const Icon(Icons.person, size: 90, color: green),
-                        ),
-                      ),
-                      const SizedBox(width: 2),
-                      Expanded(
-                        child: Image.asset(
-                          'assets/bibaho_bride_avatar_final.png',
-                          fit: BoxFit.contain,
-                          alignment: Alignment.bottomCenter,
-                          errorBuilder: (_, __, ___) => const Icon(Icons.person, size: 90, color: green),
-                        ),
-                      ),
-                    ],
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF7FBF7),
+      body: SafeArea(
+        bottom: false,
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(15, 10, 12, 17),
+                decoration: const BoxDecoration(
+                  color: Color(0xFF087B36),
+                  borderRadius: BorderRadius.vertical(
+                    bottom: Radius.circular(30),
                   ),
                 ),
-                Positioned(
-                  left: 143, right: 5, top: 2, bottom: 2,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Text('আপনার', style: TextStyle(
-                        color: Color(0xFF087B56), fontSize: 22, fontWeight: FontWeight.w900)),
-                      const Text('জীবনসঙ্গী', textAlign: TextAlign.center,
-                        style: TextStyle(color: Color(0xFFD51F2A), fontSize: 24, height: 1.0, fontWeight: FontWeight.w900)),
-                      const Text('খুঁজুন', style: TextStyle(
-                        color: Color(0xFF087B56), fontSize: 25, fontWeight: FontWeight.w900)),
-                      const SizedBox(height: 5),
-                      Container(height: 3, width: 78, decoration: BoxDecoration(
-                        color: const Color(0xFFE9BD3E), borderRadius: BorderRadius.circular(10))),
-                      const SizedBox(height: 7),
-                      const Text('বিশ্বাস • সম্মান • হালাল বন্ধন',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 8, fontWeight: FontWeight.w700, color: Color(0xFF315B48))),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-
-        // Search shortcuts
-        Row(
-          children: [
-            _searchButton(context: context, title: 'পাত্র খুঁজুন',
-              subtitle: 'যোগ্য পাত্রের সন্ধান পান', gender: 'পাত্র',
-              color: const Color(0xFF07934F), icon: Icons.person_search_rounded),
-            const SizedBox(width: 10),
-            _searchButton(context: context, title: 'পাত্রী খুঁজুন',
-              subtitle: 'যোগ্য পাত্রীর সন্ধান পান', gender: 'পাত্রী',
-              color: const Color(0xFFE91E78), icon: Icons.manage_search_rounded),
-          ],
-        ),
-        const SizedBox(height: 11),
-
-        // Biodata submission banner
-        Material(
-          color: const Color(0xFFFFF8E7),
-          borderRadius: BorderRadius.circular(16),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(16),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const BiodataFormPage()),
-            ),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFE8D69F), width: 1.2),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.edit_note_rounded, color: green, size: 36),
-                  const SizedBox(width: 9),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('নিজের বায়োডাটা জমা দিন',
-                          style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF174B38), fontSize: 15)),
-                        SizedBox(height: 3),
-                        Text('আপনার বায়োডাটা দিয়ে অন্যদের সাথে পরিচিত হন',
-                          style: TextStyle(fontSize: 9, color: Colors.black87)),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                    decoration: BoxDecoration(color: green, borderRadius: BorderRadius.circular(12)),
-                    child: const Row(
-                      children: [
-                        Text('জমা দিন', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11)),
-                        SizedBox(width: 3),
-                        Icon(Icons.chevron_right, color: Colors.white, size: 18),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 13),
-
-        // Hadith banner: complete narration about marriage and fasting
-        Container(
-          constraints: const BoxConstraints(minHeight: 112),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFFFFEFCB), Color(0xFFFFF9E8), Color(0xFFFFEFCB)],
-            ),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFDDBB58), width: 1.5),
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.menu_book_rounded, color: Color(0xFF98702A), size: 36),
-              const SizedBox(width: 5),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                child: Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 3),
-                      decoration: BoxDecoration(color: green, borderRadius: BorderRadius.circular(18)),
-                      child: const Text('হাদিস শরিফ',
-                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
-                    ),
-                    const SizedBox(height: 5),
-                    const Text(
-                      '“হে যুবসমাজ! তোমাদের মধ্যে যে বিবাহের সামর্থ্য রাখে, সে যেন বিবাহ করে। কেননা এটি দৃষ্টিকে সংযত রাখে এবং লজ্জাস্থানকে হেফাজত করে। আর যে সামর্থ্য রাখে না, সে যেন রোজা রাখে; কারণ রোজা তার জন্য ঢালস্বরূপ।”',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Color(0xFF174B38),
-                        fontSize: 10,
-                        height: 1.25,
-                        fontWeight: FontWeight.w900,
+                      width: 58,
+                      height: 58,
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(11),
+                        child: Image.asset('app_logo.jpg', fit: BoxFit.cover),
                       ),
                     ),
-                    const SizedBox(height: 3),
-                    const Text(
-                      '(সহিহ বুখারি: ৫০৬৬; সহিহ মুসলিম: ১৪০০)',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Color(0xFF59451F), fontSize: 8, fontWeight: FontWeight.w700),
+                    const SizedBox(width: 10),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'বিবাহ সন্ধান',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 23,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          Text(
+                            'হালাল সম্পর্কের সেতুবন্ধন',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'নোটিফিকেশন',
+                      onPressed: () => _showNotificationToken(context),
+                      icon: const Icon(
+                        Icons.notifications_rounded,
+                        color: Colors.white,
+                        size: 27,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'সেটিংস ও প্রোফাইল',
+                      onPressed: () => _openTab(4),
+                      icon: const Icon(
+                        Icons.settings_rounded,
+                        color: Colors.white,
+                        size: 27,
+                      ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 4),
-              const Icon(Icons.lightbulb_outline, color: Color(0xFF98702A), size: 24),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 18),
+              sliver: SliverList(
+                delegate: SliverChildListDelegate([
+                  // Hero banner follows the supplied homepage reference.
+                  Container(
+                    height: 205,
+                    margin: const EdgeInsets.only(top: 0, bottom: 12),
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFFF5FFF2), Color(0xFFDDF5DF)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: const BorderRadius.vertical(
+                        bottom: Radius.circular(22),
+                      ),
+                      border: Border.all(color: const Color(0xFFE5F0D0)),
+                    ),
+                    child: Stack(
+                      children: [
+                        const Positioned(
+                          left: -16,
+                          bottom: -12,
+                          child: Icon(Icons.mosque_rounded,
+                              size: 115, color: Color(0x332E9B58)),
+                        ),
+                        Positioned(
+                          left: 12,
+                          top: 17,
+                          bottom: 10,
+                          width: MediaQuery.of(context).size.width * 0.53,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  'বাল্যবিবাহকে না বলি...',
+                                  style: TextStyle(
+                                    color: Color(0xFF087B36),
+                                    fontSize: 21,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                              ),
+                              const FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  'যৌতুককে না বলি...',
+                                  style: TextStyle(
+                                    color: Color(0xFFD5222B),
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 7),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 9,
+                                  vertical: 7,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF087B36),
+                                  borderRadius: BorderRadius.circular(18),
+                                ),
+                                child: const Text(
+                                  'হালাল উপায়ে বিয়ে করুন',
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              const Text(
+                                '“যে ব্যক্তি বিবাহ করতে সক্ষম,\\nতার উচিত বিবাহ করা।”',
+                                style: TextStyle(
+                                  color: Color(0xFF202820),
+                                  fontSize: 11,
+                                  height: 1.2,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              const Text(
+                                '— সহীহ বুখারী: ৫০৬৬, সহীহ মুসলিম: ১৪০০ —',
+                                maxLines: 1,
+                                style: TextStyle(
+                                  color: Color(0xFF087B36),
+                                  fontSize: 7.5,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Positioned(
+                          right: -4,
+                          bottom: 0,
+                          top: 5,
+                          width: MediaQuery.of(context).size.width * 0.43,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Expanded(
+                                child: Image.asset(
+                                  'assets/bibaho_groom_avatar_final.png',
+                                  fit: BoxFit.contain,
+                                  alignment: Alignment.bottomCenter,
+                                  errorBuilder: (_, __, ___) => const Icon(
+                                    Icons.person,
+                                    size: 90,
+                                    color: green,
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                child: Image.asset(
+                                  'assets/bibaho_bride_avatar_final.png',
+                                  fit: BoxFit.contain,
+                                  alignment: Alignment.bottomCenter,
+                                  errorBuilder: (_, __, ___) => const Icon(
+                                    Icons.person,
+                                    size: 90,
+                                    color: green,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
 
-        // Trust and service highlights
-        Row(
-          children: [
-            Expanded(child: _infoCard(Icons.lock_rounded, 'নিরাপদ', 'ও নির্ভরযোগ্য', const Color(0xFFFFF0D5))),
-            const SizedBox(width: 7),
-            Expanded(child: _infoCard(Icons.groups_rounded, 'শুধু মুসলিম', 'প্রোফাইল', const Color(0xFFF8E5F4))),
-            const SizedBox(width: 7),
-            Expanded(child: _infoCard(Icons.verified_rounded, 'অ্যাডমিনের', 'অনুমোদন সাপেক্ষে', const Color(0xFFE2F4FA))),
-            const SizedBox(width: 7),
-            Expanded(child: _infoCard(
-              Icons.volunteer_activism_rounded,
-              'মানবিক সেবা',
-              'সমাজকল্যাণ',
-              const Color(0xFFEDE7FA),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const ActivitiesInfoLandingPage()),
+                  // Four main actions, arranged exactly as the reference.
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _shortcut(
+                          context: context,
+                          icon: Icons.search_rounded,
+                          title: 'পাত্র-পাত্রীর\\nঅনুসন্ধান করুন',
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const FirebaseSearchPage(),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _shortcut(
+                          context: context,
+                          icon: Icons.post_add_rounded,
+                          title: 'বায়োডাটা\\nজমা দিন',
+                          onTap: () => _openTab(2),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _shortcut(
+                          context: context,
+                          icon: Icons.favorite_rounded,
+                          title: 'পছন্দের তালিকা',
+                          onTap: () => _openTab(3),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _shortcut(
+                          context: context,
+                          icon: Icons.person_rounded,
+                          title: 'আমার প্রোফাইল',
+                          onTap: () => _openTab(4),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Trust banner from the supplied template; no payment content.
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 13,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFFD8F8DC), Color(0xFFBDECC7)],
+                      ),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: const Color(0xFF6ED58C),
+                        width: 1.4,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.verified_user_rounded,
+                          color: Color(0xFF078B49),
+                          size: 48,
+                        ),
+                        const SizedBox(width: 10),
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'নিরাপদ ও বিশ্বাসযোগ্য প্ল্যাটফর্ম',
+                                style: TextStyle(
+                                  color: Color(0xFF087B36),
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                              SizedBox(height: 3),
+                              Text(
+                                'শুধু মুসলিমদের জন্য, হালাল সম্পর্ক গড়ার উদ্যোগ',
+                                style: TextStyle(
+                                  color: Color(0xFF1D3526),
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(
+                          Icons.mosque_rounded,
+                          color: Color(0xFF278A4B),
+                          size: 43,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Activities section: Islamic advice, awareness, support, rules.
+                  Container(
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: const Color(0xFF087B36)),
+                    ),
+                    child: Column(
+                      children: [
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 15,
+                            vertical: 10,
+                          ),
+                          color: const Color(0xFF087B36),
+                          child: const Row(
+                            children: [
+                              Icon(Icons.campaign_rounded,
+                                  color: Colors.white, size: 27),
+                              SizedBox(width: 9),
+                              Text(
+                                'আমাদের কার্যক্রম',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 19,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.fromLTRB(5, 9, 5, 9),
+                          child: ActivitiesSection(),
+                        ),
+                      ],
+                    ),
+                  ),
+                ]),
               ),
-            )),
+            ),
           ],
         ),
-        const SizedBox(height: 13),
-
-        // Our activities - restore the four agreed feature menus
-        const SizedBox(height: 18),
-        const Align(
-          alignment: Alignment.centerLeft,
-          child: Text(
-            'আমাদের কার্যক্রম',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF174B38),
-            ),
-          ),
-        ),
-        const SizedBox(height: 9),
-        const ActivitiesSection(),
-        const SizedBox(height: 13),
-
-        // Humanitarian note
-        Container(
-          padding: const EdgeInsets.all(13),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFFF8E8),
-            borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: const Color(0xFFEAD9AE)),
-          ),
-          child: const Row(
-            children: [
-              Icon(Icons.volunteer_activism_rounded, color: Color(0xFF98702A), size: 27),
-              SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'হাদীয়া থেকে একটি অংশ দরিদ্র মানবতার কল্যাণে ব্যয় করা হবে, ইনশাআল্লাহ।',
-                  style: TextStyle(fontSize: 11, height: 1.45, color: Color(0xFF654F2B), fontWeight: FontWeight.w600),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-
-        // Area and privacy strip - two columns as in the reference
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF0F8F2),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFD4E8D9)),
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.location_on_rounded, color: green, size: 28),
-              const SizedBox(width: 6),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('আমাদের কার্যক্রমের এলাকা',
-                      style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF174B38), fontSize: 10)),
-                    SizedBox(height: 2),
-                    Text('রাজশাহী, নাটোর, গোদাগাড়ী, চাঁপাইনবাবগঞ্জসহ সারা দেশে',
-                      style: TextStyle(fontSize: 8, height: 1.15, color: Colors.black87)),
-                  ],
-                ),
-              ),
-              Container(width: 1, height: 39, color: green.withOpacity(0.35)),
-              const SizedBox(width: 7),
-              const Icon(Icons.shield_rounded, color: green, size: 27),
-              const SizedBox(width: 5),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('আপনার নিরাপত্তা আমাদের অগ্রাধিকার',
-                      style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF174B38), fontSize: 9)),
-                    SizedBox(height: 2),
-                    Text('আপনার তথ্য সুরক্ষিত ও গোপন রাখা হবে।',
-                      style: TextStyle(fontSize: 8, height: 1.15, color: Colors.black87)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
-
 class ActivitiesInfoLandingPage extends StatelessWidget {
   const ActivitiesInfoLandingPage({super.key});
 
