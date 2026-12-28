@@ -188,9 +188,9 @@ test('direct chat activation is denied when either participant blocked the other
 });
 
 test('member can create their own block record including source metadata', async () => {
-  const db = env.authenticatedContext('member-a').firestore();
-  await assertSucceeds(setDoc(doc(db, 'users/member-a/blocked/member-b'), {
-    blockedUid: 'member-b',
+  const db = env.authenticatedContext('member-c').firestore();
+  await assertSucceeds(setDoc(doc(db, 'users/member-c/blocked/member-d'), {
+    blockedUid: 'member-d',
     source: 'direct_chat',
     createdAt: serverTimestamp(),
   }));
