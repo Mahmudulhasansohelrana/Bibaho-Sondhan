@@ -556,6 +556,34 @@ class HomePage extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF8E5),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: const Color(0xFFE2B84B)),
+                    ),
+                    child: const Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.volunteer_activism_rounded,
+                          color: Color(0xFF987018), size: 30),
+                        SizedBox(width: 9),
+                        Expanded(
+                          child: Text(
+                            'হাদীয়ার একটি অংশ দরিদ্র মানবতার কল্যাণে ব্যয় করা হবে, ইনশাআল্লাহ।',
+                            style: TextStyle(
+                              color: Color(0xFF5C4715),
+                              fontSize: 13,
+                              height: 1.35,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
@@ -588,34 +616,6 @@ class HomePage extends StatelessWidget {
                     ]),
                   ),
                   const SizedBox(height: 9),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFF8E5),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFFE2B84B)),
-                    ),
-                    child: const Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(Icons.volunteer_activism_rounded,
-                          color: Color(0xFF987018), size: 30),
-                        SizedBox(width: 9),
-                        Expanded(
-                          child: Text(
-                            'হাদীয়ার একটি অংশ দরিদ্র মানবতার কল্যাণে ব্যয় করা হবে, ইনশাআল্লাহ।',
-                            style: TextStyle(
-                              color: Color(0xFF5C4715),
-                              fontSize: 13,
-                              height: 1.35,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                   const SizedBox(height: 10),
                 ]),
               ),
