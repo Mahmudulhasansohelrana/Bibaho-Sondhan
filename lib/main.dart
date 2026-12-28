@@ -28,6 +28,12 @@ import 'pages/payment_menu_page.dart';
 import 'pages/blocked_users_page.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Color(0xFF006B2C),
+    statusBarIconBrightness: Brightness.light,
+    systemNavigationBarColor: Color(0xFF006B2C),
+    systemNavigationBarIconBrightness: Brightness.light,
+  ));
 
   try {
     await Firebase.initializeApp();
@@ -164,7 +170,19 @@ class _MainShellState extends State<MainShell> {
             borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
           ),
           clipBehavior: Clip.antiAlias,
-          child: NavigationBar(
+          child: NavigationBarTheme(
+            data: NavigationBarThemeData(
+              labelTextStyle: WidgetStateProperty.resolveWith<TextStyle?>(
+                (states) => TextStyle(
+                  color: states.contains(WidgetState.selected)
+                      ? const Color(0xFFFFE43B)
+                      : Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            child: NavigationBar(
           height: 78,
           backgroundColor: const Color(0xFF006B2C),
           indicatorColor: Colors.transparent,
@@ -200,6 +218,7 @@ class _MainShellState extends State<MainShell> {
               label: 'প্রোফাইল',
             ),
           ],
+            ),
           ),
         ),
       ),
