@@ -117,8 +117,12 @@ class _MainShellState extends State<MainShell> {
   }
 
   void _handlePaymentNavigation() {
-    if (!mounted) return;
-    setState(() => index = 5);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const PaymentMenuPage()),
+      );
+    });
   }
 
   @override
@@ -135,7 +139,6 @@ class _MainShellState extends State<MainShell> {
       const BiodataFormPage(),
       const FavoritesPage(),
       const ProfilePage(),
-      const PaymentMenuPage(),
     ];
 
     return WillPopScope(
@@ -173,10 +176,6 @@ class _MainShellState extends State<MainShell> {
             NavigationDestination(
               icon: Icon(Icons.person_outline),
               label: 'প্রোফাইল',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.payment),
-              label: 'পেমেন্ট',
             ),
           ],
         ),
@@ -276,24 +275,24 @@ class HomePage extends StatelessWidget {
             ),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 17),
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 10),
             child: Row(
               children: [
-                Icon(icon, color: Colors.white, size: 36),
+                Icon(icon, color: Colors.white, size: 29),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                      Text(title, maxLines: 2, textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 3),
-                      Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white, fontSize: 11, height: 1.2)),
+                      Text(subtitle, maxLines: 2, textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.white, fontSize: 9, height: 1.15)),
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right, color: Colors.white, size: 25),
+                const Icon(Icons.chevron_right, color: Colors.white, size: 22),
               ],
             ),
           ),
@@ -304,7 +303,7 @@ class HomePage extends StatelessWidget {
 
   Widget _infoCard(IconData icon, String title, String subtitle, Color color) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(15),
@@ -312,13 +311,13 @@ class HomePage extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Icon(icon, color: green, size: 29),
+          Icon(icon, color: green, size: 23),
           const SizedBox(height: 6),
           Text(title, textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF173D31))),
+            style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Color(0xFF173D31))),
           const SizedBox(height: 3),
           Text(subtitle, textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 9, height: 1.2, color: Colors.black87)),
+            style: const TextStyle(fontSize: 8, height: 1.1, color: Colors.black87)),
         ],
       ),
     );
@@ -329,13 +328,13 @@ class HomePage extends StatelessWidget {
     backgroundColor: const Color(0xFFF7FAF7),
     appBar: AppBar(
       elevation: 0,
-      toolbarHeight: 82,
-      titleSpacing: 12,
+      toolbarHeight: 76,
+      titleSpacing: 8,
       title: Row(
         children: [
           Container(
-            width: 56,
-            height: 56,
+            width: 50,
+            height: 50,
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(13)),
             clipBehavior: Clip.antiAlias,
             child: Image.asset('app_logo.jpg', fit: BoxFit.cover),
@@ -346,10 +345,10 @@ class HomePage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('বিবাহ সন্ধান', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 25)), 
+                Text('বিবাহ সন্ধান', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 24)), 
                 Text('হালাল পন্থায় নতুন সম্পর্কের সন্ধানে',
                   maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: Color(0xFFFFE77A), fontSize: 12, fontWeight: FontWeight.w700)),
+                  style: TextStyle(color: Color(0xFFFFE77A), fontSize: 11, fontWeight: FontWeight.w700)),
               ],
             ),
           ),
@@ -392,7 +391,7 @@ class HomePage extends StatelessWidget {
           ),
           clipBehavior: Clip.antiAlias,
           child: SizedBox(
-            height: 235,
+            height: 105,
             child: Stack(
               children: [
                 Positioned(
@@ -400,7 +399,7 @@ class HomePage extends StatelessWidget {
                   child: Icon(Icons.mosque_rounded, size: 150, color: green.withOpacity(0.08)),
                 ),
                 Positioned(
-                  left: 5, bottom: 0, top: 4, width: 160,
+                  left: 3, bottom: 0, top: 0, width: 145,
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
@@ -425,24 +424,24 @@ class HomePage extends StatelessWidget {
                   ),
                 ),
                 Positioned(
-                  left: 150, right: 10, top: 16, bottom: 14,
+                  left: 143, right: 5, top: 2, bottom: 2,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const Text('আপনার', style: TextStyle(
-                        color: Color(0xFF087B56), fontSize: 31, fontWeight: FontWeight.w900)),
+                        color: Color(0xFF087B56), fontSize: 22, fontWeight: FontWeight.w900)),
                       const Text('জীবনসঙ্গী', textAlign: TextAlign.center,
-                        style: TextStyle(color: Color(0xFFD51F2A), fontSize: 34, height: 1.12, fontWeight: FontWeight.w900)),
+                        style: TextStyle(color: Color(0xFFD51F2A), fontSize: 24, height: 1.0, fontWeight: FontWeight.w900)),
                       const Text('খুঁজুন', style: TextStyle(
-                        color: Color(0xFF087B56), fontSize: 36, fontWeight: FontWeight.w900)),
+                        color: Color(0xFF087B56), fontSize: 25, fontWeight: FontWeight.w900)),
                       const SizedBox(height: 5),
-                      Container(height: 4, width: 95, decoration: BoxDecoration(
+                      Container(height: 3, width: 78, decoration: BoxDecoration(
                         color: const Color(0xFFE9BD3E), borderRadius: BorderRadius.circular(10))),
                       const SizedBox(height: 7),
                       const Text('বিশ্বাস • সম্মান • হালাল বন্ধন',
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF315B48))),
+                        style: TextStyle(fontSize: 8, fontWeight: FontWeight.w700, color: Color(0xFF315B48))),
                     ],
                   ),
                 ),
@@ -476,33 +475,33 @@ class HomePage extends StatelessWidget {
               MaterialPageRoute(builder: (_) => const BiodataFormPage()),
             ),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: const Color(0xFFE8D69F), width: 1.2),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.edit_note_rounded, color: green, size: 39),
+                  const Icon(Icons.edit_note_rounded, color: green, size: 36),
                   const SizedBox(width: 9),
                   const Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('নিজের বায়োডাটা জমা দিন',
-                          style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF174B38), fontSize: 14)),
+                          style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF174B38), fontSize: 15)),
                         SizedBox(height: 3),
                         Text('আপনার বায়োডাটা দিয়ে অন্যদের সাথে পরিচিত হন',
-                          style: TextStyle(fontSize: 10, color: Colors.black87)),
+                          style: TextStyle(fontSize: 9, color: Colors.black87)),
                       ],
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     decoration: BoxDecoration(color: green, borderRadius: BorderRadius.circular(12)),
                     child: const Row(
                       children: [
-                        Text('জমা দিন', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
+                        Text('জমা দিন', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11)),
                         SizedBox(width: 3),
                         Icon(Icons.chevron_right, color: Colors.white, size: 18),
                       ],
@@ -515,45 +514,45 @@ class HomePage extends StatelessWidget {
         ),
         const SizedBox(height: 13),
 
-        // Hadith panel - horizontal decorative layout matching the approved reference
+        // Hadith banner styled after the approved reference
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          height: 82,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFFFFF4D8), Color(0xFFFFFBEF), Color(0xFFFFF0D0)],
+              colors: [Color(0xFFFFEFCB), Color(0xFFFFF9E8), Color(0xFFFFEFCB)],
             ),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFE5C56D), width: 1.6),
-            boxShadow: [
-              BoxShadow(color: const Color(0xFFE5C56D).withOpacity(0.14), blurRadius: 8),
-            ],
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFFDDBB58), width: 1.5),
           ),
           child: Row(
             children: [
-              const Icon(Icons.menu_book_rounded, color: Color(0xFF98702A), size: 48),
-              const SizedBox(width: 8),
+              const Icon(Icons.menu_book_rounded, color: Color(0xFF98702A), size: 42),
+              const SizedBox(width: 5),
               Expanded(
                 child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 5),
-                      decoration: BoxDecoration(color: green, borderRadius: BorderRadius.circular(20)),
+                      padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 3),
+                      decoration: BoxDecoration(color: green, borderRadius: BorderRadius.circular(18)),
                       child: const Text('হাদিস শরিফ',
-                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
+                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
                     ),
-                    const SizedBox(height: 7),
+                    const SizedBox(height: 4),
                     const Text('“নিকাহই আমার সুন্নাত; যে আমার সুন্নাতকে অনুসরণ করবে, সে আমার অন্তর্ভুক্ত।”',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Color(0xFF174B38), fontSize: 14, height: 1.35, fontWeight: FontWeight.w900)),
-                    const SizedBox(height: 4),
+                      maxLines: 2,
+                      style: TextStyle(color: Color(0xFF174B38), fontSize: 10, height: 1.15, fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 2),
                     const Text('(সহিহ বুখারি: ৫০৬৬, সহিহ মুসলিম: ১৪০০)',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Color(0xFF59451F), fontSize: 10, fontWeight: FontWeight.w700)),
+                      style: TextStyle(color: Color(0xFF59451F), fontSize: 8, fontWeight: FontWeight.w700)),
                   ],
                 ),
               ),
-              const SizedBox(width: 6),
-              const Icon(Icons.wb_twilight_rounded, color: Color(0xFF98702A), size: 34),
+              const SizedBox(width: 4),
+              const Icon(Icons.light, color: Color(0xFF98702A), size: 27),
             ],
           ),
         ),
@@ -596,82 +595,50 @@ class HomePage extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        _sectionTitle('আমাদের কার্যক্রম', 'প্রয়োজনীয় তথ্য, পরামর্শ ও সহায়তা'),
-        const ActivitiesSection(),
-        const SizedBox(height: 15),
-
-        // Area and privacy strip
+        // Area and privacy strip - two columns as in the reference
         Container(
-          padding: const EdgeInsets.all(13),
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
           decoration: BoxDecoration(
-            color: const Color(0xFFEAF5EE),
-            borderRadius: BorderRadius.circular(15),
+            color: const Color(0xFFF0F8F2),
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(color: const Color(0xFFD4E8D9)),
           ),
-          child: Column(
+          child: Row(
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(Icons.location_on_rounded, color: green, size: 27),
-                  const SizedBox(width: 9),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text('আমাদের কার্যক্রমের এলাকা',
-                          style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF174B38), fontSize: 13)),
-                        const SizedBox(height: 3),
-                        Text('বাংলাদেশের বিভিন্ন জেলার মুসলিম পাত্র-পাত্রীর বায়োডাটা',
-                          style: TextStyle(fontSize: 10, color: Colors.black.withOpacity(0.72))),
-                      ],
-                    ),
-                  ),
-                ],
+              const Icon(Icons.location_on_rounded, color: green, size: 28),
+              const SizedBox(width: 6),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('আমাদের কার্যক্রমের এলাকা',
+                      style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF174B38), fontSize: 10)),
+                    SizedBox(height: 2),
+                    Text('রাজশাহী, নাটোর, গোদাগাড়ী, চাঁপাইনবাবগঞ্জসহ সারা দেশে',
+                      style: TextStyle(fontSize: 8, height: 1.15, color: Colors.black87)),
+                  ],
+                ),
               ),
-              const Divider(height: 17),
-              const Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.shield_rounded, color: green, size: 25),
-                  SizedBox(width: 9),
-                  Expanded(
-                    child: Text('আপনার নিরাপত্তা আমাদের অগ্রাধিকার। বায়োডাটা অ্যাডমিন যাচাইয়ের পর প্রকাশ হবে; যোগাযোগের তথ্য সম্মতি ছাড়া প্রকাশ করা হবে না।',
-                      style: TextStyle(fontSize: 10, height: 1.45, color: Color(0xFF315B48), fontWeight: FontWeight.w600)),
-                  ),
-                ],
+              Container(width: 1, height: 39, color: green.withOpacity(0.35)),
+              const SizedBox(width: 7),
+              const Icon(Icons.shield_rounded, color: green, size: 27),
+              const SizedBox(width: 5),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('আপনার নিরাপত্তা আমাদের অগ্রাধিকার',
+                      style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF174B38), fontSize: 9)),
+                    SizedBox(height: 2),
+                    Text('আপনার তথ্য সুরক্ষিত ও গোপন রাখা হবে।',
+                      style: TextStyle(fontSize: 8, height: 1.15, color: Colors.black87)),
+                  ],
+                ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 14),
-        _sectionTitle('জেলাভিত্তিক কার্যক্রম', 'উপলভ্য জেলার তালিকা'),
-        Wrap(
-          spacing: 6,
-          runSpacing: 2,
-          children: districts.map((d) => Chip(
-            avatar: const Icon(Icons.location_on_outlined, size: 14, color: green),
-            label: Text(d, style: const TextStyle(fontSize: 10)),
-            backgroundColor: Colors.white,
-            side: const BorderSide(color: Color(0xFFE0EBE4)),
-            visualDensity: VisualDensity.compact,
-          )).toList(),
-        ),
-        const SizedBox(height: 10),
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(color: const Color(0xFFEAF5EE), borderRadius: BorderRadius.circular(15)),
-          child: const Column(
-            children: [
-              Text('বাল্যবিবাহকে না বলি • যৌতুককে না বলি',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF174B38), fontSize: 13)),
-              SizedBox(height: 5),
-              Text('হালাল উপায়ে বিয়ে করুন।',
-                style: TextStyle(color: green, fontWeight: FontWeight.w900, fontSize: 14)),
-            ],
-          ),
-        ),
+
       ],
     ),
   );
@@ -1306,6 +1273,19 @@ class _ProfilePageState extends State<ProfilePage> {
                 },
                 icon: const Icon(Icons.contact_phone),
                 label: const Text('যোগাযোগের অনুরোধ'),
+              ),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const PaymentMenuPage(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.payment),
+                label: const Text('পেমেন্ট ও হাদীয়া'),
               ),
               const SizedBox(height: 12),
               FilledButton.icon(
