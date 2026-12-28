@@ -206,7 +206,7 @@ class HomePage extends StatelessWidget {
           content: SelectableText(
             token == null || token.isEmpty
                 ? 'নোটিফিকেশন টোকেন পাওয়া যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।'
-                : 'পরীক্ষামূলক নোটিফিকেশনের জন্য FCM টোকেন:\\n\\n$token',
+                : 'পরীক্ষামূলক নোটিফিকেশনের জন্য FCM টোকেন:\n\n$token',
           ),
           actions: [
             TextButton(
@@ -450,7 +450,7 @@ class HomePage extends StatelessWidget {
                               ),
                               const SizedBox(height: 8),
                               const Text(
-                                '“যে ব্যক্তি বিবাহ করতে সক্ষম,\\nতার উচিত বিবাহ করা।”',
+                                '“যে ব্যক্তি বিবাহ করতে সক্ষম,\nতার উচিত বিবাহ করা।”',
                                 style: TextStyle(
                                   color: Color(0xFF202820),
                                   fontSize: 11,
@@ -517,7 +517,7 @@ class HomePage extends StatelessWidget {
                         child: _shortcut(
                           context: context,
                           icon: Icons.search_rounded,
-                          title: 'পাত্র-পাত্রীর\\nঅনুসন্ধান করুন',
+                          title: 'পাত্র-পাত্রীর\nঅনুসন্ধান করুন',
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (_) => const FirebaseSearchPage(),
@@ -530,7 +530,7 @@ class HomePage extends StatelessWidget {
                         child: _shortcut(
                           context: context,
                           icon: Icons.post_add_rounded,
-                          title: 'বায়োডাটা\\nজমা দিন',
+                          title: 'বায়োডাটা\nজমা দিন',
                           onTap: () => _openTab(2),
                         ),
                       ),
