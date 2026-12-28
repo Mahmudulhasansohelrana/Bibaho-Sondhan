@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'pages/support_chat_page.dart';
 import 'pages/feedback_page.dart';
 import 'pages/activities_page.dart';
@@ -157,33 +158,49 @@ class _MainShellState extends State<MainShell> {
       },
       child: Scaffold(
         body: pages[index],
-        bottomNavigationBar: NavigationBar(
+        bottomNavigationBar: Container(
+          decoration: const BoxDecoration(
+            color: Color(0xFF006B2C),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: NavigationBar(
+          height: 78,
+          backgroundColor: const Color(0xFF006B2C),
+          indicatorColor: Colors.transparent,
+          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
           selectedIndex: index,
           onDestinationSelected: (v) {
             setState(() => index = v);
           },
           destinations: const [
             NavigationDestination(
-              icon: Icon(Icons.home_outlined),
+              icon: Icon(Icons.home_outlined, color: Colors.white),
+              selectedIcon: Icon(Icons.home_rounded, color: Color(0xFFFFE43B)),
               label: 'হোম',
             ),
             NavigationDestination(
-              icon: Icon(Icons.search),
+              icon: Icon(Icons.search, color: Colors.white),
+              selectedIcon: Icon(Icons.search, color: Color(0xFFFFE43B)),
               label: 'খুঁজুন',
             ),
             NavigationDestination(
-              icon: Icon(Icons.post_add),
+              icon: Icon(Icons.post_add, color: Colors.white),
+              selectedIcon: Icon(Icons.post_add, color: Color(0xFFFFE43B)),
               label: 'বায়োডাটা',
             ),
             NavigationDestination(
-              icon: Icon(Icons.favorite_border),
+              icon: Icon(Icons.favorite_border, color: Colors.white),
+              selectedIcon: Icon(Icons.favorite, color: Color(0xFFFFE43B)),
               label: 'পছন্দ',
             ),
             NavigationDestination(
-              icon: Icon(Icons.person_outline),
+              icon: Icon(Icons.person_outline, color: Colors.white),
+              selectedIcon: Icon(Icons.person, color: Color(0xFFFFE43B)),
               label: 'প্রোফাইল',
             ),
           ],
+          ),
         ),
       ),
     );
@@ -192,8 +209,9 @@ class _MainShellState extends State<MainShell> {
 
 class HomePage extends StatelessWidget {
   final ValueChanged<int>? onNavigate;
-
   const HomePage({super.key, this.onNavigate});
+
+  static const String _coupleImage = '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';
 
   Future<void> _showNotificationToken(BuildContext context) async {
     try {
@@ -235,50 +253,48 @@ class HomePage extends StatelessWidget {
     }
   }
 
-  void _openTab(int index) {
-    onNavigate?.call(index);
-  }
+
+  void _openTab(int index) => onNavigate?.call(index);
 
   Widget _shortcut({
-    required BuildContext context,
     required IconData icon,
     required String title,
     required VoidCallback onTap,
   }) {
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(19),
+      borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(19),
+        borderRadius: BorderRadius.circular(18),
         child: Container(
-          height: 92,
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
+          height: 76,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(19),
-            border: Border.all(color: const Color(0xFF79D9A6), width: 1.5),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFF55C88A), width: 1.2),
           ),
           child: Row(
             children: [
               Container(
-                width: 62,
-                height: 62,
+                width: 48,
+                height: 48,
                 decoration: const BoxDecoration(
-                  color: Color(0xFF078B49),
+                  color: Color(0xFF078B3D),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, color: Colors.white, size: 35),
+                child: Icon(icon, color: Colors.white, size: 29),
               ),
-              const SizedBox(width: 9),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   title,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    color: Color(0xFF171717),
-                    fontSize: 16,
-                    height: 1.2,
-                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF101010),
+                    fontSize: 15,
+                    height: 1.15,
+                    fontWeight: FontWeight.w900,
                   ),
                 ),
               ),
@@ -289,374 +305,253 @@ class HomePage extends StatelessWidget {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF7FBF7),
-      body: SafeArea(
-        bottom: false,
-        child: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(15, 10, 12, 17),
-                decoration: const BoxDecoration(
-                  color: Color(0xFF087B36),
-                  borderRadius: BorderRadius.vertical(
-                    bottom: Radius.circular(30),
-                  ),
+  Widget _hero(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    return SizedBox(
+      height: 246,
+      child: Stack(
+        clipBehavior: Clip.hardEdge,
+        children: [
+          Positioned.fill(
+            child: Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFFFFFDF0), Color(0xFFE8F9D9)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                 ),
+              ),
+            ),
+          ),
+          Positioned(
+            right: -2,
+            top: 73,
+            width: width * .55,
+            height: 171,
+            child: Image.memory(
+              base64Decode(_coupleImage),
+              fit: BoxFit.contain,
+              alignment: Alignment.bottomRight,
+              gaplessPlayback: true,
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            height: 126,
+            child: CustomPaint(
+              painter: _TemplateHeaderPainter(),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(15, 7, 8, 30),
                 child: Row(
                   children: [
                     Container(
-                      width: 58,
-                      height: 58,
+                      width: 48,
+                      height: 48,
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(15),
+                        borderRadius: BorderRadius.circular(13),
                       ),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(11),
+                        borderRadius: BorderRadius.circular(10),
                         child: Image.asset('app_logo.jpg', fit: BoxFit.cover),
                       ),
                     ),
                     const SizedBox(width: 10),
                     const Expanded(
                       child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            'বিবাহ সন্ধান',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 23,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                          Text(
-                            'হালাল সম্পর্কের সেতুবন্ধন',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                          Text('বিবাহ সন্ধান',
+                            style: TextStyle(color: Colors.white, fontSize: 22,
+                              height: 1.1, fontWeight: FontWeight.w900)),
+                          SizedBox(height: 3),
+                          Text('হালাল সম্পর্কের সেতুবন্ধন',
+                            style: TextStyle(color: Colors.white, fontSize: 12,
+                              fontWeight: FontWeight.w700)),
                         ],
                       ),
                     ),
                     IconButton(
                       tooltip: 'নোটিফিকেশন',
                       onPressed: () => _showNotificationToken(context),
-                      icon: const Icon(
-                        Icons.notifications_rounded,
-                        color: Colors.white,
-                        size: 27,
-                      ),
+                      icon: const Icon(Icons.notifications_rounded,
+                        color: Colors.white, size: 27),
                     ),
                     IconButton(
-                      tooltip: 'সেটিংস ও প্রোফাইল',
+                      tooltip: 'সেটিংস',
                       onPressed: () => _openTab(4),
-                      icon: const Icon(
-                        Icons.settings_rounded,
-                        color: Colors.white,
-                        size: 27,
-                      ),
+                      icon: const Icon(Icons.settings_rounded,
+                        color: Colors.white, size: 27),
                     ),
                   ],
                 ),
               ),
             ),
+          ),
+          Positioned(
+            left: 17,
+            top: 135,
+            width: width * .53,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text('বাল্যবিবাহকে না বলি...',
+                    style: TextStyle(color: Color(0xFF087B36),
+                      fontSize: 21, fontWeight: FontWeight.w900)),
+                ),
+                const FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text('যৌতুককে না বলি...',
+                    style: TextStyle(color: Color(0xFFC9232B),
+                      fontSize: 22, fontWeight: FontWeight.w900)),
+                ),
+                const SizedBox(height: 5),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF087B36),
+                    borderRadius: BorderRadius.circular(22),
+                  ),
+                  child: const Text('হালাল উপায়ে বিয়ে করুন',
+                    maxLines: 1,
+                    style: TextStyle(color: Colors.white, fontSize: 13,
+                      fontWeight: FontWeight.w900)),
+                ),
+                const SizedBox(height: 7),
+                const Text('“যে ব্যক্তি বিবাহ করতে সক্ষম,\nতার উচিত বিবাহ করা।”',
+                  style: TextStyle(color: Color(0xFF171717),
+                    fontSize: 11, height: 1.15, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 3),
+                const FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text('— সহীহ বুখারী: ৫০৬৬, সহীহ মুসলিম: ১৪০০ —',
+                    style: TextStyle(color: Color(0xFF087B36),
+                      fontSize: 8, fontWeight: FontWeight.w900)),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF5FFF8),
+      body: SafeArea(
+        bottom: false,
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(child: _hero(context)),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 18),
+              padding: const EdgeInsets.fromLTRB(9, 9, 9, 8),
               sliver: SliverList(
                 delegate: SliverChildListDelegate([
-                  // Hero banner follows the supplied homepage reference.
-                  Container(
-                    height: 205,
-                    margin: const EdgeInsets.only(top: 0, bottom: 12),
-                    clipBehavior: Clip.antiAlias,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFFF5FFF2), Color(0xFFDDF5DF)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
+                  Row(children: [
+                    Expanded(child: _shortcut(
+                      icon: Icons.search_rounded,
+                      title: 'পাত্র-পাত্রীর\nঅনুসন্ধান করুন',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const FirebaseSearchPage()),
                       ),
-                      borderRadius: const BorderRadius.vertical(
-                        bottom: Radius.circular(22),
-                      ),
-                      border: Border.all(color: const Color(0xFFE5F0D0)),
-                    ),
-                    child: Stack(
-                      children: [
-                        const Positioned(
-                          left: -16,
-                          bottom: -12,
-                          child: Icon(Icons.mosque_rounded,
-                              size: 115, color: Color(0x332E9B58)),
-                        ),
-                        Positioned(
-                          left: 12,
-                          top: 17,
-                          bottom: 10,
-                          width: MediaQuery.of(context).size.width * 0.53,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                  'বাল্যবিবাহকে না বলি...',
-                                  style: TextStyle(
-                                    color: Color(0xFF087B36),
-                                    fontSize: 21,
-                                    fontWeight: FontWeight.w900,
-                                  ),
-                                ),
-                              ),
-                              const FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                  'যৌতুককে না বলি...',
-                                  style: TextStyle(
-                                    color: Color(0xFFD5222B),
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.w900,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 7),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 9,
-                                  vertical: 7,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF087B36),
-                                  borderRadius: BorderRadius.circular(18),
-                                ),
-                                child: const Text(
-                                  'হালাল উপায়ে বিয়ে করুন',
-                                  maxLines: 1,
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w900,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              const Text(
-                                '“যে ব্যক্তি বিবাহ করতে সক্ষম,\nতার উচিত বিবাহ করা।”',
-                                style: TextStyle(
-                                  color: Color(0xFF202820),
-                                  fontSize: 11,
-                                  height: 1.2,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              const Text(
-                                '— সহীহ বুখারী: ৫০৬৬, সহীহ মুসলিম: ১৪০০ —',
-                                maxLines: 1,
-                                style: TextStyle(
-                                  color: Color(0xFF087B36),
-                                  fontSize: 7.5,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Positioned(
-                          right: -4,
-                          bottom: 0,
-                          top: 5,
-                          width: MediaQuery.of(context).size.width * 0.43,
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Expanded(
-                                child: Image.asset(
-                                  'assets/bibaho_groom_avatar_final.png',
-                                  fit: BoxFit.contain,
-                                  alignment: Alignment.bottomCenter,
-                                  errorBuilder: (_, __, ___) => const Icon(
-                                    Icons.person,
-                                    size: 90,
-                                    color: green,
-                                  ),
-                                ),
-                              ),
-                              Expanded(
-                                child: Image.asset(
-                                  'assets/bibaho_bride_avatar_final.png',
-                                  fit: BoxFit.contain,
-                                  alignment: Alignment.bottomCenter,
-                                  errorBuilder: (_, __, ___) => const Icon(
-                                    Icons.person,
-                                    size: 90,
-                                    color: green,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // Four main actions, arranged exactly as the reference.
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _shortcut(
-                          context: context,
-                          icon: Icons.search_rounded,
-                          title: 'পাত্র-পাত্রীর\nঅনুসন্ধান করুন',
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => const FirebaseSearchPage(),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _shortcut(
-                          context: context,
-                          icon: Icons.post_add_rounded,
-                          title: 'বায়োডাটা\nজমা দিন',
-                          onTap: () => _openTab(2),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _shortcut(
-                          context: context,
-                          icon: Icons.favorite_rounded,
-                          title: 'পছন্দের তালিকা',
-                          onTap: () => _openTab(3),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _shortcut(
-                          context: context,
-                          icon: Icons.person_rounded,
-                          title: 'আমার প্রোফাইল',
-                          onTap: () => _openTab(4),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-
-                  // Activities section: Islamic advice, awareness, support, rules.
+                    )),
+                    const SizedBox(width: 8),
+                    Expanded(child: _shortcut(
+                      icon: Icons.post_add_rounded,
+                      title: 'বায়োডাটা\nজমা দিন',
+                      onTap: () => _openTab(2),
+                    )),
+                  ]),
+                  const SizedBox(height: 8),
+                  Row(children: [
+                    Expanded(child: _shortcut(
+                      icon: Icons.favorite_rounded,
+                      title: 'পছন্দের তালিকা',
+                      onTap: () => _openTab(3),
+                    )),
+                    const SizedBox(width: 8),
+                    Expanded(child: _shortcut(
+                      icon: Icons.person_rounded,
+                      title: 'আমার প্রোফাইল',
+                      onTap: () => _openTab(4),
+                    )),
+                  ]),
+                  const SizedBox(height: 7),
                   Container(
                     clipBehavior: Clip.antiAlias,
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFF087B36)),
+                      borderRadius: BorderRadius.circular(17),
+                      border: Border.all(color: const Color(0xFF087B36), width: 1.2),
                     ),
-                    child: Column(
-                      children: [
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 15,
-                            vertical: 10,
-                          ),
-                          color: const Color(0xFF087B36),
-                          child: const Row(
-                            children: [
-                              Icon(Icons.campaign_rounded,
-                                  color: Colors.white, size: 27),
-                              SizedBox(width: 9),
-                              Text(
-                                'আমাদের কার্যক্রম',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
-                            ],
+                    child: Column(children: [
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                        decoration: const BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [Color(0xFF078B3D), Color(0xFF00652C)],
                           ),
                         ),
-                        const Padding(
-                          padding: EdgeInsets.fromLTRB(5, 9, 5, 9),
-                          child: ActivitiesSection(),
-                        ),
-                      ],
-                    ),
+                        child: const Row(children: [
+                          Icon(Icons.campaign_rounded, color: Colors.white, size: 25),
+                          SizedBox(width: 8),
+                          Text('আমাদের কার্যক্রম',
+                            style: TextStyle(color: Colors.white, fontSize: 19,
+                              fontWeight: FontWeight.w900)),
+                        ]),
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(4, 7, 4, 7),
+                        child: ActivitiesSection(),
+                      ),
+                    ]),
                   ),
-                  // Trust banner from the supplied template; no payment content.
+                  const SizedBox(height: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 13,
-                      vertical: 12,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFFD8F8DC), Color(0xFFBDECC7)],
+                        colors: [Color(0xFFDDFBDD), Color(0xFFBFEFC7)],
                       ),
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: const Color(0xFF6ED58C),
-                        width: 1.4,
-                      ),
+                      borderRadius: BorderRadius.circular(17),
+                      border: Border.all(color: const Color(0xFF48C878), width: 1.2),
                     ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.verified_user_rounded,
-                          color: Color(0xFF078B49),
-                          size: 48,
-                        ),
-                        const SizedBox(width: 10),
-                        const Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'নিরাপদ ও বিশ্বাসযোগ্য প্ল্যাটফর্ম',
-                                style: TextStyle(
-                                  color: Color(0xFF087B36),
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
-                              SizedBox(height: 3),
-                              Text(
-                                'শুধু মুসলিমদের জন্য, হালাল সম্পর্ক গড়ার উদ্যোগ',
-                                style: TextStyle(
-                                  color: Color(0xFF1D3526),
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const Icon(
-                          Icons.mosque_rounded,
-                          color: Color(0xFF278A4B),
-                          size: 43,
-                        ),
-                      ],
-                    ),
+                    child: Row(children: [
+                      const Icon(Icons.verified_user_rounded,
+                        color: Color(0xFF078B3D), size: 43),
+                      const SizedBox(width: 9),
+                      const Expanded(child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('নিরাপদ ও বিশ্বাসযোগ্য প্ল্যাটফর্ম',
+                            maxLines: 1, overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: Color(0xFF087B36),
+                              fontSize: 16, fontWeight: FontWeight.w900)),
+                          SizedBox(height: 2),
+                          Text('শুধু মুসলিমদের জন্য, হালাল সম্পর্ক গড়ার উদ্যোগ',
+                            maxLines: 2,
+                            style: TextStyle(color: Color(0xFF1D3526),
+                              fontSize: 10, fontWeight: FontWeight.w700)),
+                        ],
+                      )),
+                      const SizedBox(width: 5),
+                      const Icon(Icons.mosque_rounded,
+                        color: Color(0xFF087B36), size: 37),
+                    ]),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                 ]),
               ),
             ),
@@ -666,6 +561,32 @@ class HomePage extends StatelessWidget {
     );
   }
 }
+
+class _TemplateHeaderPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width, 0)
+      ..lineTo(size.width, size.height * .76)
+      ..cubicTo(size.width * .92, size.height * .92,
+          size.width * .84, size.height * .91, size.width * .76, size.height * .75)
+      ..cubicTo(size.width * .63, size.height * .42,
+          size.width * .57, size.height * .34, size.width * .48, size.height * .56)
+      ..cubicTo(size.width * .34, size.height * .91,
+          size.width * .22, size.height * 1.03, 0, size.height * .86)
+      ..close();
+    canvas.drawPath(path, Paint()..color = const Color(0xFF006B2C));
+    canvas.drawPath(path, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..color = const Color(0xFFFFD84A));
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
 class ActivitiesInfoLandingPage extends StatelessWidget {
   const ActivitiesInfoLandingPage({super.key});
 
