@@ -332,7 +332,7 @@ class HomePage extends StatelessWidget {
   Widget _hero(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
     return SizedBox(
-      height: 246,
+      height: 282,
       child: Stack(
         clipBehavior: Clip.hardEdge,
         children: [
@@ -351,7 +351,7 @@ class HomePage extends StatelessWidget {
             right: -2,
             top: 73,
             width: width * .55,
-            height: 171,
+            height: 207,
             child: Image.memory(
               base64Decode(_coupleImage),
               fit: BoxFit.contain,
