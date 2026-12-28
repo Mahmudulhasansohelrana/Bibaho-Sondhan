@@ -29,6 +29,14 @@ async function seedChat(path, data) {
   });
 }
 
+async function seedImage(path) {
+  await env.withSecurityRulesDisabled(async context => {
+    await uploadBytes(ref(context.storage(), path), image, {
+      contentType: 'image/png',
+    });
+  });
+}
+
 const directChat = {
   participants: ['member-a', 'member-b'],
   requesterUid: 'member-a',
@@ -58,16 +66,20 @@ test('direct-chat participants can upload and read their private images', async 
 
 test('admin cannot read or upload direct-chat images', async () => {
   await seedChat('direct_chats/chat-1', directChat);
+  const path = 'chat_media/direct/chat-1/member-a/photo.png';
+  await seedImage(path);
   const storage = env.authenticatedContext(adminUid).storage();
-  const imageRef = ref(storage, 'chat_media/direct/chat-1/member-a/photo.png');
+  const imageRef = ref(storage, path);
   await assertFails(getMetadata(imageRef));
   await assertFails(uploadBytes(imageRef, image, { contentType: 'image/png' }));
 });
 
 test('unrelated member cannot read or upload direct-chat images', async () => {
   await seedChat('direct_chats/chat-1', directChat);
+  const path = 'chat_media/direct/chat-1/member-a/photo.png';
+  await seedImage(path);
   const storage = env.authenticatedContext('member-c').storage();
-  const imageRef = ref(storage, 'chat_media/direct/chat-1/member-c/photo.png');
+  const imageRef = ref(storage, path);
   await assertFails(getMetadata(imageRef));
   await assertFails(uploadBytes(imageRef, image, { contentType: 'image/png' }));
 });
