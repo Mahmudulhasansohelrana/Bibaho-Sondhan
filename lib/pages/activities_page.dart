@@ -17,7 +17,7 @@ class ActivitiesSection extends StatelessWidget {
       _divider(),
       Expanded(child: _activity(context, Icons.support_agent_rounded, 'সহায়তা\nকেন্দ্র', null)),
       _divider(),
-      Expanded(child: _activity(context, Icons.gavel_rounded, 'নিয়ম ও\nশর্তাবলী', const _InfoPage(kind: 2))),
+      Expanded(child: _activity(context, Icons.balance_rounded, 'নিয়ম ও\nশর্তাবলী', const _InfoPage(kind: 2))),
     ],
   );
 
