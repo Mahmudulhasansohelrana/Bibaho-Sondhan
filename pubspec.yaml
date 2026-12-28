@@ -34,7 +34,7 @@ flutter:
     - app_logo.jpg
     - assets/bibaho_groom_avatar_final.png
     - assets/bibaho_bride_avatar_final.png
-    - assets/bibaho_couple_illustration.png
+    - assets/bibaho_couple_illustration.jpg
 
 flutter_launcher_icons:
   android: true
