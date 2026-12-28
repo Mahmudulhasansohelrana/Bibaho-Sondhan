@@ -8,54 +8,103 @@ class ActivitiesSection extends StatelessWidget {
   const ActivitiesSection({super.key});
 
   @override
-  Widget build(BuildContext context) => Column(children: [
-    Row(children: [
-      Expanded(child: _tile(context, Icons.menu_book, 'ইসলামিক পরামর্শ', 'বিয়ে ও পারিবারিক জীবন', const _InfoPage(kind: 0))),
-      const SizedBox(width: 10),
-      Expanded(child: _tile(context, Icons.campaign, 'সচেতনতামূলক বার্তা', 'যৌতুক ও প্রতারণা প্রতিরোধ', const _InfoPage(kind: 1))),
-    ]),
-    const SizedBox(height: 10),
-    Row(children: [
-      Expanded(child: _tile(context, Icons.support_agent, 'সহায়তা কেন্দ্র', 'চ্যাট ও অভিযোগ', null)),
-      const SizedBox(width: 10),
-      Expanded(child: _tile(context, Icons.gavel, 'নিয়ম ও শর্তাবলী', 'সদস্যের দায়িত্ব ও নীতিমালা', const _InfoPage(kind: 2))),
-    ]),
-  ]);
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Expanded(child: _activity(context, Icons.menu_book_rounded, 'ইসলামিক\\nপরামর্শ', const _InfoPage(kind: 0))),
+      _divider(),
+      Expanded(child: _activity(context, Icons.groups_rounded, 'সচেতনতা\\nমূলক বার্তা', const _InfoPage(kind: 1))),
+      _divider(),
+      Expanded(child: _activity(context, Icons.support_agent_rounded, 'সহায়তা\\nকেন্দ্র', null)),
+      _divider(),
+      Expanded(child: _activity(context, Icons.gavel_rounded, 'নিয়ম ও\\nশর্তাবলী', const _InfoPage(kind: 2))),
+    ],
+  );
 
-  Widget _tile(BuildContext context, IconData icon, String title, String subtitle, Widget? page) =>
-    Material(color: Colors.white, borderRadius: BorderRadius.circular(15), child: InkWell(
-      borderRadius: BorderRadius.circular(15),
-      onTap: () {
-        if (page != null) {
-          Navigator.push(context, MaterialPageRoute(builder: (_) => page));
-        } else {
-          showModalBottomSheet<void>(context: context, showDragHandle: true, builder: (sheet) => SafeArea(
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Padding(padding: EdgeInsets.all(12), child: Text('সহায়তা কেন্দ্র', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: _green))),
-              ListTile(leading: const Icon(Icons.chat, color: _green), title: const Text('এডমিনের সাথে চ্যাট'), onTap: () {
-                Navigator.pop(sheet);
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const SupportChatPage()));
-              }),
-              ListTile(leading: const Icon(Icons.report, color: _green), title: const Text('মতামত ও অভিযোগ'), onTap: () {
-                Navigator.pop(sheet);
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const FeedbackPage()));
-              }),
-              const SizedBox(height: 12),
-            ]),
-          ));
-        }
-      },
-      child: Container(constraints: const BoxConstraints(minHeight: 112), padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(15), border: Border.all(color: const Color(0xFFDCEBE1))),
-        child: Column(children: [
-          Icon(icon, color: _green, size: 28), const SizedBox(height: 7),
-          Text(title, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-          const SizedBox(height: 3), Text(subtitle, textAlign: TextAlign.center, style: const TextStyle(fontSize: 10, color: Colors.black54)),
-        ]),
+  Widget _divider() => Container(
+    width: 1.2,
+    height: 88,
+    margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
+    color: const Color(0xFF39B96C),
+  );
+
+  Widget _activity(BuildContext context, IconData icon, String title, Widget? page) =>
+    Material(
+      color: Colors.white,
+      child: InkWell(
+        onTap: () {
+          if (page != null) {
+            Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+          } else {
+            showModalBottomSheet<void>(
+              context: context,
+              showDragHandle: true,
+              builder: (sheet) => SafeArea(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.all(12),
+                      child: Text(
+                        'সহায়তা কেন্দ্র',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: _green,
+                        ),
+                      ),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.chat, color: _green),
+                      title: const Text('এডমিনের সাথে চ্যাট'),
+                      onTap: () {
+                        Navigator.pop(sheet);
+                        Navigator.push(context, MaterialPageRoute(
+                          builder: (_) => const SupportChatPage(),
+                        ));
+                      },
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.report, color: _green),
+                      title: const Text('মতামত ও অভিযোগ'),
+                      onTap: () {
+                        Navigator.pop(sheet);
+                        Navigator.push(context, MaterialPageRoute(
+                          builder: (_) => const FeedbackPage(),
+                        ));
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                ),
+              ),
+            );
+          }
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 5),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, color: _green, size: 34),
+              const SizedBox(height: 7),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                style: const TextStyle(
+                  color: Color(0xFF171717),
+                  fontSize: 10.5,
+                  height: 1.15,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
-    ));
+    );
 }
-
 class _InfoPage extends StatelessWidget {
   final int kind;
   const _InfoPage({required this.kind});
