@@ -5,54 +5,103 @@ const _libraryGreen = Color(0xFF087B56);
 class IslamicLibraryPage extends StatelessWidget {
   const IslamicLibraryPage({super.key});
 
-  Widget _sectionTitle(IconData icon, String title) {
-    return Row(
-      children: [
-        Icon(icon, color: _libraryGreen, size: 25),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            title,
-            style: const TextStyle(
-              color: _libraryGreen,
-              fontSize: 18,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-        ),
+  static const List<_ReadingTopic> _topics = [
+    _ReadingTopic(
+      title: 'বিয়ের ফজিলত, উদ্দেশ্য ও প্রস্তুতি',
+      subtitle: 'বিবাহের উদ্দেশ্য, সামর্থ্য, দায়িত্ব এবং সংসার জীবনের প্রস্তুতি।',
+      points: [
+        'বিবাহকে পবিত্র ও দায়িত্বশীল বন্ধন হিসেবে গ্রহণ করা।',
+        'জীবনসঙ্গী নির্বাচনে দ্বীনদারি, চরিত্র ও দায়িত্ববোধকে গুরুত্ব দেওয়া।',
+        'বিয়ের আগে পারস্পরিক প্রত্যাশা ও দায়িত্ব নিয়ে অভিভাবকদের উপস্থিতিতে আলোচনা করা।',
       ],
-    );
-  }
+    ),
+    _ReadingTopic(
+      title: 'জীবনসঙ্গী নির্বাচনের ইসলামী নির্দেশনা',
+      subtitle: 'দ্বীন, উত্তম চরিত্র, সামঞ্জস্য ও পারিবারিক পরামর্শ।',
+      points: [
+        'দ্বীনদারি ও উত্তম চরিত্রকে অগ্রাধিকার দেওয়া।',
+        'বিয়ের সিদ্ধান্তে উভয় পক্ষের সম্মতি ও মর্যাদা নিশ্চিত করা।',
+        'তথ্য যাচাই এবং বিশ্বস্ত অভিভাবকের পরামর্শ নেওয়া।',
+      ],
+    ),
+    _ReadingTopic(
+      title: 'বিবাহের প্রস্তাব, আকদ ও মোহর',
+      subtitle: 'বিয়ের প্রস্তাব, সম্মতি, মোহর এবং নিকাহের মৌলিক বিষয়।',
+      points: [
+        'নিকাহের শর্ত, সাক্ষী ও মোহর সম্পর্কে নির্ভরযোগ্য আলেমের কাছ থেকে জেনে নেওয়া।',
+        'মোহর স্ত্রীর অধিকার; তা সম্মান ও স্বচ্ছতার সঙ্গে নির্ধারণ করা।',
+        'যৌতুক দাবি ও চাপ প্রয়োগ থেকে সম্পূর্ণ বিরত থাকা।',
+      ],
+    ),
+    _ReadingTopic(
+      title: 'স্বামী-স্ত্রীর অধিকার ও দায়িত্ব',
+      subtitle: 'পারস্পরিক সম্মান, ভরণপোষণ, নিরাপত্তা ও ন্যায়সংগত আচরণ।',
+      points: [
+        'উভয়ে একে অপরের মর্যাদা, গোপনীয়তা ও অধিকার রক্ষা করবেন।',
+        'পরিবারের দায়িত্ব ও সিদ্ধান্তে আলোচনা, সহযোগিতা এবং ন্যায় বজায় রাখা।',
+        'কোনো ধরনের নির্যাতন, অপমান বা জুলুম থেকে বিরত থাকা।',
+      ],
+    ),
+    _ReadingTopic(
+      title: 'দাম্পত্য জীবনে ভালোবাসা ও সদাচরণ',
+      subtitle: 'দয়া, ধৈর্য, ক্ষমা, সুন্দর কথা ও মতভেদ সমাধান।',
+      points: [
+        'কথাবার্তায় কোমলতা ও সম্মান বজায় রাখা।',
+        'ভুল বোঝাবুঝি হলে শান্তভাবে কথা বলা এবং প্রয়োজন হলে বিশ্বস্ত মধ্যস্থতা নেওয়া।',
+        'একসঙ্গে ইবাদত, দোয়া ও কল্যাণকর কাজে সহযোগিতা করা।',
+      ],
+    ),
+    _ReadingTopic(
+      title: 'পরিবার গঠন ও সন্তান প্রতিপালন',
+      subtitle: 'ইসলামী পারিবারিক পরিবেশ, শিশুর অধিকার ও নৈতিক শিক্ষা।',
+      points: [
+        'সন্তানের নিরাপত্তা, স্নেহ, শিক্ষা ও নৈতিক বিকাশে দায়িত্বশীল হওয়া।',
+        'পরিবারে সালাত, কুরআন তিলাওয়াত ও সুন্দর আচরণের পরিবেশ গড়ে তোলা।',
+        'সন্তানের সামনে পারস্পরিক সম্মানজনক আচরণের উদাহরণ স্থাপন করা।',
+      ],
+    ),
+  ];
 
-  Widget _readingCard(String title, String description) {
-    return Container(
+  Widget _topicTile(_ReadingTopic topic) {
+    return Card(
       margin: const EdgeInsets.only(top: 9),
-      padding: const EdgeInsets.all(13),
-      decoration: BoxDecoration(
-        color: Colors.white,
+      elevation: 0,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFD4EBDD)),
+        side: const BorderSide(color: Color(0xFFD4EBDD)),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: ExpansionTile(
+        leading: const CircleAvatar(
+          backgroundColor: Color(0xFFE6F5EB),
+          child: Icon(Icons.menu_book_rounded, color: _libraryGreen),
+        ),
+        title: Text(
+          topic.title,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900),
+        ),
+        subtitle: Text(
+          topic.subtitle,
+          style: const TextStyle(fontSize: 12, height: 1.35),
+        ),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
         children: [
-          const Icon(Icons.menu_book_rounded,
-              color: _libraryGreen, size: 25),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w900, fontSize: 15)),
-                const SizedBox(height: 4),
-                Text(description,
-                    style: const TextStyle(
-                        fontSize: 13, height: 1.4, color: Colors.black87)),
-              ],
-            ),
-          ),
+          const Divider(),
+          ...topic.points.map((point) => Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(Icons.check_circle,
+                        size: 18, color: _libraryGreen),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(point,
+                          style: const TextStyle(fontSize: 13, height: 1.45)),
+                    ),
+                  ],
+                ),
+              )),
         ],
       ),
     );
@@ -113,7 +162,7 @@ class IslamicLibraryPage extends StatelessWidget {
               border: Border.all(color: const Color(0xFFB8E1C5)),
             ),
             child: const Text(
-              'সুন্দর দাম্পত্য জীবন গড়তে ইসলামের শিক্ষা জানুন, শিখুন এবং দৈনন্দিন জীবনে আমল করার চেষ্টা করুন।',
+              'বিবাহ ও দাম্পত্য জীবন সম্পর্কে ইসলামের শিক্ষা জানুন। প্রতিটি বিষয় আলাদা মেনুতে সাজানো হয়েছে; চাপ দিলে বিস্তারিত পাঠ খুলবে।',
               style: TextStyle(
                 color: Color(0xFF174B2C),
                 fontSize: 14,
@@ -122,46 +171,35 @@ class IslamicLibraryPage extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 20),
-          _sectionTitle(Icons.auto_stories_rounded, 'দাম্পত্য জীবন বিষয়ে পাঠ'),
-          _readingCard(
-            'বিয়ের উদ্দেশ্য ও প্রস্তুতি',
-            'বিয়ে কেন, জীবনসঙ্গী নির্বাচনে দ্বীনদারি, দায়িত্ববোধ এবং সংসার জীবনের প্রস্তুতি।',
+          const SizedBox(height: 18),
+          const Text(
+            'বিবাহ ও দাম্পত্য বিষয়ক পাঠ',
+            style: TextStyle(
+              color: _libraryGreen,
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
+            ),
           ),
-          _readingCard(
-            'স্বামী-স্ত্রীর পারস্পরিক অধিকার',
-            'একে অপরের প্রতি দায়িত্ব, সম্মান, বিশ্বস্ততা, সদাচরণ ও ন্যায়সংগত আচরণ।',
-          ),
-          _readingCard(
-            'ভালোবাসা, দয়া ও পারিবারিক বন্ধন',
-            'পরিবারে কোমল ব্যবহার, ধৈর্য, ক্ষমা, পরামর্শ এবং ভুল বোঝাবুঝি সুন্দরভাবে সমাধান।',
-          ),
-          _readingCard(
-            'সন্তান প্রতিপালন ও ইসলামী পরিবার',
-            'সন্তানের উত্তম শিক্ষা, পারিবারিক পরিবেশ এবং নৈতিকতা গঠনে অভিভাবকের দায়িত্ব।',
-          ),
+          ..._topics.map(_topicTile),
           const SizedBox(height: 22),
-          _sectionTitle(Icons.wb_twilight_rounded, 'প্রতিদিনের ছোট ছোট আমল'),
-          _amalCard(
-            'সময়মতো পাঁচ ওয়াক্ত সালাত আদায়',
-            'দিনের কাজের ব্যস্ততার মধ্যেও সালাতকে অগ্রাধিকার দিন।',
+          const Text(
+            'প্রতিদিনের ছোট ছোট আমল',
+            style: TextStyle(
+              color: _libraryGreen,
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
+            ),
           ),
-          _amalCard(
-            'সকাল-সন্ধ্যার যিকির ও দোয়া',
-            'বিশুদ্ধ সূত্রে বর্ণিত সকাল-সন্ধ্যার যিকির নিয়মিত পড়ার অভ্যাস করুন।',
-          ),
-          _amalCard(
-            'পরিবারের সঙ্গে সালাম ও সুন্দর কথা',
-            'ঘরে প্রবেশের সময় সালাম দিন এবং পরিবারের সদস্যদের সঙ্গে কোমল ভাষায় কথা বলুন।',
-          ),
-          _amalCard(
-            'প্রতিদিন কুরআন তিলাওয়াত',
-            'অল্প হলেও নিয়মিত কুরআন পড়ুন এবং অর্থ বোঝার চেষ্টা করুন।',
-          ),
-          _amalCard(
-            'জীবনসঙ্গী ও পরিবারের জন্য দোয়া',
-            'নিজের পরিবারে প্রশান্তি, ভালোবাসা ও কল্যাণের জন্য আল্লাহর কাছে দোয়া করুন।',
-          ),
+          _amalCard('সময়মতো পাঁচ ওয়াক্ত সালাত আদায়',
+              'দিনের কাজের ব্যস্ততার মধ্যেও সালাতকে অগ্রাধিকার দিন।'),
+          _amalCard('সকাল-সন্ধ্যার যিকির ও দোয়া',
+              'বিশুদ্ধ সূত্রে বর্ণিত সকাল-সন্ধ্যার যিকির নিয়মিত পড়ার অভ্যাস করুন।'),
+          _amalCard('পরিবারের সঙ্গে সালাম ও সুন্দর কথা',
+              'ঘরে প্রবেশের সময় সালাম দিন এবং পরিবারের সদস্যদের সঙ্গে কোমল ভাষায় কথা বলুন।'),
+          _amalCard('প্রতিদিন কুরআন তিলাওয়াত',
+              'অল্প হলেও নিয়মিত কুরআন পড়ুন এবং অর্থ বোঝার চেষ্টা করুন।'),
+          _amalCard('জীবনসঙ্গী ও পরিবারের জন্য দোয়া',
+              'নিজের পরিবারে প্রশান্তি, ভালোবাসা ও কল্যাণের জন্য আল্লাহর কাছে দোয়া করুন।'),
           const SizedBox(height: 13),
           Container(
             padding: const EdgeInsets.all(14),
@@ -195,4 +233,16 @@ class IslamicLibraryPage extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ReadingTopic {
+  final String title;
+  final String subtitle;
+  final List<String> points;
+
+  const _ReadingTopic({
+    required this.title,
+    required this.subtitle,
+    required this.points,
+  });
 }
