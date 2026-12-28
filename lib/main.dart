@@ -11,8 +11,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:bd_locations/bd_locations.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
-import 'widgets/admob_banner.dart';
 import 'services/biodata_service.dart';
 import 'services/cloudinary_service.dart';
 import 'services/notification_service.dart';
@@ -31,11 +29,6 @@ Future<void> main() async {
 
   await Firebase.initializeApp();
 
-  try {
-    await MobileAds.instance.initialize();
-  } catch (e) {
-    debugPrint('AdMob initialization failed: $e');
-  }
 
   try {
     await NotificationService.initialize();
@@ -490,7 +483,6 @@ class HomePage extends StatelessWidget {
               )).toList(),
             ),
             const SizedBox(height: 14),
-            const AdMobBanner(),
             const SizedBox(height: 14),
             const Row(
               crossAxisAlignment: CrossAxisAlignment.start,
