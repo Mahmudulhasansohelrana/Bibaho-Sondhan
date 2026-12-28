@@ -46,6 +46,22 @@ Future<void> main() async {
 
   runApp(const BibahoSondhanApp());
 }
+class StartupErrorApp extends StatelessWidget {
+  final String error;
+  final String stackTrace;
+  const StartupErrorApp({super.key, required this.error, required this.stackTrace});
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    home: Scaffold(
+      appBar: AppBar(title: const Text('বিবাহ সন্ধান — চালুর সমস্যা')),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: SelectableText('ত্রুটি: $error\n\nবিস্তারিত:\n$stackTrace'),
+      ),
+    ),
+  );
+}
+
 const green = Color(0xFF087B56);
 const adminUid = 'EHNdVKDFHIWyTvMgZ1AGAzz5OAn2';
 
