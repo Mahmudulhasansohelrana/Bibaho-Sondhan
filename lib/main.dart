@@ -552,7 +552,7 @@ class HomePage extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 4),
-              const Icon(Icons.light, color: Color(0xFF98702A), size: 27),
+              const Icon(Icons.lightbulb_outline, color: Color(0xFF98702A), size: 27),
             ],
           ),
         ),
