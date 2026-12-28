@@ -6,7 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:file_picker/file_picker.dart';
 
 import '../services/cloudinary_service.dart';
 
@@ -1033,20 +1033,28 @@ class HomeTemplateSettingsSection extends StatefulWidget {
 }
 
 class _HomeTemplateSettingsSectionState extends State<HomeTemplateSettingsSection> {
-  final ImagePicker _picker = ImagePicker();
   final CloudinaryService _cloudinary = CloudinaryService();
   bool _uploading = false;
 
   Future<void> _chooseAndUpload() async {
     try {
-      final picked = await _picker.pickImage(
-        source: ImageSource.gallery,
-        imageQuality: 88,
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['jpg', 'jpeg', 'png', 'webp'],
+        allowMultiple: false,
       );
-      if (picked == null || !mounted) return;
+      if (result == null || result.files.isEmpty || !mounted) return;
 
-      final size = await picked.length();
-      if (size > 5 * 1024 * 1024) {
+      final picked = result.files.single;
+      final filePath = picked.path;
+      if (filePath == null || filePath.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('নির্বাচিত ফাইলের অবস্থান পাওয়া যায়নি। আবার চেষ্টা করুন।')),
+        );
+        return;
+      }
+
+      if (picked.size > 5 * 1024 * 1024) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('টেমপ্লেট ছবির আকার ৫ MB-এর বেশি।')),
         );
@@ -1054,7 +1062,7 @@ class _HomeTemplateSettingsSectionState extends State<HomeTemplateSettingsSectio
       }
 
       setState(() => _uploading = true);
-      final imageUrl = await _cloudinary.uploadHomeTemplateImage(picked.path);
+      final imageUrl = await _cloudinary.uploadHomeTemplateImage(filePath);
       await FirebaseFirestore.instance
           .collection('settings')
           .doc('homepage_template')
@@ -1093,7 +1101,7 @@ class _HomeTemplateSettingsSectionState extends State<HomeTemplateSettingsSectio
             ),
             const SizedBox(height: 5),
             const Text(
-              'গ্যালারি থেকে JPG, PNG অথবা WebP ছবি নির্বাচন করুন। সর্বোচ্চ ৫ MB। নতুন টেমপ্লেট সংরক্ষিত হলে সদস্যদের হোমপেজে দেখানো হবে।',
+              'ফোনের ফাইল ম্যানেজার থেকে JPG, PNG অথবা WebP ছবি নির্বাচন করুন। সর্বোচ্চ ৫ MB। নতুন টেমপ্লেট সংরক্ষিত হলে সদস্যদের হোমপেজে দেখানো হবে।',
               style: TextStyle(fontSize: 12, color: Colors.black54),
             ),
             const SizedBox(height: 12),
