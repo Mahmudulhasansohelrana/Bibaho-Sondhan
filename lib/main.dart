@@ -27,7 +27,15 @@ import 'pages/blocked_users_page.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp();
+  try {
+    await Firebase.initializeApp();
+  } catch (error, stackTrace) {
+    runApp(StartupErrorApp(
+      error: error.toString(),
+      stackTrace: stackTrace.toString(),
+    ));
+    return;
+  }
 
 
   try {
