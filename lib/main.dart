@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'pages/support_chat_page.dart';
 import 'pages/feedback_page.dart';
 import 'pages/activities_page.dart';
+import 'pages/islamic_library_page.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -277,6 +278,7 @@ class HomePage extends StatelessWidget {
 
   Widget _shortcut({
     required IconData icon,
+    String? imagePath,
     required String title,
     required VoidCallback onTap,
   }) {
@@ -287,8 +289,8 @@ class HomePage extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(18),
         child: Container(
-          height: 76,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          height: 82,
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: const Color(0xFF55C88A), width: 1.2),
@@ -296,22 +298,25 @@ class HomePage extends StatelessWidget {
           child: Row(
             children: [
               Container(
-                width: 48,
-                height: 48,
+                width: 52,
+                height: 52,
                 decoration: const BoxDecoration(
                   color: Color(0xFF078B3D),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, color: Colors.white, size: 29),
+                clipBehavior: Clip.antiAlias,
+                child: imagePath == null
+                    ? Icon(icon, color: Colors.white, size: 29)
+                    : Image.asset(imagePath, fit: BoxFit.cover),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 7),
               Expanded(
                 child: Text(
                   title,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: Color(0xFF101010),
-                    fontSize: 15,
+                    fontSize: 14,
                     height: 1.15,
                     fontWeight: FontWeight.w900,
                   ),
@@ -418,31 +423,31 @@ class HomePage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text('বাল্যবিবাহকে না বলি...',
-                    style: TextStyle(color: Color(0xFF087B36),
-                      fontSize: 21, fontWeight: FontWeight.w900)),
+                const Text(
+                  'বাল্য বিবাহ ও',
+                  maxLines: 1,
+                  style: TextStyle(color: Color(0xFF087B36),
+                    fontSize: 20, fontWeight: FontWeight.w900),
                 ),
-                const FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text('যৌতুককে না বলি...',
-                    style: TextStyle(color: Color(0xFFC9232B),
-                      fontSize: 22, fontWeight: FontWeight.w900)),
+                const Text(
+                  'যৌতুক মুক্ত সমাজ গড়ুন',
+                  maxLines: 1,
+                  style: TextStyle(color: Color(0xFFC9232B),
+                    fontSize: 19, fontWeight: FontWeight.w900),
                 ),
                 const SizedBox(height: 5),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
                   decoration: BoxDecoration(
                     color: const Color(0xFF087B36),
                     borderRadius: BorderRadius.circular(22),
                   ),
-                  child: const Text('হালাল উপায়ে বিয়ে করুন',
-                    maxLines: 1,
-                    style: TextStyle(color: Colors.white, fontSize: 13,
-                      fontWeight: FontWeight.w900)),
+                  child: const Text(
+                    'হারাম সম্পর্ক পরিহার করুন।\nহালাল উপায়ে বিয়ে করুন।',
+                    maxLines: 2,
+                    style: TextStyle(color: Colors.white, fontSize: 11,
+                      height: 1.15, fontWeight: FontWeight.w900),
+                  ),
                 ),
                 const SizedBox(height: 7),
                 const Text('“যে ব্যক্তি বিবাহ করতে সক্ষম,\nতার উচিত বিবাহ করা।”',
@@ -479,31 +484,43 @@ class HomePage extends StatelessWidget {
                 delegate: SliverChildListDelegate([
                   Row(children: [
                     Expanded(child: _shortcut(
-                      icon: Icons.search_rounded,
-                      title: 'পাত্র-পাত্রীর\nঅনুসন্ধান করুন',
+                      icon: Icons.person_rounded,
+                      imagePath: 'assets/bibaho_groom_avatar_final.png',
+                      title: 'পাত্র খুঁজুন',
                       onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const FirebaseSearchPage()),
+                        MaterialPageRoute(
+                          builder: (_) => const FirebaseSearchPage(initialGender: 'পাত্র'),
+                        ),
                       ),
                     )),
                     const SizedBox(width: 8),
                     Expanded(child: _shortcut(
-                      icon: Icons.post_add_rounded,
-                      title: 'বায়োডাটা\nজমা দিন',
-                      onTap: () => _openTab(2),
+                      icon: Icons.person_outline_rounded,
+                      imagePath: 'assets/bibaho_bride_avatar_final.png',
+                      title: 'পাত্রী খুঁজুন',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const FirebaseSearchPage(initialGender: 'পাত্রী'),
+                        ),
+                      ),
                     )),
                   ]),
                   const SizedBox(height: 8),
                   Row(children: [
                     Expanded(child: _shortcut(
-                      icon: Icons.favorite_rounded,
-                      title: 'পছন্দের তালিকা',
-                      onTap: () => _openTab(3),
+                      icon: Icons.post_add_rounded,
+                      title: 'বায়োডাটা জমা দিন',
+                      onTap: () => _openTab(2),
                     )),
                     const SizedBox(width: 8),
                     Expanded(child: _shortcut(
-                      icon: Icons.person_rounded,
-                      title: 'আমার প্রোফাইল',
-                      onTap: () => _openTab(4),
+                      icon: Icons.menu_book_rounded,
+                      title: 'ইসলামী বই ও আমল',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const IslamicLibraryPage(),
+                        ),
+                      ),
                     )),
                   ]),
                   const SizedBox(height: 7),
@@ -569,6 +586,35 @@ class HomePage extends StatelessWidget {
                       const Icon(Icons.mosque_rounded,
                         color: Color(0xFF087B36), size: 37),
                     ]),
+                  ),
+                  const SizedBox(height: 9),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF8E5),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: const Color(0xFFE2B84B)),
+                    ),
+                    child: const Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.volunteer_activism_rounded,
+                          color: Color(0xFF987018), size: 30),
+                        SizedBox(width: 9),
+                        Expanded(
+                          child: Text(
+                            'হাদীয়ার একটি অংশ দরিদ্র মানবতার কল্যাণে ব্যয় করা হবে, ইনশাআল্লাহ।',
+                            style: TextStyle(
+                              color: Color(0xFF5C4715),
+                              fontSize: 13,
+                              height: 1.35,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 10),
                 ]),
