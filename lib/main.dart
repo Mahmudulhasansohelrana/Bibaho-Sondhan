@@ -1121,16 +1121,10 @@ class _ProfilePageState extends State<ProfilePage> {
     const appLink =
         'https://github.com/Mahmudulhasansohelrana/Bibaho-Sondhan/releases/latest/download/app-release.apk';
 
-    const shareText =
-        'বিবাহ সন্ধান — হালাল পন্থায় নতুন সম্পর্কের সন্ধানে।\n'
-        'বাল্যবিবাহকে না বলি, যৌতুককে না বলি।\n\n'
-        'অ্যাপটি ডাউনলোড করুন:\n$appLink';
-
     try {
       await SharePlus.instance.share(
         ShareParams(
-          text: shareText,
-          subject: 'বিবাহ সন্ধান অ্যাপ',
+          text: appLink,
         ),
       );
     } catch (e) {
