@@ -56,11 +56,12 @@ class ContactChatService {
     if (requesterUid.isEmpty ||
         targetUid.isEmpty ||
         requesterUid == targetUid ||
+        data['paymentStatus'] != 'verified' ||
         data['recipientConsent'] != true ||
         data['recipientRejected'] == true ||
         data['status'] == 'cancelled' ||
         data['status'] == 'rejected') {
-      throw Exception('উভয় পক্ষের সম্মতি সম্পন্ন হয়নি।');
+      throw Exception('আবেদনকারীর পেমেন্ট যাচাই এবং প্রাপকের সম্মতি—দুটিই সম্পন্ন হতে হবে।');
     }
 
     final chatId = contactRequestId;
