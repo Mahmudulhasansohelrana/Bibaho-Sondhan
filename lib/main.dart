@@ -328,13 +328,17 @@ class HomePage extends StatelessWidget {
 
   Widget _hero(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
+    final compact = width < 380;
+    final heroHeight = compact ? 326.0 : 310.0;
+    final imageWidth = width * (compact ? .48 : .47);
+
     return SizedBox(
-      height: 310,
+      height: heroHeight,
       child: Stack(
         clipBehavior: Clip.hardEdge,
         children: [
           Positioned.fill(
-            child: Container(
+            child: DecoratedBox(
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
                   colors: [Color(0xFFFFFDF0), Color(0xFFE8F9D9)],
@@ -347,8 +351,8 @@ class HomePage extends StatelessWidget {
           Positioned(
             right: 0,
             bottom: 0,
-            width: width * .49,
-            height: 178,
+            width: imageWidth,
+            height: compact ? 174 : 184,
             child: Image.asset(
               'assets/bibaho_couple_illustration.png',
               fit: BoxFit.contain,
@@ -363,12 +367,12 @@ class HomePage extends StatelessWidget {
             child: CustomPaint(
               painter: _TemplateHeaderPainter(),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(15, 7, 8, 30),
+                padding: const EdgeInsets.fromLTRB(15, 7, 7, 30),
                 child: Row(
                   children: [
                     Container(
-                      width: 48,
-                      height: 48,
+                      width: 46,
+                      height: 46,
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
                         color: Colors.white,
@@ -379,38 +383,59 @@ class HomePage extends StatelessWidget {
                         child: Image.asset('app_logo.jpg', fit: BoxFit.cover),
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    const Expanded(
+                    const SizedBox(width: 8),
+                    Expanded(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('বিবাহ সন্ধান',
-                            style: TextStyle(color: Colors.white, fontSize: 22,
-                              height: 1.1, fontWeight: FontWeight.w900)),
-                          SizedBox(height: 3),
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
-                            child: Text('হালাল সম্পর্কের সেতুবন্ধন',
+                            child: Text(
+                              'বিবাহ সন্ধান',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: compact ? 20 : 22,
+                                height: 1.1,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          const FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              'হালাল সম্পর্কের সেতুবন্ধন',
                               maxLines: 1,
-                              style: TextStyle(color: Colors.white, fontSize: 12,
-                                fontWeight: FontWeight.w700)),
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                           ),
                         ],
                       ),
                     ),
                     IconButton(
+                      visualDensity: VisualDensity.compact,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints.tightFor(width: 38, height: 42),
                       tooltip: 'নোটিফিকেশন',
                       onPressed: () => _showNotificationToken(context),
                       icon: const Icon(Icons.notifications_rounded,
-                        color: Colors.white, size: 27),
+                        color: Colors.white, size: 25),
                     ),
                     IconButton(
+                      visualDensity: VisualDensity.compact,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints.tightFor(width: 38, height: 42),
                       tooltip: 'সেটিংস',
                       onPressed: () => _openTab(4),
                       icon: const Icon(Icons.settings_rounded,
-                        color: Colors.white, size: 27),
+                        color: Colors.white, size: 25),
                     ),
                   ],
                 ),
@@ -418,44 +443,65 @@ class HomePage extends StatelessWidget {
             ),
           ),
           Positioned(
-            left: 17,
+            left: 16,
             top: 137,
-            width: width * .50,
+            width: width * (compact ? .48 : .49),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'আপনার জীবন সঙ্গী খুঁজুন।',
                   maxLines: 3,
-                  style: TextStyle(color: Color(0xFF087B36),
-                    fontSize: 22, height: 1.12,
-                    fontWeight: FontWeight.w900),
+                  style: TextStyle(
+                    color: const Color(0xFF087B36),
+                    fontSize: compact ? 19 : 22,
+                    height: 1.12,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: 6),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
                   decoration: BoxDecoration(
                     color: const Color(0xFF087B36),
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.circular(18),
                   ),
-                  child: const Text(
+                  child: Text(
                     'হারাম সম্পর্ক পরিহার করুন।\nহালাল উপায়ে বিয়ে করুন।',
                     maxLines: 2,
-                    style: TextStyle(color: Colors.white, fontSize: 11,
-                      height: 1.15, fontWeight: FontWeight.w900),
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: compact ? 10 : 11,
+                      height: 1.2,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 7),
-                const Text('“যে ব্যক্তি বিবাহ করতে সক্ষম,\nতার উচিত বিবাহ করা।”',
-                  style: TextStyle(color: Color(0xFF171717),
-                    fontSize: 11, height: 1.15, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 8),
+                Text(
+                  '“যে ব্যক্তি বিবাহ করতে সক্ষম,\nতার উচিত বিবাহ করা।”',
+                  style: TextStyle(
+                    color: const Color(0xFF171717),
+                    fontSize: compact ? 10 : 11,
+                    height: 1.18,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
                 const SizedBox(height: 3),
-                const FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text('— সহীহ বুখারী: ৫০৬৬, সহীহ মুসলিম: ১৪০০ —',
-                    style: TextStyle(color: Color(0xFF087B36),
-                      fontSize: 8, fontWeight: FontWeight.w900)),
+                const SizedBox(
+                  width: double.infinity,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      '— সহীহ বুখারী: ৫০৬৬, সহীহ মুসলিম: ১৪০০ —',
+                      style: TextStyle(
+                        color: Color(0xFF087B36),
+                        fontSize: 8,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
