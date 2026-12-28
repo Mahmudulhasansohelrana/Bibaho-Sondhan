@@ -1038,14 +1038,12 @@ class _HomeTemplateSettingsSectionState extends State<HomeTemplateSettingsSectio
 
   Future<void> _chooseAndUpload() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final picked = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: ['jpg', 'jpeg', 'png', 'webp'],
-        allowMultiple: false,
       );
-      if (result == null || result.files.isEmpty || !mounted) return;
+      if (picked == null || !mounted) return;
 
-      final picked = result.files.single;
       final filePath = picked.path;
       if (filePath == null || filePath.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -1054,7 +1052,14 @@ class _HomeTemplateSettingsSectionState extends State<HomeTemplateSettingsSectio
         return;
       }
 
-      if (picked.size > 5 * 1024 * 1024) {
+      final fileSize = picked.lengthSync() ?? await picked.length();
+      if (fileSize == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('নির্বাচিত ফাইলের আকার যাচাই করা যায়নি।')),
+        );
+        return;
+      }
+      if (fileSize > 5 * 1024 * 1024) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('টেমপ্লেট ছবির আকার ৫ MB-এর বেশি।')),
         );
