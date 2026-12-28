@@ -33,13 +33,13 @@ class ActivitiesSection extends StatelessWidget {
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: _activity(context, Icons.menu_book_rounded, 'ইসলামিক\\nপরামর্শ', const _InfoPage(kind: 0))),
+            Expanded(child: _activity(context, Icons.menu_book_rounded, 'ইসলামিক\nপরামর্শ', const _InfoPage(kind: 0))),
             _divider(),
-            Expanded(child: _activity(context, Icons.groups_rounded, 'সচেতনতামূলক\\nবার্তা', const _InfoPage(kind: 1))),
+            Expanded(child: _activity(context, Icons.groups_rounded, 'সচেতনতামূলক\nবার্তা', const _InfoPage(kind: 1))),
             _divider(),
-            Expanded(child: _activity(context, Icons.support_agent_rounded, 'সহায়তা\\nকেন্দ্র', null)),
+            Expanded(child: _activity(context, Icons.support_agent_rounded, 'সহায়তা\nকেন্দ্র', null)),
             _divider(),
-            Expanded(child: _activity(context, Icons.balance_rounded, 'নিয়ম ও\\nশর্তাবলী', const _InfoPage(kind: 2))),
+            Expanded(child: _activity(context, Icons.balance_rounded, 'নিয়ম ও\nশর্তাবলী', const _InfoPage(kind: 2))),
           ],
         );
       },
