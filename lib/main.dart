@@ -560,6 +560,46 @@ class HomePage extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
 
+                  // Activities section: Islamic advice, awareness, support, rules.
+                  Container(
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: const Color(0xFF087B36)),
+                    ),
+                    child: Column(
+                      children: [
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 15,
+                            vertical: 10,
+                          ),
+                          color: const Color(0xFF087B36),
+                          child: const Row(
+                            children: [
+                              Icon(Icons.campaign_rounded,
+                                  color: Colors.white, size: 27),
+                              SizedBox(width: 9),
+                              Text(
+                                'আমাদের কার্যক্রম',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 19,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.fromLTRB(5, 9, 5, 9),
+                          child: ActivitiesSection(),
+                        ),
+                      ],
+                    ),
+                  ),
                   // Trust banner from the supplied template; no payment content.
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -617,47 +657,6 @@ class HomePage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 12),
-
-                  // Activities section: Islamic advice, awareness, support, rules.
-                  Container(
-                    clipBehavior: Clip.antiAlias,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFF087B36)),
-                    ),
-                    child: Column(
-                      children: [
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 15,
-                            vertical: 10,
-                          ),
-                          color: const Color(0xFF087B36),
-                          child: const Row(
-                            children: [
-                              Icon(Icons.campaign_rounded,
-                                  color: Colors.white, size: 27),
-                              SizedBox(width: 9),
-                              Text(
-                                'আমাদের কার্যক্রম',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const Padding(
-                          padding: EdgeInsets.fromLTRB(5, 9, 5, 9),
-                          child: ActivitiesSection(),
-                        ),
-                      ],
-                    ),
-                  ),
                 ]),
               ),
             ),
