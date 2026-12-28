@@ -1221,6 +1221,7 @@ class _ProfilePageState extends State<ProfilePage> {
       await requestRef.set({
         'userId': user.uid,
         'status': 'pending',
+        'createdAt': FieldValue.serverTimestamp(),
         'requestedAt': FieldValue.serverTimestamp(),
       });
 
