@@ -167,7 +167,7 @@ class _MainShellState extends State<MainShell> {
         bottomNavigationBar: Container(
           decoration: const BoxDecoration(
             color: Color(0xFF006B2C),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
           ),
           clipBehavior: Clip.antiAlias,
           child: NavigationBarTheme(
@@ -183,7 +183,7 @@ class _MainShellState extends State<MainShell> {
               ),
             ),
             child: NavigationBar(
-          height: 78,
+          height: 64,
           backgroundColor: const Color(0xFF006B2C),
           indicatorColor: Colors.transparent,
           labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
@@ -286,8 +286,8 @@ class HomePage extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(18),
         child: Container(
-          height: 82,
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+          height: 76,
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: const Color(0xFF55C88A), width: 1.2),
@@ -329,7 +329,7 @@ class HomePage extends StatelessWidget {
   Widget _hero(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
     return SizedBox(
-      height: 282,
+      height: 310,
       child: Stack(
         clipBehavior: Clip.hardEdge,
         children: [
@@ -346,17 +346,17 @@ class HomePage extends StatelessWidget {
           ),
           Positioned(
             right: -2,
-            top: 73,
-            width: width * .55,
-            height: 207,
+            top: 88,
+            width: width * .60,
+            height: 222,
             child: Stack(
               alignment: Alignment.bottomRight,
               children: [
                 Positioned(
                   left: 0,
                   bottom: 0,
-                  width: width * .36,
-                  height: width * .36,
+                  width: width * .31,
+                  height: width * .31,
                   child: Image.asset(
                     'assets/bibaho_groom_avatar_final.png',
                     fit: BoxFit.contain,
@@ -409,9 +409,14 @@ class HomePage extends StatelessWidget {
                             style: TextStyle(color: Colors.white, fontSize: 22,
                               height: 1.1, fontWeight: FontWeight.w900)),
                           SizedBox(height: 3),
-                          Text('হালাল সম্পর্কের সেতুবন্ধন',
-                            style: TextStyle(color: Colors.white, fontSize: 12,
-                              fontWeight: FontWeight.w700)),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text('হালাল সম্পর্কের সেতুবন্ধন',
+                              maxLines: 1,
+                              style: TextStyle(color: Colors.white, fontSize: 12,
+                                fontWeight: FontWeight.w700)),
+                          ),
                         ],
                       ),
                     ),
@@ -434,8 +439,8 @@ class HomePage extends StatelessWidget {
           ),
           Positioned(
             left: 17,
-            top: 135,
-            width: width * .53,
+            top: 137,
+            width: width * .52,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -443,13 +448,13 @@ class HomePage extends StatelessWidget {
                   'বাল্য বিবাহ ও',
                   maxLines: 1,
                   style: TextStyle(color: Color(0xFF087B36),
-                    fontSize: 20, fontWeight: FontWeight.w900),
+                    fontSize: 19, fontWeight: FontWeight.w900),
                 ),
                 const Text(
                   'যৌতুক মুক্ত সমাজ গড়ুন',
                   maxLines: 2,
                   style: TextStyle(color: Color(0xFFC9232B),
-                    fontSize: 18, height: 1.1, fontWeight: FontWeight.w900),
+                    fontSize: 17, height: 1.08, fontWeight: FontWeight.w900),
                 ),
                 const SizedBox(height: 5),
                 Container(
@@ -495,7 +500,7 @@ class HomePage extends StatelessWidget {
           slivers: [
             SliverToBoxAdapter(child: _hero(context)),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(9, 9, 9, 8),
+              padding: const EdgeInsets.fromLTRB(9, 8, 9, 18),
               sliver: SliverList(
                 delegate: SliverChildListDelegate([
                   Row(children: [
@@ -616,12 +621,14 @@ class HomePage extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text('নিরাপদ ও বিশ্বাসযোগ্য প্ল্যাটফর্ম',
-                            maxLines: 1, overflow: TextOverflow.ellipsis,
+                            maxLines: 2,
+                            textAlign: TextAlign.center,
                             style: TextStyle(color: Color(0xFF087B36),
-                              fontSize: 16, fontWeight: FontWeight.w900)),
+                              fontSize: 15, height: 1.12, fontWeight: FontWeight.w900)),
                           SizedBox(height: 2),
                           Text('শুধু মুসলিমদের জন্য, হালাল সম্পর্ক গড়ার উদ্যোগ',
                             maxLines: 2,
+                            textAlign: TextAlign.center,
                             style: TextStyle(color: Color(0xFF1D3526),
                               fontSize: 10, fontWeight: FontWeight.w700)),
                         ],
