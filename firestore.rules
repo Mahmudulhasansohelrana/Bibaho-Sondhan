@@ -323,15 +323,30 @@ service cloud.firestore {
 
     match /settings/{settingId} {
       allow read: if signedIn();
-      allow create: if admin()
-        && settingId == 'contact_fees'
-        && request.resource.data.keys().hasOnly(['fees','contactFees','consentFees','directContactFees','directContactFee','updatedAt'])
-        && request.resource.data.updatedAt == request.time;
-      allow update: if admin()
-        && settingId == 'contact_fees'
-        && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['fees','contactFees','consentFees','directContactFees','directContactFee','updatedAt'])
-        && request.resource.data.updatedAt == request.time;
+      allow create: if admin() && (
+        (settingId == 'contact_fees'
+          && request.resource.data.keys().hasOnly(['fees','contactFees','consentFees','directContactFees','directContactFee','updatedAt'])
+          && request.resource.data.updatedAt == request.time)
+        || (settingId == 'homepage_template'
+          && request.resource.data.keys().hasOnly(['imageUrl','updatedAt','updatedBy'])
+          && request.resource.data.imageUrl is string
+          && request.resource.data.imageUrl.matches('https://.*')
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.updatedBy == request.auth.uid)
+      );
+      allow update: if admin() && (
+        (settingId == 'contact_fees'
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['fees','contactFees','consentFees','directContactFees','directContactFee','updatedAt'])
+          && request.resource.data.updatedAt == request.time)
+        || (settingId == 'homepage_template'
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['imageUrl','updatedAt','updatedBy'])
+          && request.resource.data.imageUrl is string
+          && request.resource.data.imageUrl.matches('https://.*')
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.updatedBy == request.auth.uid)
+      );
     }
 
     match /users/{uid}/blocked/{targetUid} {
