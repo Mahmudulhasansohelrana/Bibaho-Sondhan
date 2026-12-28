@@ -23,7 +23,7 @@ class ActivitiesSection extends StatelessWidget {
 
   Widget _divider() => Container(
     width: 1.2,
-    height: 88,
+    height: 96,
     margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
     color: const Color(0xFF39B96C),
   );
@@ -86,7 +86,7 @@ class ActivitiesSection extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, color: _green, size: 34),
+              Icon(icon, color: _green, size: 39),
               const SizedBox(height: 7),
               Text(
                 title,
@@ -94,7 +94,7 @@ class ActivitiesSection extends StatelessWidget {
                 maxLines: 2,
                 style: const TextStyle(
                   color: Color(0xFF171717),
-                  fontSize: 10.5,
+                  fontSize: 12,
                   height: 1.15,
                   fontWeight: FontWeight.w800,
                 ),
