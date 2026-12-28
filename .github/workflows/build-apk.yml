@@ -15,6 +15,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # The approved niqab cartoon is restored from the committed base64 asset on every build.
       - name: Restore approved couple illustration
         run: |
           python3 - <<'PY'
