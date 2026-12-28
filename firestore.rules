@@ -32,7 +32,11 @@ service cloud.firestore {
       return exists(directRequestPath(requestId))
         && get(directRequestPath(requestId)).data.paymentStatus == 'verified'
         && get(directRequestPath(requestId)).data.recipientConsent == true
-        && get(directRequestPath(requestId)).data.recipientRejected != true;
+        && get(directRequestPath(requestId)).data.recipientRejected != true
+        && notBlocked(
+          get(directRequestPath(requestId)).data.requesterUid,
+          get(directRequestPath(requestId)).data.targetUid
+        );
     }
 
     match /biodata/{uid} {
@@ -245,9 +249,11 @@ service cloud.firestore {
         }
         allow read: if signedIn()
           && request.auth.uid in chatDoc().participants
-          && chatDoc().status == 'active';
+          && chatDoc().status == 'active'
+          && notBlocked(chatDoc().requesterUid, chatDoc().targetUid);
         allow create: if signedIn()
           && request.auth.uid in chatDoc().participants
+          && notBlocked(chatDoc().requesterUid, chatDoc().targetUid)
           && request.auth.uid != 'EHNdVKDFHIWyTvMgZ1AGAzz5OAn2'
           && chatDoc().status == 'active'
           && request.resource.data.senderUid == request.auth.uid

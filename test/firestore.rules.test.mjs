@@ -131,10 +131,66 @@ test('admin cannot read direct chat messages', async () => {
   await assertFails(getDoc(doc(db, 'direct_chats/request-1/messages/message-1')));
 });
 
-test('member can create their own block record including source metadata', async () => {
-  const db = env.authenticatedContext('member-a').firestore();
-  await assertSucceeds(setDoc(doc(db, 'users/member-a/blocked/member-b'), {
+
+test('blocked direct-chat participants cannot read or send messages', async () => {
+  await seed('direct_chats/request-1', {
+    participants: ['member-a', 'member-b'],
+    requesterUid: 'member-a',
+    targetUid: 'member-b',
+    directContactRequestId: 'request-1',
+    status: 'active',
+    adminCanReadMessages: false,
+  });
+  await seed('users/member-a/blocked/member-b', {
     blockedUid: 'member-b',
+    source: 'direct_chat',
+    createdAt: new Date(),
+  });
+  await seed('direct_chats/request-1/messages/message-1', {
+    senderUid: 'member-a',
+    type: 'text',
+    text: 'private',
+    createdAt: new Date(),
+  });
+
+  const db = env.authenticatedContext('member-b').firestore();
+  await assertFails(getDoc(doc(db, 'direct_chats/request-1/messages/message-1')));
+  await assertFails(setDoc(doc(db, 'direct_chats/request-1/messages/message-2'), {
+    senderUid: 'member-b',
+    type: 'text',
+    text: 'blocked',
+    createdAt: serverTimestamp(),
+  }));
+});
+
+test('direct chat activation is denied when either participant blocked the other', async () => {
+  await seed('direct_contact_requests/request-1', {
+    requesterUid: 'member-a',
+    targetUid: 'member-b',
+    paymentStatus: 'verified',
+    recipientConsent: true,
+    recipientRejected: false,
+  });
+  await seed('users/member-b/blocked/member-a', {
+    blockedUid: 'member-a',
+    source: 'direct_chat',
+    createdAt: new Date(),
+  });
+  const db = env.authenticatedContext(adminUid).firestore();
+  await assertFails(setDoc(doc(db, 'direct_chats/request-1'), {
+    participants: ['member-a', 'member-b'],
+    requesterUid: 'member-a',
+    targetUid: 'member-b',
+    directContactRequestId: 'request-1',
+    status: 'active',
+    adminCanReadMessages: false,
+  }));
+});
+
+test('member can create their own block record including source metadata', async () => {
+  const db = env.authenticatedContext('member-c').firestore();
+  await assertSucceeds(setDoc(doc(db, 'users/member-c/blocked/member-d'), {
+    blockedUid: 'member-d',
     source: 'direct_chat',
     createdAt: serverTimestamp(),
   }));
