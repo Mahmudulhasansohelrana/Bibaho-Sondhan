@@ -116,6 +116,23 @@ class IslamicLibraryPage extends StatelessWidget {
             child: Text(book.description,
                 style: const TextStyle(fontSize: 13, height: 1.5)),
           ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: _libraryGreen,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => _BookReaderPage(book: book),
+                ),
+              ),
+              icon: const Icon(Icons.menu_book_rounded),
+              label: const Text('পৃষ্ঠা ধরে পড়ুন'),
+            ),
+          ),
         ],
       ),
     );
@@ -334,4 +351,156 @@ class _ReadingTopic {
     required this.subtitle,
     required this.points,
   });
+}
+
+
+class _BookReaderPage extends StatefulWidget {
+  final _BookEntry book;
+
+  const _BookReaderPage({required this.book});
+
+  @override
+  State<_BookReaderPage> createState() => _BookReaderPageState();
+}
+
+class _BookReaderPageState extends State<_BookReaderPage> {
+  int _page = 0;
+
+  static const List<String> _pageTitles = [
+    'বিষয় পরিচিতি',
+    'বিবাহের উদ্দেশ্য ও নিয়ত',
+    'জীবনসঙ্গী নির্বাচন',
+    'অধিকার ও দায়িত্ব',
+    'সুন্দর দাম্পত্য জীবন',
+    'পরিবার, ধৈর্য ও কল্যাণ',
+  ];
+
+  static const List<String> _pageTexts = [
+    'এই পাঠ-সহায়িকায় বিবাহ ও পারিবারিক জীবনের গুরুত্বপূর্ণ বিষয়গুলো সহজ ভাষায় সাজানো হয়েছে। মূল বইয়ের পূর্ণাঙ্গ পাঠ, লেখকের বক্তব্য বা কোনো নির্দিষ্ট সংস্করণের বিকল্প হিসেবে এটি তৈরি করা হয়নি। বইটির বিষয়বস্তু বুঝতে এবং নিজের জীবনে প্রয়োগযোগ্য বিষয়গুলো নিয়ে ভাবতে এটি সহায়ক পাঠ হিসেবে ব্যবহার করুন।',
+    'ইসলামে বিবাহ একটি দায়িত্বশীল অঙ্গীকার। বিয়ের সিদ্ধান্তে নিয়ত শুদ্ধ রাখা, আল্লাহর সন্তুষ্টি কামনা করা এবং উভয় পক্ষের অধিকার ও মর্যাদা রক্ষার প্রস্তুতি নেওয়া জরুরি। শুধু সামাজিক চাপ বা বাহ্যিক চাকচিক্য নয়—দ্বীন, চরিত্র, সামর্থ্য ও দায়িত্ববোধ বিবেচনায় রাখা উচিত।',
+    'জীবনসঙ্গী নির্বাচনে দ্বীনদারি ও উত্তম চরিত্রকে গুরুত্ব দিন। উভয় পক্ষের স্পষ্ট সম্মতি, প্রয়োজনীয় তথ্যের সত্যতা যাচাই এবং ভবিষ্যৎ প্রত্যাশা নিয়ে সম্মানজনক আলোচনা জরুরি। সিদ্ধান্তের আগে বিশ্বস্ত অভিভাবক ও জ্ঞানী ব্যক্তির পরামর্শ নেওয়া যেতে পারে।',
+    'স্বামী-স্ত্রী উভয়েরই অধিকার ও দায়িত্ব রয়েছে। পারস্পরিক সম্মান, নিরাপত্তা, ভরণপোষণ, বিশ্বস্ততা, গোপনীয়তা এবং ন্যায়সংগত আচরণ দাম্পত্য জীবনের ভিত্তি। কোনো পক্ষের ওপর জুলুম, অপমান বা নির্যাতন গ্রহণযোগ্য নয়। নির্দিষ্ট মাসআলার ক্ষেত্রে নির্ভরযোগ্য আলেমের পরামর্শ নিন।',
+    'সুন্দর দাম্পত্য গড়ে ওঠে কোমল কথা, ধৈর্য, ক্ষমা, কৃতজ্ঞতা এবং খোলামেলা আলোচনার মাধ্যমে। মতভেদ হলে অপমান বা হুমকি নয়—শান্তভাবে কথা বলুন। ভুল হলে স্বীকার করুন, প্রয়োজন হলে বিশ্বস্ত মধ্যস্থতাকারীর সাহায্য নিন এবং একে অপরের ব্যক্তিগত মর্যাদা রক্ষা করুন।',
+    'পরিবারে ইবাদত, স্নেহ, নিরাপত্তা ও সুন্দর আচরণের পরিবেশ গড়ে তুলুন। সন্তানদের শিক্ষা, যত্ন ও সুরক্ষাকে গুরুত্ব দিন। প্রতিদিনের জীবনে সালাত, দোয়া, কুরআন তিলাওয়াত এবং পারস্পরিক সহযোগিতার অভ্যাস করুন। পড়া বিষয়গুলো নিজের জীবনে কীভাবে প্রয়োগ করবেন, তা নিয়ে ভাবুন।',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = (_page + 1) / _pageTexts.length;
+    return Scaffold(
+      backgroundColor: const Color(0xFFF7FBF8),
+      appBar: AppBar(
+        title: const Text('বই পাঠ'),
+        backgroundColor: _libraryGreen,
+        foregroundColor: Colors.white,
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(widget.book.title,
+                style: const TextStyle(
+                  color: _libraryGreen,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text('লেখক/সংকলক: ${widget.book.author}',
+                style: const TextStyle(fontSize: 12, color: Colors.black54)),
+              const SizedBox(height: 12),
+              LinearProgressIndicator(
+                value: progress,
+                color: _libraryGreen,
+                backgroundColor: const Color(0xFFDDEEE3),
+                minHeight: 6,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              const SizedBox(height: 8),
+              Text('পৃষ্ঠা ${_page + 1} / ${_pageTexts.length}',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: _libraryGreen,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: Card(
+                  elevation: 0,
+                  color: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: const BorderSide(color: Color(0xFFD4EBDD)),
+                  ),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(18),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(_pageTitles[_page],
+                          style: const TextStyle(
+                            color: _libraryGreen,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(_pageTexts[_page],
+                          textAlign: TextAlign.justify,
+                          style: const TextStyle(fontSize: 16, height: 1.9),
+                        ),
+                        if (_page == 0) ...[
+                          const SizedBox(height: 18),
+                          const Text(
+                            'নোট: এটি অ্যাপের তৈরি সাধারণ পাঠ-সহায়িকা; তালিকাভুক্ত প্রকাশিত বইটির হুবহু বা পূর্ণাঙ্গ পাঠ নয়।',
+                            style: TextStyle(
+                              color: Colors.black54,
+                              fontSize: 12,
+                              height: 1.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _page == 0
+                          ? null
+                          : () => setState(() => _page--),
+                      icon: const Icon(Icons.chevron_left),
+                      label: const Text('আগের পৃষ্ঠা'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: _libraryGreen,
+                        foregroundColor: Colors.white,
+                      ),
+                      onPressed: _page == _pageTexts.length - 1
+                          ? null
+                          : () => setState(() => _page++),
+                      icon: const Icon(Icons.chevron_right),
+                      label: const Text('পরের পৃষ্ঠা'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
