@@ -290,9 +290,9 @@ class _PaymentMenuPageState extends State<PaymentMenuPage> {
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
-      return const Scaffold(
-        appBar: AppBar(title: Text('পেমেন্ট')),
-        body: Center(child: Text('পেমেন্ট করতে প্রথমে লগইন করুন।')),
+      return Scaffold(
+        appBar: AppBar(title: const Text('পেমেন্ট')),
+        body: const Center(child: Text('পেমেন্ট করতে প্রথমে লগইন করুন।')),
       );
     }
 
