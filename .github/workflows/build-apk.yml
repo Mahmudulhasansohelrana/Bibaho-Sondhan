@@ -146,30 +146,7 @@ jobs:
 
           print("Firebase Gradle plugin configured")
           PY
-
-      
-
-
-      - name: Configure AdMob application ID
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-
-          p = Path("android/app/src/main/AndroidManifest.xml")
-          s = p.read_text()
-          marker = "com.google.android.gms.ads.APPLICATION_ID"
-
-          if marker not in s:
-              app_start = s.find("<application")
-              app_end = s.find(">", app_start)
-              if app_start < 0 or app_end < 0:
-                  raise SystemExit("Android application tag not found for AdMob")
-              meta = '\n        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3606737439492459~3320020528" />'
-              s = s[:app_end + 1] + meta + s[app_end + 1:]
-              p.write_text(s)
-
-          print("AdMob application ID configured")
-          PY
+      - name: Install dependencies
 
       - name: Install dependencies
         run: flutter pub get
