@@ -445,16 +445,11 @@ class HomePage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'বাল্য বিবাহ ও',
-                  maxLines: 1,
+                  'আপনার জীবন সঙ্গী খুঁজুন।',
+                  maxLines: 3,
                   style: TextStyle(color: Color(0xFF087B36),
-                    fontSize: 19, fontWeight: FontWeight.w900),
-                ),
-                const Text(
-                  'যৌতুক মুক্ত সমাজ গড়ুন',
-                  maxLines: 2,
-                  style: TextStyle(color: Color(0xFFC9232B),
-                    fontSize: 17, height: 1.08, fontWeight: FontWeight.w900),
+                    fontSize: 22, height: 1.12,
+                    fontWeight: FontWeight.w900),
                 ),
                 const SizedBox(height: 5),
                 Container(
