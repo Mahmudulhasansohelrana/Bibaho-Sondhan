@@ -88,7 +88,7 @@ class IslamicLibraryPage extends StatelessWidget {
     _BookEntry('আমালুল ইয়াওমি ওয়াল লাইলাহ', 'ইমাম আন-নাসাঈ', 'দিন-রাতের আমল ও দোয়া সম্পর্কিত হাদিসের সংকলন।'),
   ];
 
-  Widget _bookTile(_BookEntry book, int number) {
+  Widget _bookTile(BuildContext context, _BookEntry book, int number) {
     return Card(
       margin: const EdgeInsets.only(top: 8),
       elevation: 0,
@@ -267,7 +267,7 @@ class IslamicLibraryPage extends StatelessWidget {
             ),
           ),
           ...List.generate(_books.length,
-              (index) => _bookTile(_books[index], index + 1)),
+              (index) => _bookTile(context, _books[index], index + 1)),
           const SizedBox(height: 22),
           const Text(
             'দোয়া ও যিকিরের ৫টি বই',
@@ -278,7 +278,7 @@ class IslamicLibraryPage extends StatelessWidget {
             ),
           ),
           ...List.generate(_duaBooks.length,
-              (index) => _bookTile(_duaBooks[index], index + 1)),
+              (index) => _bookTile(context, _duaBooks[index], index + 1)),
           const SizedBox(height: 22),
           const Text(
             'প্রতিদিনের ছোট ছোট আমল',
