@@ -454,11 +454,41 @@ class HomePage extends StatelessWidget {
                   builder: (_) => const ActivitiesInfoLandingPage(),
                 )),
               ),
-              hotspot(
-                left: 0.75, top: 0.72, widthFactor: 0.21, heightFactor: 0.105,
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                  builder: (_) => const SupportChatPage(),
-                )),
+              Positioned(
+                left: width * 0.75,
+                top: imageHeight * 0.72,
+                width: width * 0.21,
+                height: imageHeight * 0.105,
+                child: Material(
+                  color: const Color(0xFFEDE7FA),
+                  borderRadius: BorderRadius.circular(12),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => const SupportChatPage(),
+                    )),
+                    child: const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 3, vertical: 5),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.volunteer_activism_rounded,
+                            color: green, size: 24),
+                          SizedBox(height: 3),
+                          Text('মানবিক সেবা',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 9,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF173D31))),
+                          Text('সমাজকল্যাণ',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 8,
+                              color: Colors.black87)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ),
               // Five bottom navigation targets are part of the uploaded design.
               hotspot(
@@ -507,7 +537,9 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: const Color(0xFFF7FAF7),
-    appBar: AppBar(
+    appBar: templateUrl != null && templateUrl!.isNotEmpty
+        ? null
+        : AppBar(
       elevation: 0,
       toolbarHeight: 76,
       titleSpacing: 8,
