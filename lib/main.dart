@@ -280,58 +280,44 @@ class HomePage extends StatelessWidget {
     required VoidCallback onTap,
   }) {
     return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(20),
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Ink(
-          height: 86,
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          height: 76,
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFDCECE1)),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x100B5634),
-                blurRadius: 12,
-                offset: Offset(0, 4),
-              ),
-            ],
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFF55C88A), width: 1.2),
           ),
           child: Row(
             children: [
               Container(
                 width: 52,
                 height: 52,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE8F6EC),
+                decoration: const BoxDecoration(
+                  color: Color(0xFF078B3D),
                   shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xFFCBE8D3)),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: imagePath == null
-                    ? Icon(icon, color: const Color(0xFF087B56), size: 28)
+                    ? Icon(icon, color: Colors.white, size: 29)
                     : Image.asset(imagePath, fit: BoxFit.cover),
               ),
-              const SizedBox(width: 9),
+              const SizedBox(width: 7),
               Expanded(
                 child: Text(
                   title,
-                  textAlign: TextAlign.start,
+                  textAlign: TextAlign.center,
                   style: const TextStyle(
-                    color: Color(0xFF183A2A),
-                    fontSize: 13,
-                    height: 1.2,
+                    color: Color(0xFF101010),
+                    fontSize: 14,
+                    height: 1.15,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
-              ),
-              const Icon(
-                Icons.arrow_forward_ios_rounded,
-                color: Color(0xFF70A985),
-                size: 14,
               ),
             ],
           ),
@@ -343,7 +329,8 @@ class HomePage extends StatelessWidget {
   Widget _hero(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
     final compact = width < 380;
-    final heroHeight = compact ? 358.0 : 346.0;
+    final heroHeight = compact ? 346.0 : 330.0;
+    final imageWidth = width * (compact ? .52 : .51);
 
     return SizedBox(
       height: heroHeight,
@@ -354,7 +341,7 @@ class HomePage extends StatelessWidget {
             child: DecoratedBox(
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Color(0xFFFFFDF2), Color(0xFFEAF8E9), Color(0xFFDDF1E2)],
+                  colors: [Color(0xFFFFFDF0), Color(0xFFE8F9D9)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -362,22 +349,10 @@ class HomePage extends StatelessWidget {
             ),
           ),
           Positioned(
-            right: -34,
-            top: 105,
-            child: Container(
-              width: 190,
-              height: 190,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: const Color(0x2271A982), width: 1.4),
-              ),
-            ),
-          ),
-          Positioned(
             right: 0,
             bottom: 0,
-            width: width * .59,
-            height: compact ? 226 : 238,
+            width: imageWidth,
+            height: compact ? 205 : 218,
             child: Image.asset(
               'assets/bibaho_couple_illustration.jpg',
               fit: BoxFit.contain,
@@ -392,30 +367,23 @@ class HomePage extends StatelessWidget {
             child: CustomPaint(
               painter: _TemplateHeaderPainter(),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 7, 7, 30),
+                padding: const EdgeInsets.fromLTRB(15, 7, 7, 30),
                 child: Row(
                   children: [
                     Container(
-                      width: 47,
-                      height: 47,
+                      width: 46,
+                      height: 46,
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(14),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color(0x22000000),
-                            blurRadius: 7,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
+                        borderRadius: BorderRadius.circular(13),
                       ),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(10),
                         child: Image.asset('app_logo.jpg', fit: BoxFit.cover),
                       ),
                     ),
-                    const SizedBox(width: 9),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -434,7 +402,7 @@ class HomePage extends StatelessWidget {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 3),
                           const FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
@@ -442,7 +410,7 @@ class HomePage extends StatelessWidget {
                               'হালাল সম্পর্কের সেতুবন্ধন',
                               maxLines: 1,
                               style: TextStyle(
-                                color: Color(0xFFE7F6E9),
+                                color: Colors.white,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -477,7 +445,7 @@ class HomePage extends StatelessWidget {
           Positioned(
             left: 15,
             top: 139,
-            width: width * (compact ? .47 : .46),
+            width: width * (compact ? .44 : .45),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -485,29 +453,36 @@ class HomePage extends StatelessWidget {
                   'আপনার জীবন সঙ্গী খুঁজুন।',
                   maxLines: 3,
                   style: TextStyle(
-                    color: const Color(0xFF075F3B),
+                    color: const Color(0xFF087B36),
                     fontSize: compact ? 21 : 23,
-                    height: 1.15,
+                    height: 1.13,
                     letterSpacing: .1,
                     fontWeight: FontWeight.w900,
+                    shadows: const [
+                      Shadow(
+                        color: Color(0x1A087B36),
+                        blurRadius: 5,
+                        offset: Offset(0, 2),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 9),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF087B56), Color(0xFF075B3D)],
+                      colors: [Color(0xFF087B36), Color(0xFF0A6848)],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFFB8DDBF)),
+                    borderRadius: BorderRadius.circular(13),
+                    border: Border.all(color: const Color(0xFFB9DDAF), width: 1),
                     boxShadow: const [
                       BoxShadow(
-                        color: Color(0x26065B2B),
-                        blurRadius: 9,
-                        offset: Offset(0, 4),
+                        color: Color(0x22065B2B),
+                        blurRadius: 7,
+                        offset: Offset(0, 3),
                       ),
                     ],
                   ),
@@ -517,23 +492,23 @@ class HomePage extends StatelessWidget {
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: compact ? 10 : 11,
-                      height: 1.3,
+                      height: 1.28,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 9),
                 Container(
-                  padding: const EdgeInsets.fromLTRB(9, 8, 8, 8),
+                  padding: const EdgeInsets.fromLTRB(8, 7, 7, 7),
                   decoration: BoxDecoration(
                     color: const Color(0xF7FFFFFF),
-                    borderRadius: BorderRadius.circular(13),
-                    border: Border.all(color: const Color(0xFFD6E8D8)),
+                    borderRadius: BorderRadius.circular(11),
+                    border: Border.all(color: const Color(0xFFD6E8C9)),
                     boxShadow: const [
                       BoxShadow(
-                        color: Color(0x16000000),
-                        blurRadius: 8,
-                        offset: Offset(0, 3),
+                        color: Color(0x14000000),
+                        blurRadius: 6,
+                        offset: Offset(0, 2),
                       ),
                     ],
                   ),
@@ -543,17 +518,17 @@ class HomePage extends StatelessWidget {
                       Text(
                         '“যে ব্যক্তি বিবাহ করতে সক্ষম, তার উচিত বিবাহ করা।”',
                         style: TextStyle(
-                          color: const Color(0xFF26372C),
+                          color: const Color(0xFF292D25),
                           fontSize: compact ? 9 : 10,
-                          height: 1.32,
+                          height: 1.3,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-                      const SizedBox(height: 5),
+                      const SizedBox(height: 4),
                       const Text(
                         '— সহীহ বুখারী: ৫০৬৬',
                         style: TextStyle(
-                          color: Color(0xFF087B56),
+                          color: Color(0xFF087B36),
                           fontSize: 8,
                           height: 1.2,
                           fontWeight: FontWeight.w900,
@@ -562,7 +537,7 @@ class HomePage extends StatelessWidget {
                       const Text(
                         '   সহীহ মুসলিম: ১৪০০',
                         style: TextStyle(
-                          color: Color(0xFF087B56),
+                          color: Color(0xFF087B36),
                           fontSize: 8,
                           height: 1.2,
                           fontWeight: FontWeight.w900,
@@ -582,14 +557,14 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F8F4),
+      backgroundColor: const Color(0xFFF5FFF8),
       body: SafeArea(
         bottom: false,
         child: CustomScrollView(
           slivers: [
             SliverToBoxAdapter(child: _hero(context)),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(12, 13, 12, 20),
+              padding: const EdgeInsets.fromLTRB(9, 8, 9, 18),
               sliver: SliverList(
                 delegate: SliverChildListDelegate([
                   Row(children: [
@@ -603,7 +578,7 @@ class HomePage extends StatelessWidget {
                         ),
                       ),
                     )),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 8),
                     Expanded(child: _shortcut(
                       icon: Icons.person_outline_rounded,
                       imagePath: 'assets/bibaho_bride_avatar_final.png',
@@ -615,14 +590,14 @@ class HomePage extends StatelessWidget {
                       ),
                     )),
                   ]),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   Row(children: [
                     Expanded(child: _shortcut(
                       icon: Icons.post_add_rounded,
                       title: 'বায়োডাটা জমা দিন',
                       onTap: () => _openTab(2),
                     )),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 8),
                     Expanded(child: _shortcut(
                       icon: Icons.menu_book_rounded,
                       title: 'ইসলামী বই ও আমল',
@@ -633,79 +608,59 @@ class HomePage extends StatelessWidget {
                       ),
                     )),
                   ]),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 7),
                   Container(
                     clipBehavior: Clip.antiAlias,
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(21),
-                      border: Border.all(color: const Color(0xFFD9EADF)),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x100B5634),
-                          blurRadius: 14,
-                          offset: Offset(0, 5),
-                        ),
-                      ],
+                      borderRadius: BorderRadius.circular(17),
+                      border: Border.all(color: const Color(0xFF087B36), width: 1.2),
                     ),
                     child: Column(children: [
                       Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
                         decoration: const BoxDecoration(
                           gradient: LinearGradient(
-                            colors: [Color(0xFF0B865B), Color(0xFF075B3D)],
-                            begin: Alignment.centerLeft,
-                            end: Alignment.centerRight,
+                            colors: [Color(0xFF078B3D), Color(0xFF00652C)],
                           ),
                         ),
                         child: const Row(children: [
-                          Icon(Icons.campaign_rounded, color: Color(0xFFFFE9A6), size: 25),
-                          SizedBox(width: 9),
+                          Icon(Icons.campaign_rounded, color: Colors.white, size: 25),
+                          SizedBox(width: 8),
                           Text('আমাদের কার্যক্রম',
-                            style: TextStyle(color: Colors.white, fontSize: 18,
+                            style: TextStyle(color: Colors.white, fontSize: 19,
                               fontWeight: FontWeight.w900)),
                         ]),
                       ),
                       const Padding(
-                        padding: EdgeInsets.fromLTRB(7, 9, 7, 9),
+                        padding: EdgeInsets.fromLTRB(4, 7, 4, 7),
                         child: ActivitiesSection(),
                       ),
                     ]),
                   ),
-                  const SizedBox(height: 13),
+                  const SizedBox(height: 8),
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFFFFF9E9), Color(0xFFFFF1CD)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(19),
-                      border: Border.all(color: const Color(0xFFE8CD83)),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x10000000),
-                          blurRadius: 10,
-                          offset: Offset(0, 3),
-                        ),
-                      ],
+                      color: const Color(0xFFFFF8E5),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: const Color(0xFFE2B84B)),
                     ),
                     child: const Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Icon(Icons.volunteer_activism_rounded,
-                          color: Color(0xFF987018), size: 32),
-                        SizedBox(width: 11),
+                          color: Color(0xFF987018), size: 30),
+                        SizedBox(width: 9),
                         Expanded(
                           child: Text(
                             'হাদীয়ার একটি অংশ দরিদ্র মানবতার কল্যাণে ব্যয় করা হবে, ইনশাআল্লাহ।',
                             style: TextStyle(
                               color: Color(0xFF5C4715),
                               fontSize: 13,
-                              height: 1.4,
+                              height: 1.35,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
@@ -713,42 +668,42 @@ class HomePage extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 12),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFFE8F8EB), Color(0xFFD5F0DC)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
+                        colors: [Color(0xFFDDFBDD), Color(0xFFBFEFC7)],
                       ),
-                      borderRadius: BorderRadius.circular(19),
-                      border: Border.all(color: const Color(0xFFB8DFC2)),
+                      borderRadius: BorderRadius.circular(17),
+                      border: Border.all(color: const Color(0xFF48C878), width: 1.2),
                     ),
-                    child: const Row(children: [
-                      Icon(Icons.verified_user_rounded,
-                        color: Color(0xFF087B56), size: 42),
-                      SizedBox(width: 10),
-                      Expanded(child: Column(
+                    child: Row(children: [
+                      const Icon(Icons.verified_user_rounded,
+                        color: Color(0xFF078B3D), size: 43),
+                      const SizedBox(width: 9),
+                      const Expanded(child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text('নিরাপদ ও বিশ্বাসযোগ্য প্ল্যাটফর্ম',
                             maxLines: 2,
-                            style: TextStyle(color: Color(0xFF075F3B),
-                              fontSize: 14, height: 1.2, fontWeight: FontWeight.w900)),
-                          SizedBox(height: 4),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: Color(0xFF087B36),
+                              fontSize: 15, height: 1.12, fontWeight: FontWeight.w900)),
+                          SizedBox(height: 2),
                           Text('শুধু মুসলিমদের জন্য, হালাল সম্পর্ক গড়ার উদ্যোগ',
                             maxLines: 2,
-                            style: TextStyle(color: Color(0xFF294A36),
-                              fontSize: 11, height: 1.25, fontWeight: FontWeight.w700)),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: Color(0xFF1D3526),
+                              fontSize: 10, fontWeight: FontWeight.w700)),
                         ],
                       )),
-                      SizedBox(width: 7),
-                      Icon(Icons.mosque_rounded,
-                        color: Color(0xFF087B56), size: 36),
+                      const SizedBox(width: 5),
+                      const Icon(Icons.mosque_rounded,
+                        color: Color(0xFF087B36), size: 37),
                     ]),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 9),
+                  const SizedBox(height: 10),
                 ]),
               ),
             ),
