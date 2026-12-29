@@ -329,8 +329,8 @@ class HomePage extends StatelessWidget {
   Widget _hero(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
     final compact = width < 380;
-    final heroHeight = compact ? 326.0 : 310.0;
-    final imageWidth = width * (compact ? .48 : .47);
+    final heroHeight = compact ? 346.0 : 330.0;
+    final imageWidth = width * (compact ? .52 : .51);
 
     return SizedBox(
       height: heroHeight,
@@ -352,7 +352,7 @@ class HomePage extends StatelessWidget {
             right: 0,
             bottom: 0,
             width: imageWidth,
-            height: compact ? 174 : 184,
+            height: compact ? 205 : 218,
             child: Image.asset(
               'assets/bibaho_couple_illustration.jpg',
               fit: BoxFit.contain,
@@ -443,9 +443,9 @@ class HomePage extends StatelessWidget {
             ),
           ),
           Positioned(
-            left: 16,
-            top: 137,
-            width: width * (compact ? .48 : .49),
+            left: 15,
+            top: 139,
+            width: width * (compact ? .44 : .45),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -454,17 +454,37 @@ class HomePage extends StatelessWidget {
                   maxLines: 3,
                   style: TextStyle(
                     color: const Color(0xFF087B36),
-                    fontSize: compact ? 19 : 22,
-                    height: 1.12,
+                    fontSize: compact ? 21 : 23,
+                    height: 1.13,
+                    letterSpacing: .1,
                     fontWeight: FontWeight.w900,
+                    shadows: const [
+                      Shadow(
+                        color: Color(0x1A087B36),
+                        blurRadius: 5,
+                        offset: Offset(0, 2),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 9),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF087B36),
-                    borderRadius: BorderRadius.circular(18),
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF087B36), Color(0xFF0A6848)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(13),
+                    border: Border.all(color: const Color(0xFFB9DDAF), width: 1),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x22065B2B),
+                        blurRadius: 7,
+                        offset: Offset(0, 3),
+                      ),
+                    ],
                   ),
                   child: Text(
                     'হারাম সম্পর্ক পরিহার করুন।\nহালাল উপায়ে বিয়ে করুন।',
@@ -472,35 +492,58 @@ class HomePage extends StatelessWidget {
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: compact ? 10 : 11,
-                      height: 1.2,
+                      height: 1.28,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  '“যে ব্যক্তি বিবাহ করতে সক্ষম,\nতার উচিত বিবাহ করা।”',
-                  style: TextStyle(
-                    color: const Color(0xFF171717),
-                    fontSize: compact ? 10 : 11,
-                    height: 1.18,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                const SizedBox(
-                  width: double.infinity,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      '— সহীহ বুখারী: ৫০৬৬, সহীহ মুসলিম: ১৪০০ —',
-                      style: TextStyle(
-                        color: Color(0xFF087B36),
-                        fontSize: 8,
-                        fontWeight: FontWeight.w900,
+                const SizedBox(height: 9),
+                Container(
+                  padding: const EdgeInsets.fromLTRB(8, 7, 7, 7),
+                  decoration: BoxDecoration(
+                    color: const Color(0xF7FFFFFF),
+                    borderRadius: BorderRadius.circular(11),
+                    border: Border.all(color: const Color(0xFFD6E8C9)),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x14000000),
+                        blurRadius: 6,
+                        offset: Offset(0, 2),
                       ),
-                    ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '“যে ব্যক্তি বিবাহ করতে সক্ষম, তার উচিত বিবাহ করা।”',
+                        style: TextStyle(
+                          color: const Color(0xFF292D25),
+                          fontSize: compact ? 9 : 10,
+                          height: 1.3,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        '— সহীহ বুখারী: ৫০৬৬',
+                        style: TextStyle(
+                          color: Color(0xFF087B36),
+                          fontSize: 8,
+                          height: 1.2,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      const Text(
+                        '   সহীহ মুসলিম: ১৪০০',
+                        style: TextStyle(
+                          color: Color(0xFF087B36),
+                          fontSize: 8,
+                          height: 1.2,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
