@@ -354,7 +354,7 @@ class HomePage extends StatelessWidget {
             width: imageWidth,
             height: compact ? 205 : 218,
             child: Image.asset(
-              'assets/bibaho_couple_illustration.jpg',
+              'assets/file_000000007ba09211ab29c13edc79ed5d.png',
               fit: BoxFit.contain,
               alignment: Alignment.bottomRight,
             ),
