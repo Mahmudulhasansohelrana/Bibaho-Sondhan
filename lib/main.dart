@@ -327,230 +327,75 @@ class HomePage extends StatelessWidget {
   }
 
   Widget _hero(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    final compact = width < 380;
-    final heroHeight = compact ? 346.0 : 330.0;
-    final imageWidth = width * (compact ? .52 : .51);
-
-    return SizedBox(
-      height: heroHeight,
-      child: Stack(
-        clipBehavior: Clip.hardEdge,
-        children: [
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color(0xFFFFFDF0), Color(0xFFE8F9D9)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            right: 0,
-            bottom: 0,
-            width: imageWidth,
-            height: compact ? 205 : 218,
-            child: Image.asset(
-              'assets/file_000000007ba09211ab29c13edc79ed5d.png',
-              fit: BoxFit.contain,
-              alignment: Alignment.bottomRight,
-            ),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            top: 0,
-            height: 126,
-            child: CustomPaint(
-              painter: _TemplateHeaderPainter(),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(15, 7, 7, 30),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 46,
-                      height: 46,
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(13),
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: Image.asset('app_logo.jpg', fit: BoxFit.cover),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              'বিবাহ সন্ধান',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: compact ? 20 : 22,
-                                height: 1.1,
-                                fontWeight: FontWeight.w900,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          const FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              'হালাল সম্পর্কের সেতুবন্ধন',
-                              maxLines: 1,
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints.tightFor(width: 38, height: 42),
-                      tooltip: 'নোটিফিকেশন',
-                      onPressed: () => _showNotificationToken(context),
-                      icon: const Icon(Icons.notifications_rounded,
-                        color: Colors.white, size: 25),
-                    ),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints.tightFor(width: 38, height: 42),
-                      tooltip: 'সেটিংস',
-                      onPressed: () => _openTab(4),
-                      icon: const Icon(Icons.settings_rounded,
-                        color: Colors.white, size: 25),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            left: 15,
-            top: 139,
-            width: width * (compact ? .44 : .45),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'আপনার জীবন সঙ্গী খুঁজুন।',
-                  maxLines: 3,
-                  style: TextStyle(
-                    color: const Color(0xFF087B36),
-                    fontSize: compact ? 21 : 23,
-                    height: 1.13,
-                    letterSpacing: .1,
-                    fontWeight: FontWeight.w900,
-                    shadows: const [
-                      Shadow(
-                        color: Color(0x1A087B36),
-                        blurRadius: 5,
-                        offset: Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 9),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF087B36), Color(0xFF0A6848)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(13),
-                    border: Border.all(color: const Color(0xFFB9DDAF), width: 1),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x22065B2B),
-                        blurRadius: 7,
-                        offset: Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                  child: Text(
-                    'হারাম সম্পর্ক পরিহার করুন।\nহালাল উপায়ে বিয়ে করুন।',
-                    maxLines: 2,
+    // The uploaded artwork is a full homepage mockup. Show only its
+    // upper banner here; the real Flutter shortcuts and navigation remain
+    // separate, interactive widgets below.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final bannerHeight = constraints.maxWidth / 1.36;
+        return SizedBox(
+          width: double.infinity,
+          height: bannerHeight,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset(
+                'assets/file_000000007ba09211ab29c13edc79ed5d.png',
+                fit: BoxFit.cover,
+                alignment: const Alignment(0, -0.90),
+                errorBuilder: (context, error, stackTrace) => Container(
+                  color: const Color(0xFFE8F5E9),
+                  alignment: Alignment.center,
+                  child: const Text(
+                    'বিবাহ সন্ধান',
                     style: TextStyle(
-                      color: Colors.white,
-                      fontSize: compact ? 10 : 11,
-                      height: 1.28,
+                      color: Color(0xFF087B36),
+                      fontSize: 26,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
                 ),
-                const SizedBox(height: 9),
-                Container(
-                  padding: const EdgeInsets.fromLTRB(8, 7, 7, 7),
-                  decoration: BoxDecoration(
-                    color: const Color(0xF7FFFFFF),
-                    borderRadius: BorderRadius.circular(11),
-                    border: Border.all(color: const Color(0xFFD6E8C9)),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x14000000),
-                        blurRadius: 6,
-                        offset: Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '“যে ব্যক্তি বিবাহ করতে সক্ষম, তার উচিত বিবাহ করা।”',
-                        style: TextStyle(
-                          color: const Color(0xFF292D25),
-                          fontSize: compact ? 9 : 10,
-                          height: 1.3,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        '— সহীহ বুখারী: ৫০৬৬',
-                        style: TextStyle(
-                          color: Color(0xFF087B36),
-                          fontSize: 8,
-                          height: 1.2,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      const Text(
-                        '   সহীহ মুসলিম: ১৪০০',
-                        style: TextStyle(
-                          color: Color(0xFF087B36),
-                          fontSize: 8,
-                          height: 1.2,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ],
+              ),
+              // The artwork contains decorative notification/settings icons.
+              // Transparent hit areas keep these controls functional.
+              Positioned(
+                top: bannerHeight * 0.105,
+                right: constraints.maxWidth * 0.145,
+                width: constraints.maxWidth * 0.065,
+                height: bannerHeight * 0.16,
+                child: Semantics(
+                  button: true,
+                  label: 'নোটিফিকেশন',
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () => _showNotificationToken(context),
+                      borderRadius: BorderRadius.circular(24),
+                    ),
                   ),
                 ),
-              ],
-            ),
+              ),
+              Positioned(
+                top: bannerHeight * 0.105,
+                right: constraints.maxWidth * 0.035,
+                width: constraints.maxWidth * 0.065,
+                height: bannerHeight * 0.16,
+                child: Semantics(
+                  button: true,
+                  label: 'সেটিংস',
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () => _openTab(4),
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
