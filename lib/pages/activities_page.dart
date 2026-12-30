@@ -20,9 +20,8 @@ class ActivitiesSection extends StatelessWidget {
         ];
 
         if (constraints.maxWidth < 440) {
-          // Keep all four activities in one compact row so the Hadith
-          // section below remains visible without the activities taking
-          // excessive vertical space.
+          // Four compact activities in one row preserve vertical space
+          // for the Hadith section below.
           return Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -34,21 +33,7 @@ class ActivitiesSection extends StatelessWidget {
                     margin: const EdgeInsets.symmetric(horizontal: 2),
                     color: const Color(0xFF39B96C),
                   ),
-                Expanded(
-                  child: _activity(
-                    context,
-                    const Rect.fromLTWH(82, 1248, 92, 60),
-                    i == 0 ? 'ইসলামিক\\nপরামর্শ'
-                        : i == 1 ? 'সচেতনতামূলক\\nবার্তা'
-                        : i == 2 ? 'সহায়তা\\nকেন্দ্র'
-                        : 'নিয়ম ও\\nশর্তাবলী',
-                    i == 0 ? const _InfoPage(kind: 0)
-                        : i == 1 ? const _InfoPage(kind: 1)
-                        : i == 2 ? null
-                        : const _InfoPage(kind: 2),
-                    compact: true,
-                  ),
-                ),
+                Expanded(child: activities[i]),
               ],
             ],
           );
