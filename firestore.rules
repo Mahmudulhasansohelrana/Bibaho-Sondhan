@@ -21,12 +21,18 @@ service cloud.firestore {
         && !exists(/databases/$(database)/documents/users/$(b)/blocked/$(a));
     }
     function mediationRequestReady(requestId) {
-      return exists(requestPath(requestId))
-        && get(requestPath(requestId)).data.paymentStatus == 'verified'
-        && get(requestPath(requestId)).data.recipientConsent == true
-        && get(requestPath(requestId)).data.recipientRejected != true
-        && get(requestPath(requestId)).data.status != 'cancelled'
-        && get(requestPath(requestId)).data.status != 'rejected';
+      return (exists(requestPath(requestId))
+          && get(requestPath(requestId)).data.paymentStatus == 'verified'
+          && get(requestPath(requestId)).data.recipientConsent == true
+          && get(requestPath(requestId)).data.recipientRejected != true
+          && get(requestPath(requestId)).data.status != 'cancelled'
+          && get(requestPath(requestId)).data.status != 'rejected')
+        || (exists(directRequestPath(requestId))
+          && get(directRequestPath(requestId)).data.paymentStatus == 'verified'
+          && get(directRequestPath(requestId)).data.recipientConsent == true
+          && get(directRequestPath(requestId)).data.recipientRejected != true
+          && get(directRequestPath(requestId)).data.status != 'cancelled'
+          && get(directRequestPath(requestId)).data.status != 'rejected');
     }
     function directRequestReady(requestId) {
       return exists(directRequestPath(requestId))
