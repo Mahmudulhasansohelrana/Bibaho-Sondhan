@@ -93,8 +93,32 @@ class ContactRequestService {
   }) async {
     final user = _auth.currentUser;
     if (user == null) throw Exception('প্রথমে লগইন করুন।');
-    final cleanTrx = trxId.trim();
-    if (cleanTrx.isEmpty) throw Exception('TrxID লিখুন।');
+    final cleanTrx = trxId.trim().toUpperCase();
+    final normalizedMethod = method == 'bKash' ? 'বিকাশ'
+        : method == 'Nagad' ? 'নগদ' : method;
+    final expectedLength = normalizedMethod == 'বিকাশ' ? 10
+        : normalizedMethod == 'নগদ' ? 8 : 0;
+    if (expectedLength == 0 ||
+        cleanTrx.length != expectedLength ||
+        !RegExp(r'^[A-Z0-9]+
+
+    await ref.update({
+      'paymentStatus': 'payment_submitted',
+      'paymentMethod': normalizedMethod,
+      'paymentTrxId': cleanTrx,
+      'paymentSubmittedAt': FieldValue.serverTimestamp(),
+      'status': 'payment_submitted',
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+}
+).hasMatch(cleanTrx)) {
+      throw Exception(expectedLength == 10
+          ? 'সঠিক ১০ অক্ষরের বিকাশ TrxID দিন।'
+          : expectedLength == 8
+              ? 'সঠিক ৮ অক্ষরের নগদ TrxID দিন।'
+              : 'সঠিক পেমেন্ট মাধ্যম নির্বাচন করুন।');
+    }
 
     final ref = _db.collection('contact_requests').doc(requestId);
     final doc = await ref.get();
