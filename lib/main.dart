@@ -438,7 +438,7 @@ class HomePage extends StatelessWidget {
                   const SizedBox(height: 8),
                   Row(children: [
                     Expanded(child: _shortcut(
-                      icon: Icons.post_add_rounded,
+                      icon: Icons.assignment_rounded,
                       title: 'বায়োডাটা জমা দিন',
                       onTap: () => _openTab(2),
                     )),
