@@ -1171,13 +1171,16 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
   Future<void> _shareApp() async {
-    const appLink =
-        'https://tinyurl.com/y2pnjusk';
+    const appLink = AppUpdateService.appDownloadLink;
+    const shareText =
+        "বিবাহ সন্ধান' হালাল পন্থায় নতুন সম্পর্কের সন্ধানে।\n\n"
+        'অ্যাপ ডাউনলোড করুন:\n'
+        '$appLink';
 
     try {
       await SharePlus.instance.share(
         ShareParams(
-          text: appLink,
+          text: shareText,
         ),
       );
     } catch (e) {
