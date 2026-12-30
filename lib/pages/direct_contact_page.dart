@@ -27,52 +27,55 @@ class DirectContactPage extends StatelessWidget {
           builder: (context, setState) => AlertDialog(
             title: const Text('সরাসরি যোগাযোগের হাদীয়া'),
             content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Form(
-                    key: formKey,
-                    child: Column(
-                      children: [
-                  Text('আপনার হাদীয়া: $fee টাকা',
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
-                  DropdownButtonFormField<String>(
-                    value: method,
-                    decoration: const InputDecoration(labelText: 'পেমেন্ট মাধ্যম'),
-                    items: const [
-                      DropdownMenuItem(value: 'বিকাশ', child: Text('বিকাশ')),
-                      DropdownMenuItem(value: 'নগদ', child: Text('নগদ')),
-                    ],
-                    onChanged: (value) {
-                      if (value != null) setState(() => method = value);
-                    },
-                  ),
-                  const SizedBox(height: 10),
-                  const SelectableText(paymentNumber,
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                  TextButton.icon(
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('পেমেন্ট নম্বর: $paymentNumber')),
-                      );
-                    },
-                    icon: const Icon(Icons.info_outline),
-                    label: const Text('পেমেন্ট নম্বর দেখুন'),
-                  ),
-                  TextFormField(
-                    controller: trxController,
-                    textCapitalization: TextCapitalization.characters,
-                    keyboardType: TextInputType.text,
-                    maxLength: 20,
-                    decoration: const InputDecoration(
-                      labelText: 'TrxID',
-                      hintText: 'যেমন: A1B2C3D4E5',
-                      helperText: '৮–২০ অক্ষর; ইংরেজি অক্ষর ও সংখ্যা',
+              child: Form(
+                key: formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('আপনার হাদীয়া: $fee টাকা',
+                        style: const TextStyle(fontWeight: FontWeight.bold)),
+                    DropdownButtonFormField<String>(
+                      value: method,
+                      decoration: const InputDecoration(labelText: 'পেমেন্ট মাধ্যম'),
+                      items: const [
+                        DropdownMenuItem(value: 'বিকাশ', child: Text('বিকাশ')),
+                        DropdownMenuItem(value: 'নগদ', child: Text('নগদ')),
+                      ],
+                      onChanged: (value) {
+                        if (value != null) setState(() => method = value);
+                      },
                     ),
-                    validator: (value) {
-                      final trx = (value ?? '').trim();
-                      if (trx.isEmpty) return 'TrxID লিখুন।';
-                      if (!RegExp(r'^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{8,20}
+                    const SizedBox(height: 10),
+                    const SelectableText(paymentNumber,
+                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                    TextFormField(
+                      controller: trxController,
+                      textCapitalization: TextCapitalization.characters,
+                      keyboardType: TextInputType.text,
+                      maxLength: method == 'বিকাশ' ? 10 : 8,
+                      decoration: InputDecoration(
+                        labelText: 'TrxID',
+                        hintText: method == 'বিকাশ' ? 'যেমন: BAH689196S' : 'নগদের TrxID লিখুন',
+                        helperText: method == 'বিকাশ'
+                            ? 'বিকাশ TrxID: ১০টি ইংরেজি অক্ষর/সংখ্যা'
+                            : 'নগদ TrxID: ৮টি ইংরেজি অক্ষর/সংখ্যা',
+                      ),
+                      validator: (value) {
+                        final trx = (value ?? '').trim().toUpperCase();
+                        final expectedLength = method == 'বিকাশ' ? 10 : 8;
+                        if (trx.isEmpty) return 'TrxID লিখুন।';
+                        if (trx.length != expectedLength ||
+                            !RegExp(r'^[A-Z0-9]+$').hasMatch(trx)) {
+                          return method == 'বিকাশ'
+                              ? 'সঠিক ১০ অক্ষরের বিকাশ TrxID দিন।'
+                              : 'সঠিক ৮ অক্ষরের নগদ TrxID দিন।';
+                        }
+                        return null;
+                      },
+                    ),
+                  ],
+                ),
+              ),
             ),
             actions: [
               TextButton(
