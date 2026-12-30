@@ -205,11 +205,26 @@ service cloud.firestore {
           && request.resource.data.directChatId == requestId
           && request.resource.data.activatedAt == request.time
           && request.resource.data.updatedAt == request.time
+          && resource.data.status != 'cancelled'
+          && resource.data.status != 'rejected'
+          && resource.data.status != 'active'
           && resource.data.paymentStatus == 'verified'
           && resource.data.recipientConsent == true
           && resource.data.recipientRejected != true
           && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['status','directChatId','activatedAt','updatedAt']))
+        || (admin()
+          && resource.data.status != 'active'
+          && resource.data.status != 'cancelled'
+          && resource.data.paymentStatus == 'verified'
+          && request.resource.data.status == 'cancelled'
+          && request.resource.data.adminCancelReason is string
+          && request.resource.data.adminCancelReason.size() >= 3
+          && request.resource.data.adminCancelReason.size() <= 300
+          && request.resource.data.adminCancelledAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status','adminCancelReason','adminCancelledAt','updatedAt']))
       );
       allow delete: if admin();
     }
