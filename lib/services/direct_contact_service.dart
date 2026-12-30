@@ -170,6 +170,42 @@ class DirectContactService {
     });
   }
 
+  Future<void> cancelRequest({
+    required String requestId,
+    required String reason,
+  }) async {
+    final user = _auth.currentUser;
+    if (user == null || user.uid != adminUid) {
+      throw Exception('শুধু অ্যাডমিন আবেদন বাতিল করতে পারবেন।');
+    }
+    final cleanReason = reason.trim();
+    if (cleanReason.length < 3 || cleanReason.length > 300) {
+      throw Exception('বাতিলের কারণ ৩ থেকে ৩০০ অক্ষরের মধ্যে লিখুন।');
+    }
+
+    final ref = _requests.doc(requestId);
+    await _db.runTransaction((transaction) async {
+      final doc = await transaction.get(ref);
+      if (!doc.exists) throw Exception('আবেদন পাওয়া যায়নি।');
+      final data = doc.data()!;
+      if (data['status'] == 'active') {
+        throw Exception('চালু হওয়া যোগাযোগের আবেদন বাতিল করা যাবে না।');
+      }
+      if (data['status'] == 'cancelled') {
+        throw Exception('আবেদনটি আগেই বাতিল করা হয়েছে।');
+      }
+      if (data['paymentStatus'] != 'verified') {
+        throw Exception('পেমেন্ট যাচাই সম্পন্ন হওয়ার পর আবেদন বাতিল করা যাবে।');
+      }
+      transaction.update(ref, {
+        'status': 'cancelled',
+        'adminCancelReason': cleanReason,
+        'adminCancelledAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    });
+  }
+
   Future<String> activateDirectChat({required String requestId}) async {
     final user = _auth.currentUser;
     if (user == null || user.uid != adminUid) {
@@ -193,7 +229,10 @@ class DirectContactService {
       final latest = await transaction.get(ref);
       final latestData = latest.data();
       if (!latest.exists || latestData?['paymentStatus'] != 'verified' ||
-          latestData?['recipientConsent'] != true) {
+          latestData?['recipientConsent'] != true ||
+          latestData?['status'] == 'cancelled' ||
+          latestData?['status'] == 'rejected' ||
+          latestData?['status'] == 'active') {
         throw Exception('পেমেন্ট বা সম্মতির অবস্থা পরিবর্তিত হয়েছে।');
       }
       transaction.set(chatRef, {
