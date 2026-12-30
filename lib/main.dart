@@ -333,7 +333,7 @@ class HomePage extends StatelessWidget {
     // separate, interactive widgets below.
     return LayoutBuilder(
       builder: (context, constraints) {
-        final bannerHeight = constraints.maxWidth / 1.36;
+        final bannerHeight = constraints.maxWidth / 1.70;
         return SizedBox(
           width: double.infinity,
           height: bannerHeight,
