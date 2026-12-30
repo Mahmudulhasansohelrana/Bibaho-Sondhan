@@ -1128,7 +1128,7 @@ class _ProfilePageState extends State<ProfilePage> {
   }
   Future<void> _shareApp() async {
     const appLink =
-        'https://tinyurl.com/4rau5xju';
+        'https://tinyurl.com/nh9cmsp8';
 
     try {
       await SharePlus.instance.share(
