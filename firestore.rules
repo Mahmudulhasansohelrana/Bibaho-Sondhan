@@ -155,6 +155,10 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['recipientConsent','recipientRejected','recipientRejectedAt','status','updatedAt']))
         || (admin()
+          && resource.data.paymentStatus == 'payment_submitted'
+          && resource.data.fee is number
+          && resource.data.fee > 0
+          && validPaymentTrx(resource.data.paymentMethod, resource.data.paymentTrxId)
           && request.resource.data.paymentStatus == 'verified'
           && request.resource.data.requesterPaymentVerifiedAt == request.time
           && request.resource.data.updatedAt == request.time
@@ -222,6 +226,10 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['recipientConsent','recipientRejected','recipientConsentAt','recipientRejectedAt','status','updatedAt']))
         || (admin()
+          && resource.data.paymentStatus == 'payment_submitted'
+          && resource.data.fee is number
+          && resource.data.fee > 0
+          && validPaymentTrx(resource.data.paymentMethod, resource.data.paymentTrxId)
           && request.resource.data.paymentStatus == 'verified'
           && request.resource.data.paymentVerifiedAt == request.time
           && request.resource.data.updatedAt == request.time
