@@ -117,7 +117,11 @@ service cloud.firestore {
           && request.resource.data.paymentStatus == 'payment_submitted'
           && request.resource.data.paymentMethod in ['বিকাশ','নগদ','bKash','Nagad']
           && request.resource.data.paymentTrxId is string
-          && request.resource.data.paymentTrxId.matches('^[A-Za-z0-9]{8,20}
+          && request.resource.data.paymentTrxId.size() >= 8
+          && request.resource.data.paymentTrxId.size() <= 20
+          && request.resource.data.paymentTrxId.matches('^[A-Za-z0-9]+')
+          && request.resource.data.paymentTrxId.matches('.*[A-Za-z].*')
+          && request.resource.data.paymentTrxId.matches('.*[0-9].*')
           && request.resource.data.updatedAt == request.time
           && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['paymentStatus','paymentMethod','paymentTrxId','paymentSubmittedAt','status','updatedAt']))
@@ -182,7 +186,11 @@ service cloud.firestore {
           && request.resource.data.paymentStatus == 'payment_submitted'
           && validPaymentMethod(request.resource.data.paymentMethod)
           && request.resource.data.paymentTrxId is string
-          && request.resource.data.paymentTrxId.matches('^[A-Za-z0-9]{8,20}
+          && request.resource.data.paymentTrxId.size() >= 8
+          && request.resource.data.paymentTrxId.size() <= 20
+          && request.resource.data.paymentTrxId.matches('^[A-Za-z0-9]+')
+          && request.resource.data.paymentTrxId.matches('.*[A-Za-z].*')
+          && request.resource.data.paymentTrxId.matches('.*[0-9].*')
           && request.resource.data.updatedAt == request.time
           && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['paymentStatus','paymentMethod','paymentTrxId','paymentSubmittedAt','status','updatedAt']))
