@@ -22,6 +22,10 @@ class AppUpdateService {
   static const _latestReleaseApi =
       'https://api.github.com/repos/Mahmudulhasansohelrana/Bibaho-Sondhan/releases/latest';
 
+  // Share and update buttons intentionally use the same permanent short link.
+  // TinyURL must redirect to the latest APK download destination.
+  static const appDownloadLink = 'https://tinyurl.com/y2pnjusk';
+
   Future<AppUpdateResult> checkForUpdate() async {
     final package = await PackageInfo.fromPlatform();
     final response = await http.get(
@@ -42,13 +46,12 @@ class AppUpdateService {
     }
 
     final tag = (release['tag_name'] ?? '').toString().trim();
-    final htmlUrl = (release['html_url'] ?? '').toString().trim();
     final assets = release['assets'];
     final hasApk = assets is List && assets.any((asset) =>
         asset is Map<String, dynamic> &&
         (asset['name'] ?? '').toString().toLowerCase().endsWith('.apk'));
 
-    if (tag.isEmpty || htmlUrl.isEmpty || !hasApk) {
+    if (tag.isEmpty || !hasApk) {
       throw Exception('সর্বশেষ Release-এ APK পাওয়া যায়নি।');
     }
 
@@ -57,7 +60,7 @@ class AppUpdateService {
     return AppUpdateResult(
       currentVersion: current,
       latestVersion: latest,
-      releaseUrl: Uri.parse(htmlUrl),
+      releaseUrl: Uri.parse(appDownloadLink),
       updateAvailable: _compareVersions(latest, current) > 0,
     );
   }
