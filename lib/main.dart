@@ -1,6 +1,7 @@
 import 'pages/support_chat_page.dart';
 import 'pages/feedback_page.dart';
 import 'pages/activities_page.dart';
+import 'pages/template_crop_icon.dart';
 import 'pages/islamic_library_page.dart';
 import 'dart:io';
 
@@ -277,6 +278,7 @@ class HomePage extends StatelessWidget {
   Widget _shortcut({
     required IconData icon,
     String? imagePath,
+    Rect? templateSourceRect,
     required String title,
     required VoidCallback onTap,
   }) {
@@ -303,9 +305,11 @@ class HomePage extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 clipBehavior: Clip.antiAlias,
-                child: imagePath == null
-                    ? Icon(icon, color: Colors.white, size: 29)
-                    : Image.asset(imagePath, fit: BoxFit.cover),
+                child: imagePath != null
+                    ? Image.asset(imagePath, fit: BoxFit.cover)
+                    : templateSourceRect != null
+                        ? TemplateCropIcon(sourceRect: templateSourceRect)
+                        : Icon(icon, color: Colors.white, size: 29),
               ),
               const SizedBox(width: 7),
               Expanded(
@@ -440,12 +444,14 @@ class HomePage extends StatelessWidget {
                   Row(children: [
                     Expanded(child: _shortcut(
                       icon: Icons.assignment_rounded,
+                      templateSourceRect: const Rect.fromLTWH(120, 915, 220, 165),
                       title: 'বায়োডাটা জমা দিন',
                       onTap: () => _openTab(2),
                     )),
                     const SizedBox(width: 8),
                     Expanded(child: _shortcut(
                       icon: Icons.menu_book_rounded,
+                      templateSourceRect: const Rect.fromLTWH(515, 915, 245, 165),
                       title: 'ইসলামী বই ও আমল',
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute(
