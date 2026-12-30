@@ -136,6 +136,7 @@ class SentContactRequestsPage extends StatelessWidget {
                       final expectedLength = method == 'বিকাশ' ? 10 : 8;
                       if (trx.length != expectedLength ||
                           !RegExp(r'^[A-Z0-9]+
+                    child: const Text('জমা দিন'),
                   ),
                 ],
               );
@@ -530,6 +531,7 @@ class SentContactRequestsPage extends StatelessWidget {
                       }
                       Navigator.pop(dialogContext, true);
                     },
+
                     child: const Text('জমা দিন'),
                   ),
                 ],
