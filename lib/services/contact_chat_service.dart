@@ -44,10 +44,17 @@ class ContactChatService {
       throw Exception('শুধু অ্যাডমিন মধ্যস্থতাধীন চ্যাট তৈরি করতে পারবেন।');
     }
 
-    final request = await _db
-        .collection('contact_requests')
+    // নতুন সরাসরি যোগাযোগ আবেদন আগে পরীক্ষা; পুরোনো মধ্যস্থতা আবেদনও সমর্থিত।
+    var request = await _db
+        .collection('direct_contact_requests')
         .doc(contactRequestId)
         .get();
+    if (!request.exists) {
+      request = await _db
+          .collection('contact_requests')
+          .doc(contactRequestId)
+          .get();
+    }
     if (!request.exists) throw Exception('যোগাযোগের আবেদন পাওয়া যায়নি।');
 
     final data = request.data()!;
@@ -66,6 +73,18 @@ class ContactChatService {
 
     final chatId = contactRequestId;
     final ref = _db.collection('mediation_chats').doc(chatId);
+    final existingChat = await ref.get();
+    if (existingChat.exists) {
+      final existing = existingChat.data()!;
+      final existingParticipants = List<String>.from(existing['participants'] ?? []);
+      if (existing['contactRequestId'] == contactRequestId &&
+          existingParticipants.toSet().containsAll([requesterUid, targetUid, adminUid]) &&
+          existingParticipants.length == 3 &&
+          existing['status'] == 'active') {
+        return chatId;
+      }
+      throw Exception('এই আবেদনের মধ্যস্থতা চ্যাটে অসামঞ্জস্য পাওয়া গেছে।');
+    }
     await ref.set({
       'contactRequestId': contactRequestId,
       'participants': [requesterUid, targetUid, adminUid],
