@@ -355,15 +355,20 @@ class _AdminPageState extends State<AdminPage> {
     final data = doc.data()!;
     final trx = data['paymentTrxId']?.toString().trim().toUpperCase() ?? '';
     final method = (data['paymentMethod'] ?? '').toString();
-    final fee = data['fee'] is num ? (data['fee'] as num).toInt() : 0;
-    final expectedLength = method == 'বিকাশ' || method == 'bKash' ? 10
-        : method == 'নগদ' || method == 'Nagad' ? 8 : 0;
-    if (data['paymentStatus'] != 'payment_submitted' ||
-        data['status'] == 'cancelled' || data['status'] == 'rejected' ||
-        fee <= 0 || expectedLength == 0 || trx.length != expectedLength ||
-        !RegExp(r'^[A-Z0-9]+
+    final feeValue = data['contactFee'] ?? data['fee'] ?? 0;
+    final fee = feeValue is num ? feeValue.toInt() : 0;
+    final expectedLength =
+        method == 'বিকাশ' || method == 'bKash' ? 10
+        : method == 'নগদ' || method == 'Nagad' ? 8
+        : 0;
 
-    final updates = <String, dynamic>{
+    if (data['paymentStatus'] != 'payment_submitted' ||
+        data['status'] == 'cancelled' ||
+        data['status'] == 'rejected' ||
+        fee <= 0 ||
+        expectedLength == 0 ||
+        trx.length != expectedLength ||
+        !RegExp(r'^[A-Z0-9]+
       'paymentStatus': 'verified',
       'requesterPaymentVerifiedAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
@@ -1226,7 +1231,7 @@ class _ContactFeeSettingsSectionState
   }
 }
 ).hasMatch(trx)) {
-      throw Exception('পেমেন্টের TrxID বা আবেদনের অবস্থা যাচাইয়ের উপযুক্ত নয়।');
+      throw Exception('পেমেন্টের তথ্য সঠিক নয় অথবা যাচাইয়ের উপযুক্ত নয়।');
     }
 
     final updates = <String, dynamic>{
