@@ -1128,7 +1128,7 @@ class _ProfilePageState extends State<ProfilePage> {
   }
   Future<void> _shareApp() async {
     const appLink =
-        'https://tinyurl.com/nh9cmsp8';
+        'https://github.com/Mahmudulhasansohelrana/Bibaho-Sondhan/releases/download/v1.0.3/Bibaho-Sondhan-release.apk';
 
     try {
       await SharePlus.instance.share(
