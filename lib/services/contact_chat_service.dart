@@ -81,6 +81,14 @@ class ContactChatService {
           existingParticipants.toSet().containsAll([requesterUid, targetUid, adminUid]) &&
           existingParticipants.length == 3 &&
           existing['status'] == 'active') {
+        if (request.reference.parent.id == 'direct_contact_requests' &&
+            data['mediationChatId'] != chatId) {
+          await request.reference.update({
+            'mediationChatId': chatId,
+            'mediationStartedAt': FieldValue.serverTimestamp(),
+            'updatedAt': FieldValue.serverTimestamp(),
+          });
+        }
         return chatId;
       }
       throw Exception('এই আবেদনের মধ্যস্থতা চ্যাটে অসামঞ্জস্য পাওয়া গেছে।');
