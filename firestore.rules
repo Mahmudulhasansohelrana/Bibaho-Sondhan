@@ -207,6 +207,14 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['paymentStatus','paymentVerifiedAt','status','updatedAt']))
         || (admin()
+          && resource.data.paymentStatus == 'verified'
+          && resource.data.recipientConsent == true
+          && request.resource.data.mediationChatId == requestId
+          && request.resource.data.mediationStartedAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['mediationChatId','mediationStartedAt','updatedAt']))
+        || (admin()
           && request.resource.data.status == 'active'
           && request.resource.data.directChatId == requestId
           && request.resource.data.activatedAt == request.time
