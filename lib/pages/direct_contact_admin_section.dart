@@ -3,6 +3,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../services/direct_contact_service.dart';
+import '../services/contact_chat_service.dart';
+import 'contact_chat_page.dart';
 
 class DirectContactAdminSection extends StatelessWidget {
   const DirectContactAdminSection({super.key});
@@ -21,6 +23,27 @@ class DirectContactAdminSection extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('যাচাই করা যায়নি: $e')),
+        );
+      }
+    }
+  }
+
+  Future<void> _openMediation(BuildContext context, String requestId) async {
+    try {
+      final chatId = await ContactChatService().createMediationChat(
+        contactRequestId: requestId,
+      );
+      if (!context.mounted) return;
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ContactChatPage(chatId: chatId, type: 'mediation'),
+        ),
+      );
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('মধ্যস্থতা চ্যাট চালু করা যায়নি: $e')),
         );
       }
     }
@@ -191,13 +214,19 @@ class DirectContactAdminSection extends StatelessWidget {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            if (consent)
+                            if (consent) ...[
                               FilledButton.icon(
+                                onPressed: () => _openMediation(context, doc.id),
+                                icon: const Icon(Icons.forum_outlined),
+                                label: const Text('তিন পক্ষের মধ্যস্থতা চ্যাট খুলুন'),
+                              ),
+                              const SizedBox(height: 8),
+                              OutlinedButton.icon(
                                 onPressed: () => _activate(context, doc.id),
                                 icon: const Icon(Icons.check_circle),
-                                label: const Text('অনুরোধ অনুমোদন করুন'),
-                              )
-                            else
+                                label: const Text('চূড়ান্ত ব্যক্তিগত যোগাযোগ অনুমোদন করুন'),
+                              ),
+                            ] else
                               const Text('প্রাপকের সম্মতির অপেক্ষায়। সম্মতি পেলে অনুমোদন করা যাবে।'),
                             const SizedBox(height: 8),
                             OutlinedButton.icon(
