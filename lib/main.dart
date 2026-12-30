@@ -15,6 +15,7 @@ import 'package:share_plus/share_plus.dart';
 import 'services/biodata_service.dart';
 import 'services/cloudinary_service.dart';
 import 'services/notification_service.dart';
+import 'services/app_update_service.dart';
 
 import 'pages/auth_page.dart';
 import 'pages/admin_page.dart';
@@ -1047,6 +1048,49 @@ class ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<ProfilePage> {
   bool _sendingDeletionRequest = false;
+  bool _checkingUpdate = false;
+  String? _updateMessage;
+  String? _latestVersion;
+  Uri? _releaseUrl;
+  bool _updateAvailable = false;
+
+  Future<void> _checkForUpdate() async {
+    setState(() {
+      _checkingUpdate = true;
+      _updateMessage = null;
+      _latestVersion = null;
+      _releaseUrl = null;
+      _updateAvailable = false;
+    });
+    try {
+      final result = await AppUpdateService().checkForUpdate();
+      if (!mounted) return;
+      setState(() {
+        _latestVersion = result.latestVersion;
+        _releaseUrl = result.releaseUrl;
+        _updateAvailable = result.updateAvailable;
+        _updateMessage = result.updateAvailable
+            ? 'নতুন সংস্করণ ${result.latestVersion} পাওয়া গেছে।'
+            : 'আপনার অ্যাপটি সর্বশেষ সংস্করণে আছে।';
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _updateMessage = 'আপডেটের তথ্য পাওয়া যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।');
+    } finally {
+      if (mounted) setState(() => _checkingUpdate = false);
+    }
+  }
+
+  Future<void> _openUpdate() async {
+    final url = _releaseUrl;
+    if (url == null) return;
+    final opened = await AppUpdateService.openRelease(url);
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('আপডেট পেজ খোলা যায়নি।')),
+      );
+    }
+  }
 
   Future<void> _requestAccountDeletion(User user) async {
     if (user.uid == adminUid) {
@@ -1315,6 +1359,50 @@ class _ProfilePageState extends State<ProfilePage> {
                 onPressed: _shareApp,
                 icon: const Icon(Icons.share),
                 label: const Text('অ্যাপ শেয়ার করুন'),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Row(
+                        children: [
+                          Icon(Icons.system_update_alt, color: green),
+                          SizedBox(width: 8),
+                          Text('অ্যাপ আপডেট', style: TextStyle(fontWeight: FontWeight.bold)),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'নতুন সুবিধা বা পরিবর্তন পেতে আপডেট পরীক্ষা করুন। অ্যাপ আপডেট করলে আপনার সদস্য অ্যাকাউন্ট ও সংরক্ষিত তথ্য অক্ষত থাকবে।',
+                        style: TextStyle(color: Colors.black54, height: 1.4),
+                      ),
+                      if (_updateMessage != null) ...[
+                        const SizedBox(height: 8),
+                        Text(_updateMessage!, style: TextStyle(
+                          color: _updateAvailable ? green : Colors.black87,
+                          fontWeight: FontWeight.w600,
+                        )),
+                      ],
+                      const SizedBox(height: 8),
+                      if (_updateAvailable && _releaseUrl != null)
+                        FilledButton.icon(
+                          onPressed: _openUpdate,
+                          icon: const Icon(Icons.download),
+                          label: Text('সংস্করণ ${_latestVersion ?? ''} আপডেট করুন'),
+                        ),
+                      OutlinedButton.icon(
+                        onPressed: _checkingUpdate ? null : _checkForUpdate,
+                        icon: _checkingUpdate
+                            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                            : const Icon(Icons.refresh),
+                        label: Text(_checkingUpdate ? 'পরীক্ষা হচ্ছে...' : 'আপডেট পরীক্ষা করুন'),
+                      ),
+                    ],
+                  ),
+                ),
               ),
               if (user.uid == adminUid) ...[
                 const SizedBox(height: 16),
