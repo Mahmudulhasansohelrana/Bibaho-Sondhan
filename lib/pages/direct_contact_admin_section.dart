@@ -43,6 +43,60 @@ class DirectContactAdminSection extends StatelessWidget {
     }
   }
 
+  Future<void> _cancel(BuildContext context, String requestId) async {
+    final controller = TextEditingController();
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('যোগাযোগের আবেদন বাতিল'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          maxLength: 300,
+          maxLines: 3,
+          decoration: const InputDecoration(
+            labelText: 'বাতিলের কারণ',
+            hintText: 'ভুল বা নিয়মবহির্ভূত হওয়ার কারণ লিখুন',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('ফিরে যান'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () {
+              final value = controller.text.trim();
+              if (value.length < 3) return;
+              Navigator.pop(dialogContext, value);
+            },
+            child: const Text('বাতিল নিশ্চিত করুন'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (reason == null) return;
+    try {
+      await DirectContactService().cancelRequest(
+        requestId: requestId,
+        reason: reason,
+      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('যোগাযোগের আবেদন বাতিল করা হয়েছে।')),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('আবেদন বাতিল করা যায়নি: $e')),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
@@ -86,6 +140,10 @@ class DirectContactAdminSection extends StatelessWidget {
               final fee = data['fee'] is num ? (data['fee'] as num).toInt() : 0;
               final consent = data['recipientConsent'] == true;
               final active = data['status'] == 'active';
+              final cancelled = data['status'] == 'cancelled';
+              final rejected = data['status'] == 'rejected' ||
+                  data['recipientRejected'] == true;
+              final paymentVerified = paymentStatus == 'verified';
 
               return Card(
                 margin: const EdgeInsets.only(top: 10),
@@ -119,19 +177,41 @@ class DirectContactAdminSection extends StatelessWidget {
                       const Divider(),
                       Text('আবেদনের অবস্থা: ${data['status'] ?? 'তথ্য নেই'}'),
                       if (active)
-                        const Text('সরাসরি যোগাযোগ চালু আছে।',
+                        const Text('অনুরোধ অনুমোদিত; সরাসরি যোগাযোগ চালু আছে।',
                             style: TextStyle(color: Colors.green, fontWeight: FontWeight.bold))
-                      else if (consent && paymentStatus == 'verified')
-                        SizedBox(
-                          width: double.infinity,
-                          child: FilledButton.icon(
-                            onPressed: () => _activate(context, doc.id),
-                            icon: const Icon(Icons.lock_open),
-                            label: const Text('সরাসরি যোগাযোগ চালু করুন'),
-                          ),
+                      else if (cancelled)
+                        Text(
+                          'অনুরোধ বাতিল হয়েছে। কারণ: ${data['adminCancelReason'] ?? 'উল্লেখ নেই'}',
+                          style: const TextStyle(color: Colors.red),
+                        )
+                      else if (rejected)
+                        const Text('প্রাপক আবেদনটি প্রত্যাখ্যান করেছেন।',
+                            style: TextStyle(color: Colors.red))
+                      else if (paymentVerified)
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (consent)
+                              FilledButton.icon(
+                                onPressed: () => _activate(context, doc.id),
+                                icon: const Icon(Icons.check_circle),
+                                label: const Text('অনুরোধ অনুমোদন করুন'),
+                              )
+                            else
+                              const Text('প্রাপকের সম্মতির অপেক্ষায়। সম্মতি পেলে অনুমোদন করা যাবে।'),
+                            const SizedBox(height: 8),
+                            OutlinedButton.icon(
+                              onPressed: () => _cancel(context, doc.id),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: Colors.red,
+                              ),
+                              icon: const Icon(Icons.cancel_outlined),
+                              label: const Text('অনুরোধ বাতিল করুন'),
+                            ),
+                          ],
                         )
                       else
-                        const Text('আবেদনকারীর পেমেন্ট যাচাই ও প্রাপকের সম্মতি সম্পন্ন হলে চালু করা যাবে।'),
+                        const Text('পেমেন্ট যাচাই সম্পন্ন হলে অনুমোদন ও বাতিলের অপশন আসবে।'),
                     ],
                   ),
                 ),
