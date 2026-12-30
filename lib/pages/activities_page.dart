@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'support_chat_page.dart';
 import 'feedback_page.dart';
-import 'template_crop_icon.dart';
 
 const Color _green = Color(0xFF087B56);
 
@@ -13,10 +12,10 @@ class ActivitiesSection extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final activities = <Widget>[
-          _activity(context, const Rect.fromLTWH(82, 1248, 92, 60), 'ইসলামিক\nপরামর্শ', const _InfoPage(kind: 0), compact: true),
-          _activity(context, const Rect.fromLTWH(282, 1247, 108, 61), 'সচেতনতামূলক\nবার্তা', const _InfoPage(kind: 1), compact: true),
-          _activity(context, const Rect.fromLTWH(510, 1243, 94, 67), 'সহায়তা\nকেন্দ্র', null, compact: true),
-          _activity(context, const Rect.fromLTWH(698, 1245, 92, 62), 'নিয়ম ও\nশর্তাবলী', const _InfoPage(kind: 2), compact: true),
+          _activity(context, Icons.menu_book_rounded, 'ইসলামিক\nপরামর্শ', const _InfoPage(kind: 0), compact: true),
+          _activity(context, Icons.campaign_rounded, 'সচেতনতামূলক\nবার্তা', const _InfoPage(kind: 1), compact: true),
+          _activity(context, Icons.support_agent_rounded, 'সহায়তা\nকেন্দ্র', null, compact: true),
+          _activity(context, Icons.rule_rounded, 'নিয়ম ও\nশর্তাবলী', const _InfoPage(kind: 2), compact: true),
         ];
 
         if (constraints.maxWidth < 440) {
@@ -42,13 +41,13 @@ class ActivitiesSection extends StatelessWidget {
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: _activity(context, const Rect.fromLTWH(82, 1248, 92, 60), 'ইসলামিক\nপরামর্শ', const _InfoPage(kind: 0))),
+            Expanded(child: _activity(context, Icons.menu_book_rounded, 'ইসলামিক\nপরামর্শ', const _InfoPage(kind: 0))),
             _divider(),
-            Expanded(child: _activity(context, const Rect.fromLTWH(282, 1247, 108, 61), 'সচেতনতামূলক\nবার্তা', const _InfoPage(kind: 1))),
+            Expanded(child: _activity(context, Icons.campaign_rounded, 'সচেতনতামূলক\nবার্তা', const _InfoPage(kind: 1))),
             _divider(),
-            Expanded(child: _activity(context, const Rect.fromLTWH(510, 1243, 94, 67), 'সহায়তা\nকেন্দ্র', null)),
+            Expanded(child: _activity(context, Icons.support_agent_rounded, 'সহায়তা\nকেন্দ্র', null)),
             _divider(),
-            Expanded(child: _activity(context, const Rect.fromLTWH(698, 1245, 92, 62), 'নিয়ম ও\nশর্তাবলী', const _InfoPage(kind: 2))),
+            Expanded(child: _activity(context, Icons.rule_rounded, 'নিয়ম ও\nশর্তাবলী', const _InfoPage(kind: 2))),
           ],
         );
       },
@@ -64,7 +63,7 @@ class ActivitiesSection extends StatelessWidget {
 
   Widget _activity(
     BuildContext context,
-    Rect sourceRect,
+    IconData icon,
     String title,
     Widget? page, {
     bool compact = false,
@@ -138,10 +137,15 @@ class ActivitiesSection extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              SizedBox(
-                width: compact ? 34 : 42,
-                height: compact ? 34 : 42,
-                child: TemplateCropIcon(sourceRect: sourceRect),
+              Container(
+                width: compact ? 36 : 44,
+                height: compact ? 36 : 44,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE2F4E9),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                alignment: Alignment.center,
+                child: Icon(icon, color: _green, size: compact ? 24 : 29),
               ),
               SizedBox(height: compact ? 4 : 7),
               Text(
