@@ -98,7 +98,15 @@ class DirectContactService {
     final user = _auth.currentUser;
     if (user == null) throw Exception('প্রথমে লগইন করুন।');
     final cleanTrx = trxId.trim().toUpperCase();
-    if (!RegExp(r'^(?=.*[A-Z])(?=.*[0-9])[A-Z0-9]{8,20}
+    final expectedLength = method == 'বিকাশ' || method == 'bKash' ? 10
+        : method == 'নগদ' || method == 'Nagad' ? 8 : 0;
+    if (expectedLength == 0 ||
+        cleanTrx.length != expectedLength ||
+        !RegExp(r'^[A-Z0-9]+$').hasMatch(cleanTrx)) {
+      throw Exception('সঠিক TrxID দিন: ' +
+          (expectedLength == 10 ? 'বিকাশের ১০ অক্ষর' :
+           expectedLength == 8 ? 'নগদের ৮ অক্ষর' : 'পেমেন্ট মাধ্যম'));
+    }
     final ref = _requests.doc(requestId);
     final doc = await ref.get();
     if (!doc.exists) throw Exception('সরাসরি যোগাযোগের আবেদন পাওয়া যায়নি।');
