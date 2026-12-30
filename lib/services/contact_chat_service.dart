@@ -95,7 +95,15 @@ class ContactChatService {
       'status': 'active',
       'updatedAt': FieldValue.serverTimestamp(),
       'createdAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
+    });
+
+    if (request.reference.parent.id == 'direct_contact_requests') {
+      await request.reference.update({
+        'mediationChatId': chatId,
+        'mediationStartedAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    }
 
     return chatId;
   }
