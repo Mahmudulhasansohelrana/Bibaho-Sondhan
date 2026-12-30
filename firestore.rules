@@ -10,6 +10,15 @@ service cloud.firestore {
     function validPaymentMethod(value) {
       return value in ['বিকাশ', 'নগদ', 'bKash', 'Nagad'];
     }
+    function validPaymentTrx(method, trx) {
+      return trx is string
+        && ((method in ['বিকাশ', 'bKash']
+            && trx.size() == 10
+            && trx.matches('^[A-Z0-9]{10}$'))
+          || (method in ['নগদ', 'Nagad']
+            && trx.size() == 8
+            && trx.matches('^[A-Z0-9]{8}$')));
+    }
     function requestPath(requestId) {
       return /databases/$(database)/documents/contact_requests/$(requestId);
     }
@@ -116,12 +125,10 @@ service cloud.firestore {
           && resource.data.paymentStatus != 'verified'
           && request.resource.data.paymentStatus == 'payment_submitted'
           && request.resource.data.paymentMethod in ['বিকাশ','নগদ','bKash','Nagad']
-          && request.resource.data.paymentTrxId is string
-          && request.resource.data.paymentTrxId.size() >= 8
-          && request.resource.data.paymentTrxId.size() <= 20
-          && request.resource.data.paymentTrxId.matches('^[A-Za-z0-9]+')
-          && request.resource.data.paymentTrxId.matches('.*[A-Za-z].*')
-          && request.resource.data.paymentTrxId.matches('.*[0-9].*')
+          && validPaymentTrx(
+            request.resource.data.paymentMethod,
+            request.resource.data.paymentTrxId
+          )
           && request.resource.data.updatedAt == request.time
           && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['paymentStatus','paymentMethod','paymentTrxId','paymentSubmittedAt','status','updatedAt']))
@@ -185,12 +192,10 @@ service cloud.firestore {
           && resource.data.paymentStatus != 'verified'
           && request.resource.data.paymentStatus == 'payment_submitted'
           && validPaymentMethod(request.resource.data.paymentMethod)
-          && request.resource.data.paymentTrxId is string
-          && request.resource.data.paymentTrxId.size() >= 8
-          && request.resource.data.paymentTrxId.size() <= 20
-          && request.resource.data.paymentTrxId.matches('^[A-Za-z0-9]+')
-          && request.resource.data.paymentTrxId.matches('.*[A-Za-z].*')
-          && request.resource.data.paymentTrxId.matches('.*[0-9].*')
+          && validPaymentTrx(
+            request.resource.data.paymentMethod,
+            request.resource.data.paymentTrxId
+          )
           && request.resource.data.updatedAt == request.time
           && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['paymentStatus','paymentMethod','paymentTrxId','paymentSubmittedAt','status','updatedAt']))
