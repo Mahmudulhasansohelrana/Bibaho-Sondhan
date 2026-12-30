@@ -117,7 +117,962 @@ service cloud.firestore {
           && request.resource.data.paymentStatus == 'payment_submitted'
           && request.resource.data.paymentMethod in ['বিকাশ','নগদ','bKash','Nagad']
           && request.resource.data.paymentTrxId is string
+          && request.resource.data.paymentTrxId.matches('^[A-Za-z0-9]{8,20}
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['paymentStatus','paymentMethod','paymentTrxId','paymentSubmittedAt','status','updatedAt']))
+        || (resource.data.targetUid == request.auth.uid
+          && resource.data.status != 'active'
+          && request.resource.data.recipientConsent == true
+          && request.resource.data.recipientRejected == false
+          && request.resource.data.recipientConsentAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['recipientConsent','recipientRejected','recipientConsentAt','updatedAt']))
+        || (resource.data.targetUid == request.auth.uid
+          && resource.data.status != 'active'
+          && request.resource.data.recipientConsent == false
+          && request.resource.data.recipientRejected == true
+          && request.resource.data.recipientRejectedAt == request.time
+          && request.resource.data.status == 'rejected'
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['recipientConsent','recipientRejected','recipientRejectedAt','status','updatedAt']))
+        || (admin()
+          && request.resource.data.paymentStatus == 'verified'
+          && request.resource.data.requesterPaymentVerifiedAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['paymentStatus','requesterPaymentVerifiedAt','updatedAt','status']))
+        || (resource.data.requesterUid == request.auth.uid
+          && request.resource.data.status == 'cancelled'
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status','updatedAt']))
+      );
+      allow delete: if admin();
+    }
+
+    match /direct_contact_requests/{requestId} {
+      allow read: if signedIn() && (admin()
+        || resource.data.requesterUid == request.auth.uid
+        || resource.data.targetUid == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.requesterUid == request.auth.uid
+        && request.resource.data.targetUid is string
+        && request.resource.data.targetUid != request.auth.uid
+        && request.resource.data.paymentStatus in ['pending','verified']
+        && request.resource.data.paymentTrxId == null
+        && request.resource.data.recipientConsent == false
+        && request.resource.data.recipientRejected == false
+        && request.resource.data.status in ['awaiting_payment','awaiting_consent']
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && exists(/databases/$(database)/documents/biodata/$(request.auth.uid))
+        && exists(/databases/$(database)/documents/biodata/$(request.resource.data.targetUid))
+        && get(/databases/$(database)/documents/biodata/$(request.auth.uid)).data.age >= 18
+        && get(/databases/$(database)/documents/biodata/$(request.resource.data.targetUid)).data.age >= 18
+        && get(/databases/$(database)/documents/biodata/$(request.resource.data.targetUid)).data.status == 'approved'
+        && request.resource.data.requesterProfession == get(/databases/$(database)/documents/biodata/$(request.auth.uid)).data.profession
+        && request.resource.data.targetProfession == get(/databases/$(database)/documents/biodata/$(request.resource.data.targetUid)).data.profession
+        && notBlocked(request.auth.uid, request.resource.data.targetUid);
+      allow update: if signedIn() && (
+        (resource.data.requesterUid == request.auth.uid
+          && resource.data.paymentStatus != 'verified'
+          && request.resource.data.paymentStatus == 'payment_submitted'
+          && validPaymentMethod(request.resource.data.paymentMethod)
+          && request.resource.data.paymentTrxId is string
+          && request.resource.data.paymentTrxId.matches('^[A-Za-z0-9]{8,20}
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['paymentStatus','paymentMethod','paymentTrxId','paymentSubmittedAt','status','updatedAt']))
+        || (resource.data.targetUid == request.auth.uid
+          && resource.data.status != 'active'
+          && request.resource.data.recipientConsent is bool
+          && request.resource.data.recipientRejected == !request.resource.data.recipientConsent
+          && request.resource.data.recipientConsentAt == (request.resource.data.recipientConsent ? request.time : null)
+          && request.resource.data.recipientRejectedAt == (request.resource.data.recipientConsent ? null : request.time)
+          && request.resource.data.status == (request.resource.data.recipientConsent
+            ? (resource.data.paymentStatus == 'verified' ? 'ready_to_activate' : 'awaiting_payment')
+            : 'rejected')
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['recipientConsent','recipientRejected','recipientConsentAt','recipientRejectedAt','status','updatedAt']))
+        || (admin()
+          && request.resource.data.paymentStatus == 'verified'
+          && request.resource.data.paymentVerifiedAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['paymentStatus','paymentVerifiedAt','status','updatedAt']))
+        || (admin()
+          && resource.data.paymentStatus == 'verified'
+          && resource.data.recipientConsent == true
+          && request.resource.data.mediationChatId == requestId
+          && request.resource.data.mediationStartedAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['mediationChatId','mediationStartedAt','updatedAt']))
+        || (admin()
+          && request.resource.data.status == 'active'
+          && request.resource.data.directChatId == requestId
+          && request.resource.data.activatedAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && resource.data.status != 'cancelled'
+          && resource.data.status != 'rejected'
+          && resource.data.status != 'active'
+          && resource.data.paymentStatus == 'verified'
+          && resource.data.recipientConsent == true
+          && resource.data.recipientRejected != true
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status','directChatId','activatedAt','updatedAt']))
+        || (admin()
+          && resource.data.status != 'active'
+          && resource.data.status != 'cancelled'
+          && resource.data.paymentStatus == 'verified'
+          && request.resource.data.status == 'cancelled'
+          && request.resource.data.adminCancelReason is string
+          && request.resource.data.adminCancelReason.size() >= 3
+          && request.resource.data.adminCancelReason.size() <= 300
+          && request.resource.data.adminCancelledAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status','adminCancelReason','adminCancelledAt','updatedAt']))
+      );
+      allow delete: if admin();
+    }
+
+    match /direct_chats/{chatId} {
+      allow get, list: if signedIn() && (
+        resource.data.requesterUid == request.auth.uid
+        || resource.data.targetUid == request.auth.uid);
+      allow create: if admin()
+        && request.resource.data.status == 'active'
+        && request.resource.data.adminCanReadMessages == false
+        && request.resource.data.requesterUid is string
+        && request.resource.data.targetUid is string
+        && request.resource.data.requesterUid != request.resource.data.targetUid
+        && request.resource.data.directContactRequestId == chatId
+        && directRequestReady(chatId)
+        && request.resource.data.participants.size() == 2
+        && request.resource.data.participants.hasAll([
+          request.resource.data.requesterUid, request.resource.data.targetUid
+        ]);
+      allow update: if signedIn() && (
+        (request.auth.uid in resource.data.participants
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['lastSenderUid','updatedAt'])
+          && request.resource.data.lastSenderUid == request.auth.uid
+          && request.resource.data.updatedAt == request.time)
+        || (request.auth.uid in resource.data.participants
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deletedFor','updatedAt'])
+          && request.resource.data.deletedFor[request.auth.uid] == request.time
+          && request.resource.data.updatedAt == request.time)
+      );
+      allow delete: if admin();
+
+      match /messages/{messageId} {
+        function chatDoc() {
+          return get(/databases/$(database)/documents/direct_chats/$(chatId)).data;
+        }
+        allow read: if signedIn()
+          && request.auth.uid in chatDoc().participants
+          && chatDoc().status == 'active'
+          && notBlocked(chatDoc().requesterUid, chatDoc().targetUid);
+        allow create: if signedIn()
+          && request.auth.uid in chatDoc().participants
+          && notBlocked(chatDoc().requesterUid, chatDoc().targetUid)
+          && request.auth.uid != 'EHNdVKDFHIWyTvMgZ1AGAzz5OAn2'
+          && chatDoc().status == 'active'
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.type in ['text','image']
+          && request.resource.data.createdAt == request.time
+          && ((request.resource.data.type == 'text'
+                && request.resource.data.text is string
+                && request.resource.data.text.size() > 0
+                && request.resource.data.text.size() <= 2000
+                && request.resource.data.keys().hasOnly(['senderUid','type','text','createdAt']))
+            || (request.resource.data.type == 'image'
+                && request.resource.data.storagePath is string
+                && request.resource.data.imageName is string
+                && request.resource.data.keys().hasOnly(['senderUid','type','storagePath','imageName','createdAt'])));
+        allow update, delete: if false;
+      }
+    }
+
+    match /mediation_chats/{chatId} {
+      allow read: if signedIn() && (
+        admin() || request.auth.uid in resource.data.participants);
+      allow create: if admin()
+        && request.resource.data.type == 'mediation'
+        && request.resource.data.status == 'active'
+        && request.resource.data.contactRequestId == chatId
+        && mediationRequestReady(chatId)
+        && request.resource.data.adminUid == request.auth.uid
+        && request.resource.data.participants.size() == 3
+        && request.resource.data.participants.hasAll([
+          request.resource.data.requesterUid,
+          request.resource.data.targetUid,
+          request.auth.uid
+        ]);
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.participants
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['lastMessage','lastSenderUid','updatedAt'])
+        && request.resource.data.lastSenderUid == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if admin();
+
+      match /messages/{messageId} {
+        function chatDoc() {
+          return get(/databases/$(database)/documents/mediation_chats/$(chatId)).data;
+        }
+        allow read: if signedIn()
+          && request.auth.uid in chatDoc().participants
+          && chatDoc().status == 'active';
+        allow create: if signedIn()
+          && request.auth.uid in chatDoc().participants
+          && chatDoc().status == 'active'
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.type in ['text','image']
+          && request.resource.data.createdAt == request.time
+          && ((request.resource.data.type == 'text'
+                && request.resource.data.text is string
+                && request.resource.data.text.size() > 0
+                && request.resource.data.text.size() <= 2000
+                && request.resource.data.keys().hasOnly(['senderUid','type','text','createdAt']))
+            || (request.resource.data.type == 'image'
+                && request.resource.data.storagePath is string
+                && request.resource.data.imageName is string
+                && request.resource.data.keys().hasOnly(['senderUid','type','storagePath','imageName','createdAt'])));
+        allow update, delete: if false;
+      }
+    }
+
+    match /settings/{settingId} {
+      allow read: if signedIn();
+      allow create: if admin() && (
+        (settingId == 'contact_fees'
+          && request.resource.data.keys().hasOnly(['fees','contactFees','consentFees','directContactFees','directContactFee','updatedAt'])
+          && request.resource.data.updatedAt == request.time)
+        || (settingId == 'homepage_template'
+          && request.resource.data.keys().hasOnly(['imageUrl','updatedAt','updatedBy'])
+          && request.resource.data.imageUrl is string
+          && request.resource.data.imageUrl.matches('https://.*')
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.updatedBy == request.auth.uid)
+      );
+      allow update: if admin() && (
+        (settingId == 'contact_fees'
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['fees','contactFees','consentFees','directContactFees','directContactFee','updatedAt'])
+          && request.resource.data.updatedAt == request.time)
+        || (settingId == 'homepage_template'
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['imageUrl','updatedAt','updatedBy'])
+          && request.resource.data.imageUrl is string
+          && request.resource.data.imageUrl.matches('https://.*')
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.updatedBy == request.auth.uid)
+      );
+    }
+
+    match /users/{uid}/blocked/{targetUid} {
+      allow read: if owner(uid) || admin();
+      allow create: if owner(uid)
+        && request.resource.data.blockedUid == targetUid
+        && request.resource.data.source == 'direct_chat'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.keys().hasOnly(['blockedUid','source','createdAt']);
+      allow delete: if owner(uid) || admin();
+      allow update: if false;
+    }
+
+    match /account_deletion_requests/{requestId} {
+      allow read: if admin() || (signedIn() && resource.data.userId == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+      allow update: if admin();
+      allow delete: if admin();
+    }
+
+    match /support_chats/{chatUid} {
+      allow read: if admin() || owner(chatUid);
+      allow create: if owner(chatUid)
+        && request.resource.data.userId == chatUid;
+      allow update: if admin() || (owner(chatUid)
+        && request.resource.data.userId == chatUid
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['userId','userName','lastMessage','lastSenderUid','lastSenderRole','updatedAt']));
+      allow delete: if admin();
+
+      match /messages/{messageId} {
+        allow read: if admin() || owner(chatUid);
+        allow create: if (admin() || owner(chatUid))
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.senderRole == (admin() ? 'admin' : 'user')
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 2000
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+
+    match /feedback/{feedbackId} {
+      allow read: if admin() || (signedIn() && resource.data.userId == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.category in ['সমস্যা','পরামর্শ','অভিযোগ','অন্যান্য']
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 3
+        && request.resource.data.message.size() <= 2000
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+      allow update: if admin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['adminReply','status','updatedAt'])
+        && request.resource.data.status in ['pending','reviewing','answered','closed'];
+      allow delete: if admin();
+    }
+
+    match /reports/{reportId} {
+      allow read: if admin() || (signedIn() && resource.data.reporterUid == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if admin();
+    }
+
+    match /{path=**}/items/{itemId} {
+      allow read, delete: if admin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+})
+          && request.resource.data.paymentTrxId.matches('.*[A-Za-z].*')
+          && request.resource.data.paymentTrxId.matches('.*[0-9].*')
+          && request.resource.data.paymentSubmittedAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['paymentStatus','paymentMethod','paymentTrxId','paymentSubmittedAt','status','updatedAt']))
+        || (resource.data.targetUid == request.auth.uid
+          && resource.data.status != 'active'
+          && request.resource.data.recipientConsent == true
+          && request.resource.data.recipientRejected == false
+          && request.resource.data.recipientConsentAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['recipientConsent','recipientRejected','recipientConsentAt','updatedAt']))
+        || (resource.data.targetUid == request.auth.uid
+          && resource.data.status != 'active'
+          && request.resource.data.recipientConsent == false
+          && request.resource.data.recipientRejected == true
+          && request.resource.data.recipientRejectedAt == request.time
+          && request.resource.data.status == 'rejected'
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['recipientConsent','recipientRejected','recipientRejectedAt','status','updatedAt']))
+        || (admin()
+          && request.resource.data.paymentStatus == 'verified'
+          && request.resource.data.requesterPaymentVerifiedAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['paymentStatus','requesterPaymentVerifiedAt','updatedAt','status']))
+        || (resource.data.requesterUid == request.auth.uid
+          && request.resource.data.status == 'cancelled'
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status','updatedAt']))
+      );
+      allow delete: if admin();
+    }
+
+    match /direct_contact_requests/{requestId} {
+      allow read: if signedIn() && (admin()
+        || resource.data.requesterUid == request.auth.uid
+        || resource.data.targetUid == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.requesterUid == request.auth.uid
+        && request.resource.data.targetUid is string
+        && request.resource.data.targetUid != request.auth.uid
+        && request.resource.data.paymentStatus in ['pending','verified']
+        && request.resource.data.paymentTrxId == null
+        && request.resource.data.recipientConsent == false
+        && request.resource.data.recipientRejected == false
+        && request.resource.data.status in ['awaiting_payment','awaiting_consent']
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && exists(/databases/$(database)/documents/biodata/$(request.auth.uid))
+        && exists(/databases/$(database)/documents/biodata/$(request.resource.data.targetUid))
+        && get(/databases/$(database)/documents/biodata/$(request.auth.uid)).data.age >= 18
+        && get(/databases/$(database)/documents/biodata/$(request.resource.data.targetUid)).data.age >= 18
+        && get(/databases/$(database)/documents/biodata/$(request.resource.data.targetUid)).data.status == 'approved'
+        && request.resource.data.requesterProfession == get(/databases/$(database)/documents/biodata/$(request.auth.uid)).data.profession
+        && request.resource.data.targetProfession == get(/databases/$(database)/documents/biodata/$(request.resource.data.targetUid)).data.profession
+        && notBlocked(request.auth.uid, request.resource.data.targetUid);
+      allow update: if signedIn() && (
+        (resource.data.requesterUid == request.auth.uid
+          && resource.data.paymentStatus != 'verified'
+          && request.resource.data.paymentStatus == 'payment_submitted'
+          && validPaymentMethod(request.resource.data.paymentMethod)
+          && request.resource.data.paymentTrxId is string
           && request.resource.data.paymentTrxId.size() > 0
+          && request.resource.data.paymentSubmittedAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['paymentStatus','paymentMethod','paymentTrxId','paymentSubmittedAt','status','updatedAt']))
+        || (resource.data.targetUid == request.auth.uid
+          && resource.data.status != 'active'
+          && request.resource.data.recipientConsent is bool
+          && request.resource.data.recipientRejected == !request.resource.data.recipientConsent
+          && request.resource.data.recipientConsentAt == (request.resource.data.recipientConsent ? request.time : null)
+          && request.resource.data.recipientRejectedAt == (request.resource.data.recipientConsent ? null : request.time)
+          && request.resource.data.status == (request.resource.data.recipientConsent
+            ? (resource.data.paymentStatus == 'verified' ? 'ready_to_activate' : 'awaiting_payment')
+            : 'rejected')
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['recipientConsent','recipientRejected','recipientConsentAt','recipientRejectedAt','status','updatedAt']))
+        || (admin()
+          && request.resource.data.paymentStatus == 'verified'
+          && request.resource.data.paymentVerifiedAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['paymentStatus','paymentVerifiedAt','status','updatedAt']))
+        || (admin()
+          && resource.data.paymentStatus == 'verified'
+          && resource.data.recipientConsent == true
+          && request.resource.data.mediationChatId == requestId
+          && request.resource.data.mediationStartedAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['mediationChatId','mediationStartedAt','updatedAt']))
+        || (admin()
+          && request.resource.data.status == 'active'
+          && request.resource.data.directChatId == requestId
+          && request.resource.data.activatedAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && resource.data.status != 'cancelled'
+          && resource.data.status != 'rejected'
+          && resource.data.status != 'active'
+          && resource.data.paymentStatus == 'verified'
+          && resource.data.recipientConsent == true
+          && resource.data.recipientRejected != true
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status','directChatId','activatedAt','updatedAt']))
+        || (admin()
+          && resource.data.status != 'active'
+          && resource.data.status != 'cancelled'
+          && resource.data.paymentStatus == 'verified'
+          && request.resource.data.status == 'cancelled'
+          && request.resource.data.adminCancelReason is string
+          && request.resource.data.adminCancelReason.size() >= 3
+          && request.resource.data.adminCancelReason.size() <= 300
+          && request.resource.data.adminCancelledAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status','adminCancelReason','adminCancelledAt','updatedAt']))
+      );
+      allow delete: if admin();
+    }
+
+    match /direct_chats/{chatId} {
+      allow get, list: if signedIn() && (
+        resource.data.requesterUid == request.auth.uid
+        || resource.data.targetUid == request.auth.uid);
+      allow create: if admin()
+        && request.resource.data.status == 'active'
+        && request.resource.data.adminCanReadMessages == false
+        && request.resource.data.requesterUid is string
+        && request.resource.data.targetUid is string
+        && request.resource.data.requesterUid != request.resource.data.targetUid
+        && request.resource.data.directContactRequestId == chatId
+        && directRequestReady(chatId)
+        && request.resource.data.participants.size() == 2
+        && request.resource.data.participants.hasAll([
+          request.resource.data.requesterUid, request.resource.data.targetUid
+        ]);
+      allow update: if signedIn() && (
+        (request.auth.uid in resource.data.participants
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['lastSenderUid','updatedAt'])
+          && request.resource.data.lastSenderUid == request.auth.uid
+          && request.resource.data.updatedAt == request.time)
+        || (request.auth.uid in resource.data.participants
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deletedFor','updatedAt'])
+          && request.resource.data.deletedFor[request.auth.uid] == request.time
+          && request.resource.data.updatedAt == request.time)
+      );
+      allow delete: if admin();
+
+      match /messages/{messageId} {
+        function chatDoc() {
+          return get(/databases/$(database)/documents/direct_chats/$(chatId)).data;
+        }
+        allow read: if signedIn()
+          && request.auth.uid in chatDoc().participants
+          && chatDoc().status == 'active'
+          && notBlocked(chatDoc().requesterUid, chatDoc().targetUid);
+        allow create: if signedIn()
+          && request.auth.uid in chatDoc().participants
+          && notBlocked(chatDoc().requesterUid, chatDoc().targetUid)
+          && request.auth.uid != 'EHNdVKDFHIWyTvMgZ1AGAzz5OAn2'
+          && chatDoc().status == 'active'
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.type in ['text','image']
+          && request.resource.data.createdAt == request.time
+          && ((request.resource.data.type == 'text'
+                && request.resource.data.text is string
+                && request.resource.data.text.size() > 0
+                && request.resource.data.text.size() <= 2000
+                && request.resource.data.keys().hasOnly(['senderUid','type','text','createdAt']))
+            || (request.resource.data.type == 'image'
+                && request.resource.data.storagePath is string
+                && request.resource.data.imageName is string
+                && request.resource.data.keys().hasOnly(['senderUid','type','storagePath','imageName','createdAt'])));
+        allow update, delete: if false;
+      }
+    }
+
+    match /mediation_chats/{chatId} {
+      allow read: if signedIn() && (
+        admin() || request.auth.uid in resource.data.participants);
+      allow create: if admin()
+        && request.resource.data.type == 'mediation'
+        && request.resource.data.status == 'active'
+        && request.resource.data.contactRequestId == chatId
+        && mediationRequestReady(chatId)
+        && request.resource.data.adminUid == request.auth.uid
+        && request.resource.data.participants.size() == 3
+        && request.resource.data.participants.hasAll([
+          request.resource.data.requesterUid,
+          request.resource.data.targetUid,
+          request.auth.uid
+        ]);
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.participants
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['lastMessage','lastSenderUid','updatedAt'])
+        && request.resource.data.lastSenderUid == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if admin();
+
+      match /messages/{messageId} {
+        function chatDoc() {
+          return get(/databases/$(database)/documents/mediation_chats/$(chatId)).data;
+        }
+        allow read: if signedIn()
+          && request.auth.uid in chatDoc().participants
+          && chatDoc().status == 'active';
+        allow create: if signedIn()
+          && request.auth.uid in chatDoc().participants
+          && chatDoc().status == 'active'
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.type in ['text','image']
+          && request.resource.data.createdAt == request.time
+          && ((request.resource.data.type == 'text'
+                && request.resource.data.text is string
+                && request.resource.data.text.size() > 0
+                && request.resource.data.text.size() <= 2000
+                && request.resource.data.keys().hasOnly(['senderUid','type','text','createdAt']))
+            || (request.resource.data.type == 'image'
+                && request.resource.data.storagePath is string
+                && request.resource.data.imageName is string
+                && request.resource.data.keys().hasOnly(['senderUid','type','storagePath','imageName','createdAt'])));
+        allow update, delete: if false;
+      }
+    }
+
+    match /settings/{settingId} {
+      allow read: if signedIn();
+      allow create: if admin() && (
+        (settingId == 'contact_fees'
+          && request.resource.data.keys().hasOnly(['fees','contactFees','consentFees','directContactFees','directContactFee','updatedAt'])
+          && request.resource.data.updatedAt == request.time)
+        || (settingId == 'homepage_template'
+          && request.resource.data.keys().hasOnly(['imageUrl','updatedAt','updatedBy'])
+          && request.resource.data.imageUrl is string
+          && request.resource.data.imageUrl.matches('https://.*')
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.updatedBy == request.auth.uid)
+      );
+      allow update: if admin() && (
+        (settingId == 'contact_fees'
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['fees','contactFees','consentFees','directContactFees','directContactFee','updatedAt'])
+          && request.resource.data.updatedAt == request.time)
+        || (settingId == 'homepage_template'
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['imageUrl','updatedAt','updatedBy'])
+          && request.resource.data.imageUrl is string
+          && request.resource.data.imageUrl.matches('https://.*')
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.updatedBy == request.auth.uid)
+      );
+    }
+
+    match /users/{uid}/blocked/{targetUid} {
+      allow read: if owner(uid) || admin();
+      allow create: if owner(uid)
+        && request.resource.data.blockedUid == targetUid
+        && request.resource.data.source == 'direct_chat'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.keys().hasOnly(['blockedUid','source','createdAt']);
+      allow delete: if owner(uid) || admin();
+      allow update: if false;
+    }
+
+    match /account_deletion_requests/{requestId} {
+      allow read: if admin() || (signedIn() && resource.data.userId == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+      allow update: if admin();
+      allow delete: if admin();
+    }
+
+    match /support_chats/{chatUid} {
+      allow read: if admin() || owner(chatUid);
+      allow create: if owner(chatUid)
+        && request.resource.data.userId == chatUid;
+      allow update: if admin() || (owner(chatUid)
+        && request.resource.data.userId == chatUid
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['userId','userName','lastMessage','lastSenderUid','lastSenderRole','updatedAt']));
+      allow delete: if admin();
+
+      match /messages/{messageId} {
+        allow read: if admin() || owner(chatUid);
+        allow create: if (admin() || owner(chatUid))
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.senderRole == (admin() ? 'admin' : 'user')
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 2000
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+
+    match /feedback/{feedbackId} {
+      allow read: if admin() || (signedIn() && resource.data.userId == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.category in ['সমস্যা','পরামর্শ','অভিযোগ','অন্যান্য']
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 3
+        && request.resource.data.message.size() <= 2000
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+      allow update: if admin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['adminReply','status','updatedAt'])
+        && request.resource.data.status in ['pending','reviewing','answered','closed'];
+      allow delete: if admin();
+    }
+
+    match /reports/{reportId} {
+      allow read: if admin() || (signedIn() && resource.data.reporterUid == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if admin();
+    }
+
+    match /{path=**}/items/{itemId} {
+      allow read, delete: if admin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+})
+          && request.resource.data.paymentTrxId.matches('.*[A-Za-z].*')
+          && request.resource.data.paymentTrxId.matches('.*[0-9].*')
+          && request.resource.data.paymentSubmittedAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['paymentStatus','paymentMethod','paymentTrxId','paymentSubmittedAt','status','updatedAt']))
+        || (resource.data.targetUid == request.auth.uid
+          && resource.data.status != 'active'
+          && request.resource.data.recipientConsent is bool
+          && request.resource.data.recipientRejected == !request.resource.data.recipientConsent
+          && request.resource.data.recipientConsentAt == (request.resource.data.recipientConsent ? request.time : null)
+          && request.resource.data.recipientRejectedAt == (request.resource.data.recipientConsent ? null : request.time)
+          && request.resource.data.status == (request.resource.data.recipientConsent
+            ? (resource.data.paymentStatus == 'verified' ? 'ready_to_activate' : 'awaiting_payment')
+            : 'rejected')
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['recipientConsent','recipientRejected','recipientConsentAt','recipientRejectedAt','status','updatedAt']))
+        || (admin()
+          && request.resource.data.paymentStatus == 'verified'
+          && request.resource.data.paymentVerifiedAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['paymentStatus','paymentVerifiedAt','status','updatedAt']))
+        || (admin()
+          && resource.data.paymentStatus == 'verified'
+          && resource.data.recipientConsent == true
+          && request.resource.data.mediationChatId == requestId
+          && request.resource.data.mediationStartedAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['mediationChatId','mediationStartedAt','updatedAt']))
+        || (admin()
+          && request.resource.data.status == 'active'
+          && request.resource.data.directChatId == requestId
+          && request.resource.data.activatedAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && resource.data.status != 'cancelled'
+          && resource.data.status != 'rejected'
+          && resource.data.status != 'active'
+          && resource.data.paymentStatus == 'verified'
+          && resource.data.recipientConsent == true
+          && resource.data.recipientRejected != true
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status','directChatId','activatedAt','updatedAt']))
+        || (admin()
+          && resource.data.status != 'active'
+          && resource.data.status != 'cancelled'
+          && resource.data.paymentStatus == 'verified'
+          && request.resource.data.status == 'cancelled'
+          && request.resource.data.adminCancelReason is string
+          && request.resource.data.adminCancelReason.size() >= 3
+          && request.resource.data.adminCancelReason.size() <= 300
+          && request.resource.data.adminCancelledAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status','adminCancelReason','adminCancelledAt','updatedAt']))
+      );
+      allow delete: if admin();
+    }
+
+    match /direct_chats/{chatId} {
+      allow get, list: if signedIn() && (
+        resource.data.requesterUid == request.auth.uid
+        || resource.data.targetUid == request.auth.uid);
+      allow create: if admin()
+        && request.resource.data.status == 'active'
+        && request.resource.data.adminCanReadMessages == false
+        && request.resource.data.requesterUid is string
+        && request.resource.data.targetUid is string
+        && request.resource.data.requesterUid != request.resource.data.targetUid
+        && request.resource.data.directContactRequestId == chatId
+        && directRequestReady(chatId)
+        && request.resource.data.participants.size() == 2
+        && request.resource.data.participants.hasAll([
+          request.resource.data.requesterUid, request.resource.data.targetUid
+        ]);
+      allow update: if signedIn() && (
+        (request.auth.uid in resource.data.participants
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['lastSenderUid','updatedAt'])
+          && request.resource.data.lastSenderUid == request.auth.uid
+          && request.resource.data.updatedAt == request.time)
+        || (request.auth.uid in resource.data.participants
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deletedFor','updatedAt'])
+          && request.resource.data.deletedFor[request.auth.uid] == request.time
+          && request.resource.data.updatedAt == request.time)
+      );
+      allow delete: if admin();
+
+      match /messages/{messageId} {
+        function chatDoc() {
+          return get(/databases/$(database)/documents/direct_chats/$(chatId)).data;
+        }
+        allow read: if signedIn()
+          && request.auth.uid in chatDoc().participants
+          && chatDoc().status == 'active'
+          && notBlocked(chatDoc().requesterUid, chatDoc().targetUid);
+        allow create: if signedIn()
+          && request.auth.uid in chatDoc().participants
+          && notBlocked(chatDoc().requesterUid, chatDoc().targetUid)
+          && request.auth.uid != 'EHNdVKDFHIWyTvMgZ1AGAzz5OAn2'
+          && chatDoc().status == 'active'
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.type in ['text','image']
+          && request.resource.data.createdAt == request.time
+          && ((request.resource.data.type == 'text'
+                && request.resource.data.text is string
+                && request.resource.data.text.size() > 0
+                && request.resource.data.text.size() <= 2000
+                && request.resource.data.keys().hasOnly(['senderUid','type','text','createdAt']))
+            || (request.resource.data.type == 'image'
+                && request.resource.data.storagePath is string
+                && request.resource.data.imageName is string
+                && request.resource.data.keys().hasOnly(['senderUid','type','storagePath','imageName','createdAt'])));
+        allow update, delete: if false;
+      }
+    }
+
+    match /mediation_chats/{chatId} {
+      allow read: if signedIn() && (
+        admin() || request.auth.uid in resource.data.participants);
+      allow create: if admin()
+        && request.resource.data.type == 'mediation'
+        && request.resource.data.status == 'active'
+        && request.resource.data.contactRequestId == chatId
+        && mediationRequestReady(chatId)
+        && request.resource.data.adminUid == request.auth.uid
+        && request.resource.data.participants.size() == 3
+        && request.resource.data.participants.hasAll([
+          request.resource.data.requesterUid,
+          request.resource.data.targetUid,
+          request.auth.uid
+        ]);
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.participants
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['lastMessage','lastSenderUid','updatedAt'])
+        && request.resource.data.lastSenderUid == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if admin();
+
+      match /messages/{messageId} {
+        function chatDoc() {
+          return get(/databases/$(database)/documents/mediation_chats/$(chatId)).data;
+        }
+        allow read: if signedIn()
+          && request.auth.uid in chatDoc().participants
+          && chatDoc().status == 'active';
+        allow create: if signedIn()
+          && request.auth.uid in chatDoc().participants
+          && chatDoc().status == 'active'
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.type in ['text','image']
+          && request.resource.data.createdAt == request.time
+          && ((request.resource.data.type == 'text'
+                && request.resource.data.text is string
+                && request.resource.data.text.size() > 0
+                && request.resource.data.text.size() <= 2000
+                && request.resource.data.keys().hasOnly(['senderUid','type','text','createdAt']))
+            || (request.resource.data.type == 'image'
+                && request.resource.data.storagePath is string
+                && request.resource.data.imageName is string
+                && request.resource.data.keys().hasOnly(['senderUid','type','storagePath','imageName','createdAt'])));
+        allow update, delete: if false;
+      }
+    }
+
+    match /settings/{settingId} {
+      allow read: if signedIn();
+      allow create: if admin() && (
+        (settingId == 'contact_fees'
+          && request.resource.data.keys().hasOnly(['fees','contactFees','consentFees','directContactFees','directContactFee','updatedAt'])
+          && request.resource.data.updatedAt == request.time)
+        || (settingId == 'homepage_template'
+          && request.resource.data.keys().hasOnly(['imageUrl','updatedAt','updatedBy'])
+          && request.resource.data.imageUrl is string
+          && request.resource.data.imageUrl.matches('https://.*')
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.updatedBy == request.auth.uid)
+      );
+      allow update: if admin() && (
+        (settingId == 'contact_fees'
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['fees','contactFees','consentFees','directContactFees','directContactFee','updatedAt'])
+          && request.resource.data.updatedAt == request.time)
+        || (settingId == 'homepage_template'
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['imageUrl','updatedAt','updatedBy'])
+          && request.resource.data.imageUrl is string
+          && request.resource.data.imageUrl.matches('https://.*')
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.updatedBy == request.auth.uid)
+      );
+    }
+
+    match /users/{uid}/blocked/{targetUid} {
+      allow read: if owner(uid) || admin();
+      allow create: if owner(uid)
+        && request.resource.data.blockedUid == targetUid
+        && request.resource.data.source == 'direct_chat'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.keys().hasOnly(['blockedUid','source','createdAt']);
+      allow delete: if owner(uid) || admin();
+      allow update: if false;
+    }
+
+    match /account_deletion_requests/{requestId} {
+      allow read: if admin() || (signedIn() && resource.data.userId == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+      allow update: if admin();
+      allow delete: if admin();
+    }
+
+    match /support_chats/{chatUid} {
+      allow read: if admin() || owner(chatUid);
+      allow create: if owner(chatUid)
+        && request.resource.data.userId == chatUid;
+      allow update: if admin() || (owner(chatUid)
+        && request.resource.data.userId == chatUid
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['userId','userName','lastMessage','lastSenderUid','lastSenderRole','updatedAt']));
+      allow delete: if admin();
+
+      match /messages/{messageId} {
+        allow read: if admin() || owner(chatUid);
+        allow create: if (admin() || owner(chatUid))
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.senderRole == (admin() ? 'admin' : 'user')
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 2000
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+
+    match /feedback/{feedbackId} {
+      allow read: if admin() || (signedIn() && resource.data.userId == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.category in ['সমস্যা','পরামর্শ','অভিযোগ','অন্যান্য']
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 3
+        && request.resource.data.message.size() <= 2000
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+      allow update: if admin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['adminReply','status','updatedAt'])
+        && request.resource.data.status in ['pending','reviewing','answered','closed'];
+      allow delete: if admin();
+    }
+
+    match /reports/{reportId} {
+      allow read: if admin() || (signedIn() && resource.data.reporterUid == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if admin();
+    }
+
+    match /{path=**}/items/{itemId} {
+      allow read, delete: if admin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+})
+          && request.resource.data.paymentTrxId.matches('.*[A-Za-z].*')
+          && request.resource.data.paymentTrxId.matches('.*[0-9].*')
           && request.resource.data.paymentSubmittedAt == request.time
           && request.resource.data.updatedAt == request.time
           && request.resource.data.diff(resource.data).affectedKeys()
