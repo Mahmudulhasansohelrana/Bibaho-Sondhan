@@ -20,14 +20,37 @@ class ActivitiesSection extends StatelessWidget {
         ];
 
         if (constraints.maxWidth < 440) {
-          return GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 7,
-            crossAxisSpacing: 7,
-            childAspectRatio: 1.75,
-            children: activities,
+          // Keep all four activities in one compact row so the Hadith
+          // section below remains visible without the activities taking
+          // excessive vertical space.
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              for (var i = 0; i < activities.length; i++) ...[
+                if (i > 0)
+                  Container(
+                    width: 1,
+                    height: 54,
+                    margin: const EdgeInsets.symmetric(horizontal: 2),
+                    color: const Color(0xFF39B96C),
+                  ),
+                Expanded(
+                  child: _activity(
+                    context,
+                    const Rect.fromLTWH(82, 1248, 92, 60),
+                    i == 0 ? 'ইসলামিক\\nপরামর্শ'
+                        : i == 1 ? 'সচেতনতামূলক\\nবার্তা'
+                        : i == 2 ? 'সহায়তা\\nকেন্দ্র'
+                        : 'নিয়ম ও\\nশর্তাবলী',
+                    i == 0 ? const _InfoPage(kind: 0)
+                        : i == 1 ? const _InfoPage(kind: 1)
+                        : i == 2 ? null
+                        : const _InfoPage(kind: 2),
+                    compact: true,
+                  ),
+                ),
+              ],
+            ],
           );
         }
 
