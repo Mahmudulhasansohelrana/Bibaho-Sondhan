@@ -31,12 +31,6 @@ class ContactRequestService {
       throw Exception('যোগাযোগের সুবিধা শুধু ১৮ বছর বা তার বেশি বয়সীদের জন্য।');
     }
 
-    final myBlock = await _db.collection('users').doc(user.uid)
-        .collection('blocked').doc(targetUid).get();
-    if (myBlock.exists) {
-      throw Exception('এই সদস্যের সঙ্গে যোগাযোগের অনুরোধ পাঠানো যাচ্ছে না।');
-    }
-
     final targetDoc = await _db.collection('biodata').doc(targetUid).get();
     if (!targetDoc.exists || targetDoc.data()?['status'] != 'approved') {
       throw Exception('অনুমোদিত বায়োডাটা পাওয়া যায়নি।');
@@ -58,7 +52,7 @@ class ContactRequestService {
     final recipientCategory = _feeCategory(targetProfession);
     final contactFee = await _feeService.getFee(recipientCategory);
 
-    // Rules-এর সঙ্গে একই deterministic document ID ব্যবহার করতে হবে।
+    // Firestore Rules-এর সঙ্গে সামঞ্জস্যপূর্ণ deterministic document ID.
     final requestId = '${targetUid}_${user.uid}';
     final requestRef = _db.collection('contact_requests').doc(requestId);
     final existing = await requestRef.get();
@@ -93,26 +87,21 @@ class ContactRequestService {
   }) async {
     final user = _auth.currentUser;
     if (user == null) throw Exception('প্রথমে লগইন করুন।');
+
+    final normalizedMethod = method == 'bKash'
+        ? 'বিকাশ'
+        : method == 'Nagad'
+            ? 'নগদ'
+            : method;
     final cleanTrx = trxId.trim().toUpperCase();
-    final normalizedMethod = method == 'bKash' ? 'বিকাশ'
-        : method == 'Nagad' ? 'নগদ' : method;
-    final expectedLength = normalizedMethod == 'বিকাশ' ? 10
-        : normalizedMethod == 'নগদ' ? 8 : 0;
+    final expectedLength = normalizedMethod == 'বিকাশ'
+        ? 10
+        : normalizedMethod == 'নগদ'
+            ? 8
+            : 0;
     if (expectedLength == 0 ||
         cleanTrx.length != expectedLength ||
-        !RegExp(r'^[A-Z0-9]+
-
-    await ref.update({
-      'paymentStatus': 'payment_submitted',
-      'paymentMethod': normalizedMethod,
-      'paymentTrxId': cleanTrx,
-      'paymentSubmittedAt': FieldValue.serverTimestamp(),
-      'status': 'payment_submitted',
-      'updatedAt': FieldValue.serverTimestamp(),
-    });
-  }
-}
-).hasMatch(cleanTrx)) {
+        !RegExp(r'^[A-Z0-9]+$').hasMatch(cleanTrx)) {
       throw Exception(expectedLength == 10
           ? 'সঠিক ১০ অক্ষরের বিকাশ TrxID দিন।'
           : expectedLength == 8
@@ -135,11 +124,11 @@ class ContactRequestService {
       throw Exception('এই পেমেন্টের তথ্য ইতোমধ্যে জমা হয়েছে।');
     }
     final fee = data['fee'] is num ? (data['fee'] as num).toInt() : 0;
-    if (fee <= 0) throw Exception('এই আবেদনে পেমেন্ট প্রয়োজন নেই।');
+    if (fee <= 0) throw Exception('এই আবেদনে পেমেন্ট প্রয়োজন নেই.');
 
     await ref.update({
       'paymentStatus': 'payment_submitted',
-      'paymentMethod': method,
+      'paymentMethod': normalizedMethod,
       'paymentTrxId': cleanTrx,
       'paymentSubmittedAt': FieldValue.serverTimestamp(),
       'status': 'payment_submitted',
