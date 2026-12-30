@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../services/direct_contact_service.dart';
 import 'contact_chat_page.dart';
+import 'contact_chat_page.dart';
 
 class DirectContactPage extends StatelessWidget {
   const DirectContactPage({super.key});
@@ -206,6 +207,25 @@ class DirectContactPage extends StatelessWidget {
                             Text('আপনার সম্মতি: ${rejected ? 'প্রত্যাখ্যান করেছেন' : consent ? 'সম্মতি দিয়েছেন' : 'অপেক্ষমাণ'}'),
                           ],
                           const SizedBox(height: 10),
+                          if ((data['mediationChatId'] ?? '').toString().isNotEmpty)
+                            SizedBox(
+                              width: double.infinity,
+                              child: OutlinedButton.icon(
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => ContactChatPage(
+                                        chatId: data['mediationChatId'].toString(),
+                                        type: 'mediation',
+                                      ),
+                                    ),
+                                  );
+                                },
+                                icon: const Icon(Icons.forum_outlined),
+                                label: const Text('অ্যাডমিনের মধ্যস্থতা চ্যাট খুলুন'),
+                              ),
+                            ),
                           if (active)
                             SizedBox(
                               width: double.infinity,
