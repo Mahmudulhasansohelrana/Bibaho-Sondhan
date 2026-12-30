@@ -70,6 +70,20 @@ test('requester can submit their own mediation payment', async () => {
   await assertSucceeds(updateDoc(doc(db, 'contact_requests/member-b_member-a'), {
     paymentStatus: 'payment_submitted',
     paymentMethod: 'বিকাশ',
+    paymentTrxId: 'BAH689196S',
+    paymentSubmittedAt: serverTimestamp(),
+    status: 'payment_submitted',
+    updatedAt: serverTimestamp(),
+  }));
+});
+
+
+test('requester cannot submit a malformed payment TrxID', async () => {
+  await seed('contact_requests/member-b_member-a', requestBase);
+  const db = env.authenticatedContext('member-a').firestore();
+  await assertFails(updateDoc(doc(db, 'contact_requests/member-b_member-a'), {
+    paymentStatus: 'payment_submitted',
+    paymentMethod: 'বিকাশ',
     paymentTrxId: 'TXN123',
     paymentSubmittedAt: serverTimestamp(),
     status: 'payment_submitted',
