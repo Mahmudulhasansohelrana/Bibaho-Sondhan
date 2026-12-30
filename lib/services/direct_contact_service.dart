@@ -153,9 +153,113 @@ class DirectContactService {
     final doc = await ref.get();
     if (!doc.exists) throw Exception('আবেদন পাওয়া যায়নি।');
     final data = doc.data()!;
-    if ((data['paymentTrxId'] ?? '').toString().trim().isEmpty &&
-        (data['fee'] ?? 0) > 0) {
-      throw Exception('পেমেন্ট TrxID পাওয়া যায়নি।');
+    final fee = data['fee'] is num ? (data['fee'] as num).toInt() : 0;
+    if (data['paymentStatus'] != 'payment_submitted' ||
+        data['status'] == 'cancelled' || data['status'] == 'rejected') {
+      throw Exception('এই আবেদনের পেমেন্ট যাচাইয়ের উপযুক্ত অবস্থায় নেই।');
+    }
+    if (fee <= 0) throw Exception('এই আবেদনে পেমেন্ট প্রয়োজন নেই।');
+    final method = (data['paymentMethod'] ?? '').toString();
+    final trx = (data['paymentTrxId'] ?? '').toString().trim().toUpperCase();
+    final expectedLength = method == 'বিকাশ' || method == 'bKash' ? 10
+        : method == 'নগদ' || method == 'Nagad' ? 8 : 0;
+    if (expectedLength == 0 || trx.length != expectedLength ||
+        !RegExp(r'^[A-Z0-9]+
+    await ref.update({
+      'paymentStatus': 'verified',
+      'paymentVerifiedAt': FieldValue.serverTimestamp(),
+      'status': consent ? 'ready_to_activate' : 'awaiting_consent',
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  Future<void> cancelRequest({
+    required String requestId,
+    required String reason,
+  }) async {
+    final user = _auth.currentUser;
+    if (user == null || user.uid != adminUid) {
+      throw Exception('শুধু অ্যাডমিন আবেদন বাতিল করতে পারবেন।');
+    }
+    final cleanReason = reason.trim();
+    if (cleanReason.length < 3 || cleanReason.length > 300) {
+      throw Exception('বাতিলের কারণ ৩ থেকে ৩০০ অক্ষরের মধ্যে লিখুন।');
+    }
+
+    final ref = _requests.doc(requestId);
+    await _db.runTransaction((transaction) async {
+      final doc = await transaction.get(ref);
+      if (!doc.exists) throw Exception('আবেদন পাওয়া যায়নি।');
+      final data = doc.data()!;
+      if (data['status'] == 'active') {
+        throw Exception('চালু হওয়া যোগাযোগের আবেদন বাতিল করা যাবে না।');
+      }
+      if (data['status'] == 'cancelled') {
+        throw Exception('আবেদনটি আগেই বাতিল করা হয়েছে।');
+      }
+      if (data['paymentStatus'] != 'verified') {
+        throw Exception('পেমেন্ট যাচাই সম্পন্ন হওয়ার পর আবেদন বাতিল করা যাবে।');
+      }
+      transaction.update(ref, {
+        'status': 'cancelled',
+        'adminCancelReason': cleanReason,
+        'adminCancelledAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    });
+  }
+
+  Future<String> activateDirectChat({required String requestId}) async {
+    final user = _auth.currentUser;
+    if (user == null || user.uid != adminUid) {
+      throw Exception('শুধু অ্যাডমিন সরাসরি যোগাযোগ চালু করতে পারবেন।');
+    }
+    final ref = _requests.doc(requestId);
+    final doc = await ref.get();
+    if (!doc.exists) throw Exception('আবেদন পাওয়া যায়নি।');
+    final data = doc.data()!;
+    if (data['paymentStatus'] != 'verified' || data['recipientConsent'] != true ||
+        data['recipientRejected'] == true) {
+      throw Exception('আবেদনকারীর পেমেন্ট যাচাই ও প্রাপকের সম্মতি—দুটিই প্রয়োজন।');
+    }
+    final requesterUid = data['requesterUid'].toString();
+    final targetUid = data['targetUid'].toString();
+    final participants = [requesterUid, targetUid]..sort();
+    final chatId = requestId;
+    final chatRef = _db.collection('direct_chats').doc(chatId);
+
+    await _db.runTransaction((transaction) async {
+      final latest = await transaction.get(ref);
+      final latestData = latest.data();
+      if (!latest.exists || latestData?['paymentStatus'] != 'verified' ||
+          latestData?['recipientConsent'] != true ||
+          latestData?['status'] == 'cancelled' ||
+          latestData?['status'] == 'rejected' ||
+          latestData?['status'] == 'active') {
+        throw Exception('পেমেন্ট বা সম্মতির অবস্থা পরিবর্তিত হয়েছে।');
+      }
+      transaction.set(chatRef, {
+        'participants': participants,
+        'requesterUid': requesterUid,
+        'targetUid': targetUid,
+        'directContactRequestId': requestId,
+        'status': 'active',
+        'adminCanReadMessages': false,
+        'createdAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+      transaction.update(ref, {
+        'status': 'active',
+        'directChatId': chatId,
+        'activatedAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    });
+    return chatId;
+  }
+}
+).hasMatch(trx)) {
+      throw Exception('পেমেন্ট TrxID-এর ফরম্যাট সঠিক নয়।');
     }
     final consent = data['recipientConsent'] == true;
     await ref.update({
