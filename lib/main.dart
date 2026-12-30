@@ -491,6 +491,58 @@ class HomePage extends StatelessWidget {
                       ),
                     ]),
                   ),
+                  const SizedBox(height: 9),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.fromLTRB(13, 12, 13, 12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFFDF5),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: const Color(0xFFD8B65B), width: 1.2),
+                    ),
+                    child: const Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(Icons.menu_book_rounded,
+                              color: Color(0xFF8A6818), size: 24),
+                            SizedBox(width: 8),
+                            Text('হাদীস',
+                              style: TextStyle(
+                                color: Color(0xFF654B0D),
+                                fontSize: 17,
+                                fontWeight: FontWeight.w900,
+                              )),
+                          ],
+                        ),
+                        SizedBox(height: 8),
+                        Text(
+                          'হে যুবসমাজ! তোমাদের মধ্যে যে বিবাহের সামর্থ্য রাখে, সে যেন বিবাহ করে। কারণ তা দৃষ্টিকে সংযত রাখে এবং লজ্জাস্থানকে হেফাজত করে।',
+                          textAlign: TextAlign.justify,
+                          style: TextStyle(
+                            color: Color(0xFF352B18),
+                            fontSize: 13,
+                            height: 1.55,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        SizedBox(height: 9),
+                        Divider(height: 1, color: Color(0xFFE7D9B5)),
+                        SizedBox(height: 8),
+                        Text(
+                          'সূত্র: সহিহ বুখারি — ৫০৬৬  |  সহিহ মুসলিম — ১৪০০',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Color(0xFF765611),
+                            fontSize: 12,
+                            height: 1.4,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   Container(
                     width: double.infinity,
