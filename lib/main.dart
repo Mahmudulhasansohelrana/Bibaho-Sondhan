@@ -346,6 +346,7 @@ class HomePage extends StatelessWidget {
                         InkWell(
                           onTap: () => _openNotifications(context),
                           borderRadius: BorderRadius.circular(24),
+                          child: const SizedBox.expand(),
                         ),
                         Positioned(
                           top: -5,
