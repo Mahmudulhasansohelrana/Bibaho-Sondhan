@@ -407,6 +407,30 @@ service cloud.firestore {
       );
     }
 
+    match /users/{uid}/notifications/{notificationId} {
+      allow read: if owner(uid);
+      allow create: if admin()
+        && request.resource.data.keys().hasOnly([
+          'title','body','type','createdAt','isRead'
+        ])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.body is string
+        && request.resource.data.body.size() <= 1000
+        && request.resource.data.type is string
+        && request.resource.data.type.size() <= 60
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.isRead == false;
+      allow update: if owner(uid)
+        && resource.data.isRead == false
+        && request.resource.data.isRead == true
+        && request.resource.data.readAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['isRead','readAt']);
+      allow delete: if admin();
+    }
+
     match /users/{uid}/blocked/{targetUid} {
       allow read: if owner(uid) || admin();
       allow create: if owner(uid)
