@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
-import '../main.dart' show adminUid;
+const String _adminUid = 'EHNdVKDFHIWyTvMgZ1AGAzz5OAn2';
 
 class NotificationInboxPage extends StatefulWidget {
   const NotificationInboxPage({super.key});
@@ -117,7 +117,7 @@ class _NotificationInboxPageState extends State<NotificationInboxPage> {
   @override
   Widget build(BuildContext context) {
     final uid = FirebaseAuth.instance.currentUser?.uid;
-    final isAdmin = uid == adminUid;
+    final isAdmin = uid == _adminUid;
     return Scaffold(
       appBar: AppBar(title: const Text('নোটিফিকেশন')),
       floatingActionButton: isAdmin
