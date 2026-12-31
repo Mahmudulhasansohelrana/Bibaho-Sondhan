@@ -22,8 +22,11 @@ class AppUpdateService {
   static const _latestReleaseApi =
       'https://api.github.com/repos/Mahmudulhasansohelrana/Bibaho-Sondhan/releases/latest';
 
-  // Share and update buttons intentionally use the same permanent short link.
-  // TinyURL must redirect to the latest APK download destination.
+  // The share link points directly to the APK asset in the latest GitHub release.
+  static const appShareLink =
+      'https://github.com/Mahmudulhasansohelrana/Bibaho-Sondhan/releases/latest/download/app-release.apk';
+
+  // Keep the existing update-download link unchanged.
   static const appDownloadLink = 'https://tinyurl.com/y2pnjusk';
 
   Future<AppUpdateResult> checkForUpdate() async {
