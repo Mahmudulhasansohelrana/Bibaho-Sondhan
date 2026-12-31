@@ -28,6 +28,7 @@ import 'pages/sent_contact_requests_page.dart';
 import 'pages/direct_contact_page.dart';
 import 'pages/payment_menu_page.dart';
 import 'pages/blocked_users_page.dart';
+import 'pages/notification_inbox_page.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
@@ -232,46 +233,12 @@ class HomePage extends StatelessWidget {
   final ValueChanged<int>? onNavigate;
   const HomePage({super.key, this.onNavigate});
 
-  Future<void> _showNotificationToken(BuildContext context) async {
-    try {
-      final token = await NotificationService.getToken();
-      if (!context.mounted) return;
-      showDialog(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: const Text('নোটিফিকেশন'),
-          content: SelectableText(
-            token == null || token.isEmpty
-                ? 'নোটিফিকেশন টোকেন পাওয়া যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।'
-                : 'পরীক্ষামূলক নোটিফিকেশনের জন্য FCM টোকেন:\n\n$token',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('বন্ধ করুন'),
-            ),
-            if (token != null && token.isNotEmpty)
-              TextButton(
-                onPressed: () {
-                  Clipboard.setData(ClipboardData(text: token));
-                  Navigator.pop(dialogContext);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('টোকেন কপি হয়েছে')),
-                  );
-                },
-                child: const Text('টোকেন কপি'),
-              ),
-          ],
-        ),
-      );
-    } catch (e) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('নোটিফিকেশন তথ্য পাওয়া যায়নি: $e')),
-      );
-    }
+  void _openNotifications(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const NotificationInboxPage()),
+    );
   }
-
 
   void _openTab(int index) => onNavigate?.call(index);
 
@@ -373,9 +340,54 @@ class HomePage extends StatelessWidget {
                   label: 'নোটিফিকেশন',
                   child: Material(
                     color: Colors.transparent,
-                    child: InkWell(
-                      onTap: () => _showNotificationToken(context),
-                      borderRadius: BorderRadius.circular(24),
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        InkWell(
+                          onTap: () => _openNotifications(context),
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        Positioned(
+                          top: -5,
+                          right: -7,
+                          child: StreamBuilder<int>(
+                            stream: NotificationService.unreadCountStream(
+                              FirebaseAuth.instance.currentUser?.uid,
+                            ),
+                            builder: (context, snapshot) {
+                              final count = snapshot.data ?? 0;
+                              if (count <= 0) return const SizedBox.shrink();
+                              return Container(
+                                constraints: const BoxConstraints(
+                                  minWidth: 17,
+                                  minHeight: 17,
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                  vertical: 1,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.red,
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 1,
+                                  ),
+                                ),
+                                alignment: Alignment.center,
+                                child: Text(
+                                  count > 99 ? '99+' : '$count',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
