@@ -1,4 +1,5 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 class NotificationService {
@@ -25,6 +26,17 @@ class NotificationService {
         debugPrint('FCM notification opened: ${message.messageId}');
       },
     );
+  }
+
+  static Stream<int> unreadCountStream(String? uid) {
+    if (uid == null || uid.isEmpty) return Stream<int>.value(0);
+    return FirebaseFirestore.instance
+        .collection('users')
+        .doc(uid)
+        .collection('notifications')
+        .where('isRead', isEqualTo: false)
+        .snapshots()
+        .map((snapshot) => snapshot.docs.length);
   }
 
   static Future<String?> getToken() async {
