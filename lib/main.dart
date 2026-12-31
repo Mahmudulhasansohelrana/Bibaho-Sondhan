@@ -1229,7 +1229,7 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
   Future<void> _shareApp() async {
-    const appLink = AppUpdateService.appDownloadLink;
+    const appLink = AppUpdateService.appShareLink;
     const shareText =
         "বিবাহ সন্ধান' হালাল পন্থায় নতুন সম্পর্কের সন্ধানে।\n\n"
         'অ্যাপ ডাউনলোড করুন:\n'
